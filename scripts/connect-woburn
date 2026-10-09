@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
 # Connect Marshall Woburn II and make it the default PipeWire sink.
+#
+# The speaker is dual-mode: an LE GATT link (Marshall app, battery, CSR) plus
+# classic BR/EDR for audio. Only BR/EDR carries A2DP, and bluetoothctl reports
+# "Connected: yes" for an LE-only link too, so a healthy-looking link with no
+# sink behind it is the normal failure here. The authoritative test for success
+# is a PipeWire sink appearing — everything before that is a means to it.
 set -eu
 
 ADDR="${WOBURN_BT_ADDR:-54:B7:E5:83:A0:E2}"
 NAME="WOBURN II"
 TIMEOUT="${WOBURN_CONNECT_TIMEOUT:-25}"
+PAIR_SCAN="${WOBURN_PAIR_SCAN:-25}"
 
 export PATH="/run/current-system/sw/bin:${PATH:-}"
 
@@ -23,30 +30,65 @@ die() {
 command -v bluetoothctl >/dev/null || die "missing bluetoothctl"
 command -v wpctl >/dev/null || die "missing wpctl"
 
-if ! bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then
-  bluetoothctl power on >/dev/null || true
+# bluetoothctl runs non-interactively here but does not always exit: handed an
+# address BlueZ holds no record for, it prints "not available" and then waits
+# forever (this is what hung the old script once the bond was lost). Every
+# one-shot call goes through this cap; the backgrounded scan uses --timeout.
+btctl() {
+  timeout -k 1 "${BTCTL_TIMEOUT:-20}" bluetoothctl "$@"
+}
+
+if ! btctl show 2>/dev/null | grep -q 'Powered: yes'; then
+  btctl power on >/dev/null || true
   sleep 0.5
 fi
 
 # disconnect-woburn blocks the device so it cannot auto-reconnect.
-bluetoothctl unblock "$ADDR" >/dev/null 2>&1 || true
+btctl unblock "$ADDR" >/dev/null 2>&1 || true
 
 device_info() {
-  bluetoothctl info "$ADDR" 2>/dev/null || true
+  btctl info "$ADDR" 2>/dev/null || true
 }
 
-# Any ACL link (LE or BR/EDR). bluetoothctl reports Connected: yes for LE-only too.
+# "info" on an unknown address still prints a "Device <addr> not available"
+# line, so test for a property instead of the header.
+known() {
+  device_info | grep -qE '^[[:space:]]*Alias:'
+}
+
+# Any ACL link (LE or BR/EDR). bluetoothctl reports Connected: yes for LE-only.
 is_linked() {
   device_info | grep -q 'Connected: yes'
 }
 
-# A2DP needs classic BR/EDR. LE-only links show Connected: yes but never create a sink.
-is_bredr_connected() {
-  device_info | grep -q 'BREDR.Connected: yes'
+# Bare "Paired" is true when *either* bearer is bonded, so it is only half the
+# answer; pair it with has_a2dp below.
+is_paired() {
+  device_info | grep -qE '^[[:space:]]*(BREDR\.)?Paired: yes'
+}
+
+# A2DP Sink UUID, learned only from a classic SDP exchange, so an LE-only
+# record never carries it. This replaces the old BREDR.Connected check, which
+# bluetoothctl omits entirely for a record with a single bearer — so that test
+# could never pass and the script retried itself into the error message.
+has_a2dp() {
+  device_info | grep -qi '0000110b-0000-1000-8000-00805f9b34fb'
+}
+
+# BlueZ fills Class only from a BR/EDR inquiry response; LE advertising alone
+# never sets it. Its presence means the speaker is reachable on classic radio.
+seen_on_bredr() {
+  device_info | grep -qE '^[[:space:]]*Class:'
+}
+
+# Everything A2DP needs: a classic bond and the profile known.
+is_a2dp_ready() {
+  is_paired && has_a2dp
 }
 
 prefer_bredr() {
   # Prefer classic on next connect (needs bluez Device1 PreferredBearer).
+  # Only meaningful once the record is dual-mode, i.e. after classic pairing.
   local path
   path="/org/bluez/hci0/dev_${ADDR//:/_}"
   busctl set-property org.bluez "$path" org.bluez.Device1 PreferredBearer s bredr \
@@ -54,21 +96,52 @@ prefer_bredr() {
 }
 
 bt_disconnect() {
-  bluetoothctl disconnect "$ADDR" >/dev/null 2>&1 || true
-  local i
-  for i in $(seq 1 25); do
+  btctl disconnect "$ADDR" >/dev/null 2>&1 || true
+  for _ in $(seq 1 25); do
     is_linked || return 0
     sleep 0.2
   done
 }
 
 bt_connect() {
-  # Returns 0 if linked after attempt (caller still checks BR/EDR + sink).
-  if bluetoothctl connect "$ADDR" 2>/dev/null | grep -q 'Connection successful'; then
-    return 0
-  fi
-  # Some bluez builds differ on the success string; trust state.
+  btctl connect "$ADDR" >/dev/null 2>&1 || true
+  # bluez builds differ on the success string; trust state instead.
   is_linked
+}
+
+pair_bredr() {
+  # An LE-only record has to go first: while it is the only thing BlueZ knows
+  # about this address, connect/pair target the LE bearer and the classic SDP
+  # that A2DP depends on never runs.
+  if known && ! seen_on_bredr; then
+    notify "Stale LE-only record — clearing"
+    btctl disconnect "$ADDR" >/dev/null 2>&1 || true
+    btctl remove "$ADDR" >/dev/null 2>&1 || true
+    sleep 1
+  fi
+
+  notify "Pairing — hold the Bluetooth button until the LED blinks"
+
+  # Classic inquiry. --timeout makes bluetoothctl exit on its own, so no stray
+  # scan survives an early return.
+  bluetoothctl --timeout "$PAIR_SCAN" scan on >/dev/null 2>&1 &
+  local scan_pid=$! deadline=$((SECONDS + PAIR_SCAN))
+
+  while (( SECONDS < deadline )); do
+    if seen_on_bredr; then
+      btctl pair "$ADDR" >/dev/null 2>&1 || true
+      if is_paired; then
+        btctl trust "$ADDR" >/dev/null 2>&1 || true
+        kill "$scan_pid" 2>/dev/null || true
+        wait "$scan_pid" 2>/dev/null || true
+        return 0
+      fi
+    fi
+    sleep 0.5
+  done
+
+  wait "$scan_pid" 2>/dev/null || true
+  return 1
 }
 
 find_sink_id() {
@@ -80,80 +153,50 @@ find_sink_id() {
 }
 
 wait_for_sink() {
-  local deadline sink_id
+  local deadline id
   deadline=$((SECONDS + TIMEOUT))
-  sink_id=""
   while (( SECONDS < deadline )); do
-    if is_bredr_connected; then
-      sink_id="$(find_sink_id)"
-      if [[ -n "$sink_id" ]]; then
-        printf '%s' "$sink_id"
-        return 0
-      fi
+    id="$(find_sink_id)"
+    if [[ -n "$id" ]]; then
+      printf '%s' "$id"
+      return 0
     fi
     sleep 0.4
   done
-  printf '%s' "$(find_sink_id)"
   return 1
 }
 
-ensure_bredr_link() {
-  prefer_bredr
+if ! is_a2dp_ready; then
+  notify "No classic pairing for $NAME — repairing"
+  pair_bredr || {
+    if known && ! seen_on_bredr; then
+      die "$NAME answers on LE only and is not discoverable on classic Bluetooth. Select its Bluetooth source, disconnect it from any phone, hold the Bluetooth button until the LED blinks, then rerun." 3
+    fi
+    die "Pairing with $NAME failed — speaker in pairing mode (LED blinking)?" 3
+  }
+  notify "Paired with $NAME"
+fi
 
-  # Already classic-linked — good.
-  if is_bredr_connected; then
-    return 0
-  fi
+prefer_bredr
 
-  # LE-only (or half-open): drop and reconnect so bluez brings up BR/EDR for A2DP.
-  if is_linked; then
+sink_id="$(find_sink_id)"
+
+if [[ -z "$sink_id" ]]; then
+  if is_linked && ! has_a2dp; then
+    # LE-only link in the way: it has to be dropped before BlueZ will bring up
+    # classic for A2DP.
     notify "LE-only link — reconnecting for A2DP…"
     bt_disconnect
     sleep 1
   else
     notify "Connecting to $NAME…"
   fi
+  bt_connect || true
+  sink_id="$(wait_for_sink || true)"
+fi
 
-  if ! bt_connect; then
-    bt_disconnect
-    sleep 1.5
-    bt_connect || true
-  fi
-
-  # Brief wait for BREDR flag after dual-mode connect.
-  local i
-  for i in $(seq 1 20); do
-    is_bredr_connected && return 0
-    sleep 0.25
-  done
-
-  # Still no classic: hard retry once more.
-  if ! is_bredr_connected; then
-    notify "No BR/EDR yet — retrying…"
-    bt_disconnect
-    sleep 1.5
-    prefer_bredr
-    bt_connect || true
-    for i in $(seq 1 20); do
-      is_bredr_connected && return 0
-      sleep 0.25
-    done
-  fi
-
-  is_bredr_connected
-}
-
-ensure_bredr_link || {
-  if is_linked; then
-    die "Linked (LE only) — A2DP needs classic BR/EDR. Power-cycle speaker?" 2
-  fi
-  die "Connect failed — speaker on, LED steady (not pairing mode)?" 1
-}
-
-sink_id="$(wait_for_sink || true)"
-
-# A2DP profile sometimes fails first connect with "Protocol not available"; one
-# more classic reconnect usually brings the PipeWire sink up.
+# A2DP sometimes fails the first connect with "Protocol not available"; one
+# classic reconnect usually brings the sink up.
 if [[ -z "$sink_id" ]]; then
   notify "No A2DP sink yet — reconnecting…"
   bt_disconnect
@@ -164,13 +207,10 @@ if [[ -z "$sink_id" ]]; then
 fi
 
 if [[ -z "$sink_id" ]]; then
-  if is_bredr_connected; then
-    die "BR/EDR up but no A2DP sink — check WirePlumber bluez roles / bluetoothd log" 2
-  fi
   if is_linked; then
-    die "Linked (LE only) — A2DP needs classic BR/EDR. Power-cycle speaker?" 2
+    die "Linked but no A2DP sink — check: journalctl -b -u bluetooth | tail" 2
   fi
-  die "Not connected to $NAME" 1
+  die "Could not connect to $NAME — powered on, in range, not held by another source?" 1
 fi
 
 wpctl set-default "$sink_id" >/dev/null
