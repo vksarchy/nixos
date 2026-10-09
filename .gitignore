@@ -5,3 +5,6 @@ terra/terraform.tfstate
 
 # Local Claude Code settings — never track
 .claude/settings.local.json
+
+# Local-only notes
+*.local.md

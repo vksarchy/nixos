@@ -1,0 +1,137 @@
+name: ci
+
+# Why this exists: three hosts, only one of which can be rebuilt locally at any
+# time. Breakage in karuppu's or mactheus's config otherwise stays invisible
+# until I'm physically at that machine and want it working.
+#
+# Scope is deliberately *evaluation*, not a full build. A GitHub-hosted runner
+# has ~14 GB free, and these closures (gaming, virtualization, ollama, flatpak,
+# emacs, nixvim) substitute far more than that. Evaluation needs no store space
+# and still catches the class of failure that actually bites here: options that
+# moved, packages dropped from nixpkgs, type errors, failed assertions. Recent
+# examples from this repo's own history -- "drop simple-mtpfs, removed from
+# nixpkgs", "adapt Doom config to renamed dashboard module" -- were all eval
+# errors, and all would have been caught here.
+
+on:
+  push:
+    branches: [master]
+    # The repo is private, so runner minutes are metered rather than free:
+    # skip pushes that cannot change what Nix evaluates.
+    #
+    # This is a denylist, not an allowlist of `**.nix`, on purpose. Files
+    # under config/ are pulled into derivations by `xdg.configFile.*.source`,
+    # so their *content* is part of a store path -- an allowlist would
+    # silently stop testing a whole class of real change.
+    paths-ignore:
+      - "**.md"
+      - ".gitignore"
+      - "LICENSE"
+  # No `pull_request:` -- work lands straight on master here, so it would only
+  # ever double-bill the same commit. One line to restore if that changes.
+  workflow_dispatch:
+  schedule:
+    # Mondays 03:00 UTC. Only the drift job does anything useful on a
+    # schedule -- see the comment on it. Note that paths-ignore does not
+    # apply to schedule or workflow_dispatch; both always run.
+    - cron: "0 3 * * 1"
+
+# A newer push supersedes an in-flight run on the same ref.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    # Evaluates each host against the committed lock. Deterministic: a pass
+    # here means `nixos-rebuild` will get as far as building.
+    name: eval ${{ matrix.host }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # One broken host should not hide the state of the other two.
+      fail-fast: false
+      matrix:
+        host: [prometheus, karuppu, mactheus]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: evaluate ${{ matrix.host }}
+        # --no-update-lock-file makes a lock that disagrees with flake.nix a
+        # failure rather than something nix quietly fixes up in the runner.
+        run: |
+          nix eval --no-update-lock-file \
+            ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel.drvPath"
+
+  lock:
+    name: lock hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: flake.lock is in sync with flake.nix
+        run: nix flake metadata --no-update-lock-file > /dev/null
+
+      - name: one nixpkgs, one home-manager
+        run: python3 scripts/ci/check-lock-dedup.py flake.lock
+
+  drift:
+    # The eval job above is pinned, so re-running it on a timer proves nothing.
+    # This one updates every input first: it answers "has nixos-unstable moved
+    # somewhere that breaks me?" *before* I pull it in by hand. A red X here is
+    # informational -- master is fine, the next `nix flake update` is not.
+    name: unstable drift
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: update every input
+        run: nix flake update 2>&1 | tee "$RUNNER_TEMP/update.log"
+
+      - name: evaluate every host against the updated inputs
+        run: |
+          failed=0
+          for host in prometheus karuppu mactheus; do
+            echo "::group::$host"
+            if nix eval ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath"; then
+              echo "$host ok"
+            else
+              echo "::error title=drift::$host no longer evaluates against updated inputs"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $failed
+
+      - name: what moved
+        # Runs even when the step above failed -- the input diff is the whole
+        # point when something breaks.
+        if: always()
+        run: |
+          {
+            echo '## Input changes'
+            echo '```'
+            cat "$RUNNER_TEMP/update.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
