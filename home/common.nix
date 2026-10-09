@@ -27,7 +27,6 @@
       core.editor = "nvim";
       user.name = "vksarchy";
       user.email = "vks@tutamail.com";
-      url."git@github.com:".insteadOf = "https://github.com/";
     };
   };
   programs.starship = {
