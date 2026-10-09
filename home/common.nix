@@ -27,6 +27,13 @@
       core.editor = "nvim";
       user.name = "vksarchy";
       user.email = "vks@tutamail.com";
+      # What `gh auth setup-git` would write, except it cannot: that command
+      # edits the global gitconfig, which is a read-only nix store symlink
+      # here. Without this, pushing to an https github remote finds no
+      # credentials and dies with "could not read Username for
+      # 'https://github.com'". Scoped to github.com so other forges are
+      # unaffected; gh reads the token from its own keyring.
+      credential."https://github.com".helper = "!${pkgs.gh}/bin/gh auth git-credential";
     };
   };
   programs.starship = {
