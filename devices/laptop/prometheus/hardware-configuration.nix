@@ -25,12 +25,14 @@
       options = [ "fmask=0077" "dmask=0077" ];
     };
 
-  # No swap partition exists on this disk: p1 = ESP, p2 = 16M leftover,
+  # No swap *partition* exists on this disk: p1 = ESP, p2 = 16M leftover,
   # p3/p4 = Windows, p5 = vfat, p6 = NixOS root. The swap UUID that
   # nixos-generate-config recorded here is gone, and a swapDevices entry for a
   # device that never appears makes systemd wait on the .device unit and then
-  # drop to emergency mode. Use zramSwap.enable if you want swap back.
-  swapDevices = [ ];
+  # drop to emergency mode — so never re-add a by-uuid swap entry here.
+  #
+  # Swap is instead zram + a root swapfile, declared in ./default.nix. Leave
+  # swapDevices alone in this file; it is defined there.
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;

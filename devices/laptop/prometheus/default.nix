@@ -65,6 +65,49 @@
       ];
     };
 
+    # ── Swap: large games OOM-killing the whole Bottles chain ──
+    # This host ran with zero swap on 14.4 GiB of usable RAM (1 GiB is already
+    # carved out as iGPU VRAM, and amdgpu can pull ~7.4 GiB more through GTT).
+    # Europa Universalis V under Bottles grows to ~8.3 GiB anon RSS, which was
+    # enough to trip a global OOM twice in three minutes:
+    #   Out of memory: Killed process 40160 (MainThread)
+    #     total-vm:12083024kB, anon-rss:8332904kB, oom_score_adj:200
+    # Everything under user@.service inherits DefaultOOMScoreAdjust=200, so the
+    # game is always the first victim picked, and when MainThread dies the
+    # wineserver chain collapses and takes the Bottles UI down with it — which
+    # is why "the game closed and Bottles died too" looked like one crash.
+    #
+    # No swap partition exists on this disk (see hardware-configuration.nix for
+    # the layout), so: zram first for hot compressible pages, then a swapfile on
+    # root as real overflow capacity. Both are needed — zram adds no net
+    # capacity on its own, it only trades CPU for RAM.
+    zramSwap = {
+      enable = true;
+      algorithm = "zstd";
+      memoryPercent = 40; # ~5.8 GiB compressed capacity, ~2 GiB real RAM cost
+      priority = 100; # drained before the disk swapfile
+    };
+
+    swapDevices = [
+      {
+        device = "/var/lib/swapfile";
+        size = 16 * 1024; # MiB, on a root fs with ~79 GiB free
+        priority = 10;
+      }
+    ];
+
+    # Default swappiness=60 is tuned for spinning disks. zram has no seek cost,
+    # so evict anon pages early rather than waiting for a reclaim emergency, and
+    # skip swap readahead (page-cluster=0) since compressed pages are per-page.
+    # watermark_* keep a larger free reserve so a fast allocation spike by the
+    # game has room to land instead of going straight to the OOM killer.
+    boot.kernel.sysctl = {
+      "vm.swappiness" = 180;
+      "vm.page-cluster" = 0;
+      "vm.watermark_boost_factor" = 0;
+      "vm.watermark_scale_factor" = 125;
+    };
+
     workstation = {
       profile.enable = true;
 
