@@ -32,6 +32,31 @@ let
         --set PKG_CONFIG_PATH "${pkgs.glib.dev}/lib/pkgconfig"
     '';
   };
+
+  # Doom keys its byte-compiled packages and generated profile init to the
+  # exact Emacs version (.local/straight/build-<ver>/, .local/etc/@/init.<ver>.el).
+  # So an Emacs bump from nixpkgs silently invalidates the entire cache and
+  # every startup dies with "Doom hasn't been initialized yet; did you remember
+  # to run 'doom sync'?".  Stamp the Emacs version and the pinned Doom rev, and
+  # re-sync whenever either one moves.
+  doomStamp = "emacs=${pkgs.emacs-pgtk.version} doom=${doomSrc.rev}";
+
+  # `doom sync` shells out while it works: git to clone/update straight repos,
+  # and the cc/cmake stack to build native modules like vterm.  Activation runs
+  # with a minimal PATH, so hand it an explicit toolchain rather than relying on
+  # whatever the switching session happens to have.
+  doomSyncPath = lib.makeBinPath [
+    emacsWrapped
+    pkgs.git
+    pkgs.stdenv.cc
+    pkgs.pkg-config
+    pkgs.cmake
+    pkgs.gnumake
+    pkgs.libtool
+    pkgs.ripgrep
+    pkgs.fd
+    pkgs.coreutils
+  ];
 in
 lib.mkIf cfg.enable {
   home.packages = with pkgs; [
@@ -44,6 +69,8 @@ lib.mkIf cfg.enable {
     gnumake
     glib.dev
     libtool
+    symbola # Emacs fallback font; without it unrenderable glyphs can hang/crash Emacs
+    nerd-fonts.symbols-only # "Symbols Nerd Font Mono"; required for Doom's icons
     nerd-fonts.sauce-code-pro
     nerd-fonts.geist-mono
     alegreya
@@ -64,15 +91,52 @@ lib.mkIf cfg.enable {
     startWithUserSession = "graphical";
   };
 
+  # Puts `doom` itself on PATH, so the CLI is usable without the full
+  # ~/.config/emacs/bin prefix.
+  home.sessionPath = [ "${config.home.homeDirectory}/.config/emacs/bin" ];
+
   home.activation.copyDoomEmacs = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     DOOM_DIR="$HOME/.config/emacs"
+    STAMP="$DOOM_DIR/.local/.nix-doom-stamp"
+    WANT="${doomStamp}"
+    HAVE=""
+    if [ -r "$STAMP" ]; then
+      HAVE="$(cat "$STAMP")"
+    fi
+
     if [ ! -f "$DOOM_DIR/bin/doom" ]; then
       echo "Installing Doom Emacs framework to $DOOM_DIR ..."
       mkdir -p "$DOOM_DIR"
       cp -r ${doomSrc}/. "$DOOM_DIR/"
       chmod -R u+w "$DOOM_DIR"
       echo "Doom Emacs framework installed."
-      echo "Run: $DOOM_DIR/bin/doom sync"
+    elif [ -n "$HAVE" ] && [ "''${HAVE#*doom=}" != "${doomSrc.rev}" ]; then
+      # Pinned Doom rev moved.  Replace the framework but keep .local, which
+      # holds the cloned repos and built packages, so the sync stays
+      # incremental instead of re-downloading everything.
+      echo "Updating Doom Emacs framework to ${doomSrc.rev} ..."
+      find "$DOOM_DIR" -mindepth 1 -maxdepth 1 ! -name .local -exec rm -rf {} +
+      cp -r ${doomSrc}/. "$DOOM_DIR/"
+      chmod -R u+w "$DOOM_DIR"
+    fi
+
+    if [ "$HAVE" != "$WANT" ]; then
+      echo "Doom: syncing for [$WANT] (was: [''${HAVE:-none}]) ..."
+      # --force auto-accepts the "Emacs version changed, rebuild?" prompt, which
+      # activation has no tty to answer.  -U keeps this deterministic: rebuild
+      # against the new Emacs, but never silently update packages on a switch.
+      if PATH="${doomSyncPath}:$PATH" "$DOOM_DIR/bin/doom" sync --force -U; then
+        mkdir -p "$(dirname "$STAMP")"
+        echo "$WANT" > "$STAMP"
+        # The running daemon still holds the pre-sync state.  Only restarts it
+        # if it is already up; does nothing on a headless switch.
+        systemctl --user try-restart emacs.service 2>/dev/null || true
+      else
+        # Never fail the switch over this -- warn loudly and let the rest of
+        # activation finish.  No stamp is written, so the next switch retries.
+        echo "WARNING: 'doom sync' failed.  Emacs will not start until you run:"
+        echo "  $DOOM_DIR/bin/doom sync"
+      fi
     fi
   '';
 
