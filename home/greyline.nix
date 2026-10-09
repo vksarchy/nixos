@@ -9,12 +9,13 @@
   # Conflicts with Noctalia's wallpaper manager — disable that while trying this:
   #   noctalia settings → Wallpaper → off
   services.greyline = {
-    enable = true;
+    enable = false;
     backend = "swww";
     # niri has no sway-session.target; bind to the generic graphical session.
     target = "graphical-session.target";
-    fontFamily = "Inter";
     settings = {
+      # Was services.greyline.fontFamily; upstream moved it into config.toml.
+      font_family = "Inter";
       theme = "dark";
       format = "24h";
       twilight = {
