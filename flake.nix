@@ -38,11 +38,18 @@
 
     nixvim = {
       url = "github:nix-community/nixvim";
+      # Without this nixvim locks a second, independent nixpkgs: a whole extra
+      # tree to fetch and evaluate, and a second set of store paths for
+      # anything the plugins pull in.  Both are nixos-unstable anyway.
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
     hermes-agent = {
       url = "github:NousResearch/hermes-agent";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
+      # Its own home-manager pin was months behind ours and is only dead weight
+      # here -- we never use its HM modules.
+      inputs.home-manager.follows = "home-manager";
     };
 
     nixard = {

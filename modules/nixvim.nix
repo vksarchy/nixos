@@ -26,6 +26,17 @@ in
       enable = true;
       viAlias = true;
       vimAlias = true;
+
+      # flake.nix points nixvim's nixpkgs at ours so the lock holds a single
+      # nixpkgs instead of two full trees, and nvim links the same closure as
+      # the rest of the system rather than pulling a parallel glibc/neovim set
+      # into the store.  nixvim warns when its pinned nixpkgs is overridden by
+      # a `follows` and asks for this to be stated explicitly; declaring it
+      # answers the warning and keeps the override visible here rather than
+      # only in flake.nix.  Both trees are nixos-unstable, usually days apart.
+      # If nvim ever breaks right after a flake update, this is the first thing
+      # to suspect: drop the follows in flake.nix to fall back to nixvim's pin.
+      nixpkgs.source = inputs.nixpkgs-unstable;
       opts = {
         ignorecase = true;
         smartcase = true;
