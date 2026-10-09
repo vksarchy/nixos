@@ -49,7 +49,9 @@
       ke = "sudo nixos-rebuild switch --flake .#karuppu";
       ae = "sudo nixos-rebuild switch --flake .#mactheus";
 
-      ytm = "yt-dlp -x";
+      # -S abr overrides the HLS protocol preference in config/yt-dlp/config,
+      # which would otherwise pick the lower-quality HLS AAC track for rips.
+      ytm = "yt-dlp -x -S abr";
       yt = "yt-dlp";
 
       ha = "hledger add";

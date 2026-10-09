@@ -1,0 +1,20 @@
+# Prefer fragmented HLS over direct https.
+#
+# YouTube serves its direct-https formats via the visionos player client
+# (the only client still offering them -- tv/ios/mweb/web_safari are
+# SABR-only or need a PO token). Those URLs carry a server-side cutoff
+# that returns HTTP 403 partway through a large file, and neither retrying
+# nor resuming gets past it. The m3u8 renditions are fragmented and
+# unaffected.
+#
+# This is a sort preference rather than an explicit -f selector, so it
+# only reorders the candidates: HLS wins when present, https is still
+# used where a site has no HLS, and -x (the ytm alias) keeps selecting
+# audio-only instead of pulling a full video to discard.
+-S proto:m3u8
+
+# Keep a plain mp4 container.
+--merge-output-format mp4
+
+# Fetch HLS fragments in parallel; no effect on single-file https downloads.
+-N 8

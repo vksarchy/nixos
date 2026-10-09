@@ -84,6 +84,7 @@
     "fastfetch/config.jsonc".source = ../config/fastfetch/main.fastfetch;
     "fastfetch/violet.png".source = ../config/icons/violet.png;
     "mpv/input.conf".source = ../config/mpv/input.conf;
+    "yt-dlp/config".source = ../config/yt-dlp/config;
     # Marshall Woburn II: only register A2DP Source (send audio). Both roles
     # cause reverse AVDTP and "a2dp-sink … Device or resource busy".
     "wireplumber/wireplumber.conf.d/51-woburn-a2dp.conf".source =
