@@ -32,6 +32,8 @@ in
 
     environment.systemPackages = with pkgs; [
       inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
+      # The ai-usagebar bar plugin runs this CLI; it must be on the shell's PATH.
+      inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default
       xwayland-satellite
       swayimg
       nemo

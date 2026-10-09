@@ -14,6 +14,13 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
+    # Backing CLI for the noctalia ai-usagebar plugin, which shells out to
+    # `ai-usagebar usage --json` and declares the binary as a dependency.
+    ai-usagebar = {
+      url = "github:akitaonrails/ai-usagebar";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     herdr = {
       url = "github:ogulcancelik/herdr";
       inputs.nixpkgs.follows = "nixpkgs-unstable";

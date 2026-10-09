@@ -20,6 +20,26 @@
         "type": "github"
       }
     },
+    "ai-usagebar": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791478174,
+        "narHash": "sha256-m/hDAS37EdODiRZFCY1nDqmPQSGylOWK+uLbS6goVEA=",
+        "owner": "akitaonrails",
+        "repo": "ai-usagebar",
+        "rev": "7eabc94fac9880ec48ec3d808d60e2064d0ceefd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "akitaonrails",
+        "repo": "ai-usagebar",
+        "type": "github"
+      }
+    },
     "base16": {
       "inputs": {
         "fromYaml": "fromYaml"
@@ -615,6 +635,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "ai-usagebar": "ai-usagebar",
         "flatpaks": "flatpaks",
         "greyline": "greyline",
         "herdr": "herdr",
