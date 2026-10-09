@@ -21,6 +21,20 @@
     '';
     networking.networkmanager.wifi.powersave = false;
 
+    # ── AMD eDP panel self-refresh (PSR) freeze fix ──
+    # Barcelo / DCN 2.1 deadlocks in the DMCUB display microcontroller when the
+    # panel enters self-refresh: the kernel logs
+    #   amdgpu [drm] *ERROR* dc_dmub_srv_log_diagnostic_data: DMCUB error
+    # and page flips stop completing. A fully static fullscreen surface is the
+    # ideal trigger, so the lockscreen is what hits it: noctalia's log showed
+    # eglSwapBuffers blocking for 39s and renderScene for 50s while locked,
+    # which reads as a hung lockscreen. Auth itself is fine (PAM service
+    # "login" succeeds); it is only the display that stalls.
+    # DC_DISABLE_PSR = 0x10 covers both PSR v1 and PSR-SU (see enum
+    # DC_DEBUG_MASK in drivers/gpu/drm/amd/include/amd_shared.h). Panel Replay
+    # (0x400) is DCN 3.1.4+, so it does not apply here.
+    boot.kernelParams = [ "amdgpu.dcdebugmask=0x10" ];
+
     hardware.cpu.amd.updateMicrocode = true;
     hardware.keyboard.qmk.enable = true;
 
