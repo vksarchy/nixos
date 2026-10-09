@@ -13,10 +13,16 @@ in
 
   config = lib.mkIf cfg.enable {
 
-    environment.systemPackages = with pkgs; [
-      polkit_gnome
-    ];
-
+    # polkit_gnome is deliberately NOT in environment.systemPackages.  The
+    # package ships etc/xdg/autostart/polkit-gnome-authentication-agent-1.desktop,
+    # and systemd-xdg-autostart-generator turns that into a second user unit
+    # (app-polkit\x2dgnome...@autostart.service) which races the explicit unit
+    # below and dies with
+    #   Cannot register authentication agent: ... An authentication agent
+    #   already exists for the given subject
+    # leaving a permanently failed unit in `systemctl --user --failed`.  The
+    # agent has no user-facing binaries -- only libexec -- and the unit below
+    # refers to ${pkgs.polkit_gnome} by store path, so nothing needs it on PATH.
     security.polkit.enable = true;
 
     security.polkit.extraConfig = ''
