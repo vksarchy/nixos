@@ -150,8 +150,8 @@
       (:prefix "i"
        :desc "Enter insert mode" "i" #'evil-insert))
 
-(remove-hook '+doom-dashboard-functions #'doom-dashboard-widget-shortmenu)
-(remove-hook '+doom-dashboard-functions #'doom-dashboard-widget-footer)
+(remove-hook '+dashboard-functions #'+dashboard-widget-shortmenu)
+(remove-hook '+dashboard-functions #'+dashboard-widget-footer)
 
 ;; Your splash image
 ;; (setq fancy-splash-image "~/Pictures/Wallpapers/isha.png")
@@ -160,21 +160,20 @@
 (defun +my/dashboard-footer ()
   (insert "\n\n")
   (let ((start (point)))
-    (insert (+doom-dashboard--center
-             +doom-dashboard--width
-             (propertize "ॐ திருச்சிற்றம்பலம் " 'face '(:height 1.3 :inherit doom-dashboard-footer-icon))))
+    (insert (+dashboard-center
+             (propertize "ॐ திருச்சிற்றம்பலம் " 'face '(:height 1.3 :inherit +dashboard-footer-icon))))
     (make-text-button start (point)
                       'follow-link t
                       'help-echo "Visit Kappini Realty"
-                      'face 'doom-dashboard-footer-icon
+                      'face '+dashboard-footer-icon
                       'mouse-face 'highlight))
   (insert "\n"))
 
 
 ;; Hook everything in order
-(add-hook! '+doom-dashboard-functions :append
+(add-hook! '+dashboard-functions :append
   #'+my/dashboard-footer
-  (insert "\n" (+doom-dashboard--center +doom-dashboard--width "Welcome Home, Bravo 1.")))
+  (insert "\n" (+dashboard-center "Welcome Home, Bravo 1.")))
 
 ;; Here are some additional functions/macros that could help you configure Doom:
 ;;
