@@ -22,9 +22,9 @@ in
     programs.fuse.userAllowOther = true;
 
     environment.systemPackages = with pkgs; [
-      # FUSE MTP mounts (try in this order via phone-mount)
-      # (jmtpfs removed from nixpkgs 2026-08 — unmaintained)
-      simple-mtpfs
+      # FUSE MTP mounts (try in this order via phone-mount).
+      # jmtpfs (2026-08) and simple-mtpfs (2026-10) were both dropped from
+      # nixpkgs as unmaintained upstream; go-mtpfs + aft-mtp-mount remain.
       go-mtpfs
       # CLI detection / low-level MTP tools
       libmtp
