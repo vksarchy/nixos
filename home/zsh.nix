@@ -125,6 +125,18 @@
           echo "=== kanata ==="
           systemctl is-active kanata-main 2>/dev/null || true
         }
+
+        # `doom sync` regenerates ~/.config/emacs/.local/etc/@/init.<ver>.el,
+        # but a daemon that is already up keeps serving the pre-sync state --
+        # which looks like "my config changes did nothing".  The activation
+        # script in modules/emacs/hm.nix only restarts on a stamp move (Emacs
+        # version or pinned Doom rev), so a hand-run sync needs this.
+        # try-restart, not restart: with no daemon up there is nothing to
+        # refresh, and emacs.service is PartOf=graphical-session.target.
+        doomsync() {
+          "$HOME/.config/emacs/bin/doom" sync "$@" || return
+          systemctl --user try-restart emacs.service
+        }
       '')
       (lib.mkOrder 1500 ''
         eval "$(${pkgs.starship}/bin/starship init zsh)"
