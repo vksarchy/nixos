@@ -60,7 +60,10 @@
       books.enable = true;
 
       backup = {
-        enable = true;
+        # Needs an agenix-decrypted borg passphrase (passFile). Blocked until
+        # the secrets are rekeyed for this host's new SSH key — see the age
+        # secrets block below.
+        enable = false;
         # BorgBase repo — URL from borgbase.com repo page
         repo = "ssh://q93e746c@q93e746c.repo.borgbase.com/./repo";
         # Books only
@@ -73,7 +76,10 @@
 
       surfshark = {
         enable = false;
-        privateKeyFile = config.age.secrets.surfshark-key.path;
+        # Literal path rather than config.age.secrets.surfshark-key.path,
+        # because that secret is commented out below and referencing a
+        # non-existent age.secrets entry breaks evaluation.
+        privateKeyFile = "/run/agenix/surfshark-key";
         endpoint = "us-buf.prod.surfshark.com:51820";
         serverPublicKey = "156ry2sOmv+I9KYTy2jR4/BLTnPT+Qn+DoCNqOon1ys=";
         address = [ "10.14.0.2/16" ];
@@ -103,17 +109,29 @@
     };
 
     # ── Age secrets ──
-    age.secrets.surfshark-key.file = ../../../secrets/surfshark-key.age;
-    age.secrets.anthropic-key = {
-      file = ../../../secrets/anthropic-key.age;
-      owner = "sid";
-      mode = "0400";
-    };
-    age.secrets.deepseek-key = {
-      file = ../../../secrets/deepseek-key.age;
-      owner = "sid";
-      mode = "0400";
-    };
+    # Disabled until the .age files are rekeyed for this host.
+    #
+    # prometheus was reinstalled and got a new /etc/ssh/ssh_host_ed25519_key.
+    # secrets/secrets.nix now carries that new key, but the existing .age files
+    # are still encrypted to the OLD one, so this machine cannot decrypt them.
+    # agenix decrypts at activation (not build) time, and the activation script
+    # runs under `set -e`, so declaring an undecryptable secret makes
+    # `nixos-rebuild switch` fail — a plain `build` still succeeds.
+    #
+    # To re-enable: on a machine holding the myUser key (or karuppu), run
+    # `agenix --rekey` in secrets/, commit, then uncomment these and
+    # workstation.backup above.
+    # age.secrets.surfshark-key.file = ../../../secrets/surfshark-key.age;
+    # age.secrets.anthropic-key = {
+    #   file = ../../../secrets/anthropic-key.age;
+    #   owner = "sid";
+    #   mode = "0400";
+    # };
+    # age.secrets.deepseek-key = {
+    #   file = ../../../secrets/deepseek-key.age;
+    #   owner = "sid";
+    #   mode = "0400";
+    # };
 
     # ThinkPad-specific: Turn off micmute LED at boot
     systemd.services.micmute-led-off = {
