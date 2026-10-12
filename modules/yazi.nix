@@ -1,12 +1,14 @@
+# yazi 26.x note: the NixOS `programs.yazi` module wraps the yazi binary with a
+# hardcoded YAZI_CONFIG_HOME pointing at the store dir generated from `settings`
+# below.  ~/.config/yazi/* is therefore never read — configure yazi HERE, not
+# via xdg.configFile (an override there is silently ignored).
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 let
   cfg = config.workstation.yazi;
-  toml = pkgs.formats.toml { };
 in
 {
   options.workstation.yazi.enable = lib.mkEnableOption "Yazi configuration";
@@ -14,19 +16,70 @@ in
     programs.yazi = {
       enable = true;
       settings = {
+        # yazi.toml is sectioned: manager options live under [mgr] and use
+        # snake_case.  Old top-level kebab-case keys (sort-by, show-hidden, ...)
+        # are silently ignored by current yazi.
         yazi = {
-          ratio = [
-            1
-            4
-            3
+          mgr = {
+            ratio = [
+              1
+              4
+              3
+            ];
+            sort_by = "natural";
+            sort_sensitive = true;
+            sort_reverse = false;
+            sort_dir_first = true;
+            linemode = "none";
+            show_hidden = true;
+            show_symlink = true;
+          };
+
+          # yazi's builtin [open] rule routes media to the "play" opener
+          # (mime = "{audio,video}/*" -> use = [ "play" "reveal" ]), whose
+          # default command is `xdg-open %s1`.  On this machine xdg-open cannot
+          # open .mkv: GLib reports the type as "video/matroska", no .desktop
+          # file claims that name, so xdg-open falls back to $BROWSER and dies
+          # with "x-www-browser: command not found".  Overriding "play" with
+          # mpv makes Enter/i play the file directly, no xdg-open involved.
+          # (`%s1` is yazi's placeholder for the first selected path.)
+          opener.play = [
+            {
+              run = "mpv %s1";
+              desc = "Play with mpv";
+              orphan = true;
+            }
           ];
-          sort-by = "natural";
-          sort-sensitive = true;
-          sort-reverse = false;
-          sort-dir-first = true;
-          linemode = "none";
-          show-hidden = true;
-          show-symlink = true;
+
+          # yazi's catch-all rule ("*" -> open -> xdg-open) does already reach
+          # OnlyOffice: the flatpak claims the OOXML mime types and is the
+          # resolved default for them.  Pinning the spreadsheet types to a
+          # dedicated opener makes that independent of xdg-open's association
+          # lookup and of the xdg-document-portal, which otherwise hands the app
+          # a file:///run/user/1000/doc/... path instead of the real one.
+          # Matched by url glob rather than mime on purpose: `file` reports xlsx
+          # as application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+          # and a glob also survives builds where it reports application/zip
+          # (which yazi's builtin rules route to the "extract" opener instead).
+          # NB: the field is `url`, not `name` — a rule with `name` makes yazi
+          # refuse to start ("at least one of `url` or `mime` must be specified").
+          opener.onlyoffice = [
+            {
+              run = "flatpak run org.onlyoffice.desktopeditors %s1";
+              desc = "OnlyOffice";
+              orphan = true;
+            }
+          ];
+
+          open.prepend_rules = [
+            {
+              url = "*.{xlsx,xls,xlsm,xlsb,ods}";
+              use = [
+                "onlyoffice"
+                "reveal"
+              ];
+            }
+          ];
         };
 
         # Colemak (n e i h) navigation — settings.keymap renders to
@@ -73,36 +126,6 @@ in
               on = "o";
               run = "noop";
               desc = "Disabled (o)";
-            }
-          ];
-        };
-      };
-    };
-
-    # Override yazi.toml to include [opener]
-    # (programs.yazi.settings rejects unknown keys like "opener")
-    home-manager.users.sid.xdg.configFile."yazi/yazi.toml" = lib.mkForce {
-      source = toml.generate "yazi-toml" {
-        yazi = {
-          ratio = [
-            1
-            4
-            3
-          ];
-          sort-by = "natural";
-          sort-sensitive = true;
-          sort-reverse = false;
-          sort-dir-first = true;
-          linemode = "none";
-          show-hidden = true;
-          show-symlink = true;
-        };
-        opener = {
-          edit = [
-            {
-              run = ''nvim "$@"'';
-              block = true;
-              desc = "Edit in nvim";
             }
           ];
         };

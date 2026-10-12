@@ -118,6 +118,7 @@ let
     cryptomator
     inxi
     wiki-tui
+    gnome-maps
   ];
 
 in

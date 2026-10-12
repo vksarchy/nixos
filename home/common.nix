@@ -95,6 +95,10 @@
     # cause reverse AVDTP and "a2dp-sink … Device or resource busy".
     "wireplumber/wireplumber.conf.d/51-woburn-a2dp.conf".source =
       ../config/wireplumber/51-woburn-a2dp.conf;
+    # Zathura has no dark mode of its own: the page canvas is always painted in
+    # the document's colours.  The recolor settings in this file are what makes
+    # the paper dark.
+    "zathura/zathurarc".source = ../config/zathura/zathurarc;
   };
 
   # home/common.nix or home/niri.nix
