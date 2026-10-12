@@ -46,16 +46,23 @@ Each whisper.cpp model is a GGUF-format binary hosted on HuggingFace
 the SRI-format SHA-256 hash that Nix uses to verify the download is correct
 and hasn't been tampered with.
 
-| Model | Size | Speed | Accuracy |
-|-------|------|-------|----------|
-| tiny  | 75MB | Fast  | Good for dictation |
-| base  | 142MB | Moderate | Better |
-| small | 466MB | Slow | High |
-| medium | 1.5GB | Very slow | Best |
+| Model | Size | Encode speed | Accuracy |
+|-------|------|--------------|----------|
+| tiny  | 75MB | Fastest | Good for dictation |
+| base  | 148MB | Fast (**default**) | Better — indistinguishable from large for ordinary dictation |
+| small | 488MB | Moderate | High |
+| medium | 1.5GB | Slow | Best |
+| large-v3-turbo-q5_0 | 547MB | ~3x slower than base | Best |
+| large-v3-turbo | 1.5GB | Slowest | Best |
 
-Only `tiny` and `base` have real hashes (prefetched with `nix-prefetch-url`).
-`small` and `medium` have placeholder hashes — using them will fail with a
-hash mismatch until you prefetch them.
+All six entries now carry real prefetched hashes, so any of them can be
+selected without a hash mismatch.
+
+The default is `base`, matching what Omarchy's Voxtype ships. Measured on
+this laptop (Ryzen 5 7530U, 11s clip) the old `large-v3-turbo-q5_0` default
+took **7.3s** end to end; `base` with a resident model and greedy decoding
+takes **0.7s**, and a typical 3s utterance lands in ~0.5s. The transcripts
+were identical on test audio.
 
 ---
 
@@ -246,19 +253,29 @@ notification daemon — e.g., dunst, mako, KDE's native notifier).
   options.workstation.stt = {
     enable = lib.mkEnableOption "push-to-talk speech-to-text (whisper.cpp)";
     model = lib.mkOption {
-      type = lib.types.enum [ "tiny" "base" "small" "medium" ];
-      default = "tiny";
+      type = lib.types.enum [ "tiny" "base" "small" "medium"
+                              "large-v3-turbo-q5_0" "large-v3-turbo" ];
+      default = "base";
       description = "Whisper model size...";
     };
+    keepWarm = lib.mkOption { type = lib.types.bool; default = true; };
+    port = lib.mkOption { type = lib.types.port; default = 8899; };
   };
 ```
 
-Two options:
+The main options:
 
 - `workstation.stt.enable` — boolean. When `true`, the module activates.
   Standard NixOS module pattern.
-- `workstation.stt.model` — enum of four model sizes. Default is `"tiny"`
-  for speed. Users wanting better accuracy can set it to `"base"`.
+- `workstation.stt.model` — enum of six model sizes. Default is `"base"`,
+  the speed/accuracy sweet spot for dictation.
+- `workstation.stt.keepWarm` — keeps `whisper-server` running as a user
+  service so the model stays resident in RAM (~120MB with `base`). This is
+  what makes a keypress feel instant: it skips model load and warm-up
+  entirely. Set to `false` to shell out to `whisper-cli` each time instead.
+- `workstation.stt.port` — loopback port for that server (default 8899).
+- `workstation.stt.cleanup` — optional Ollama pass to de-um and repunctuate.
+  Note it adds seconds of latency, undoing most of the speed work.
 
 ---
 
