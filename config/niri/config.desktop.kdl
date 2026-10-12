@@ -176,9 +176,17 @@ binds {
     Alt+U { spawn-sh "ghostty -e yazi"; }
     Mod+Shift+B { spawn-sh "ghostty --class=com.mitchellh.ghostty.btop -e btop"; }
     Alt+W {spawn "/home/sid/.local/bin/webapp" "whatsapp" "https://web.whatsapp.com";}
-    Alt+C {spawn "/home/sid/.local/bin/webapp" "calendar" "https://www.linecal.com/";}
+    Ctrl+Alt+C {spawn "/home/sid/.local/bin/webapp" "calendar" "https://www.linecal.com/";}
     Alt+Y {spawn "/home/sid/.local/bin/webapp" "youtube-music" "https://music.youtube.com/";}
     Alt+T { spawn "stt-record"; }
+
+    // Universal copy/paste.  niri owns Alt+C/Alt+V so they work in every
+    // window, including apps that cannot be rebound themselves; universal-clip
+    // looks at what is focused and sends the chord that app actually uses
+    // (Ctrl+Shift+C/V in terminals and Emacs, Ctrl+C/V everywhere else).
+    // See modules/clipboard.nix.
+    Alt+C repeat=false hotkey-overlay-title="Copy (any window)" { spawn "universal-clip" "copy"; }
+    Alt+V repeat=false hotkey-overlay-title="Paste (any window)" { spawn "universal-clip" "paste"; }
 
     // Noctalia Media Controls
     Ctrl+Alt+Space { spawn-sh "noctalia msg media toggle"; }

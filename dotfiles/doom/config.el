@@ -633,6 +633,12 @@
 ;; Enable paste from system clipboard with C-v in insert mode
 (evil-define-key 'insert global-map (kbd "C-v") 'clipboard-yank)
 
+;; Universal clipboard: niri's Alt+C / Alt+V land here as C-S-c / C-S-v,
+;; because plain C-c is Emacs' prefix key and cannot mean copy
+;; (see modules/clipboard.nix).
+(map! :nvi "C-S-c" #'kill-ring-save
+      :nvi "C-S-v" #'yank)
+
 ;; Vterm adjustemts
 (setq vterm-environment '("TERM=xterm-256color"))
 ;; On NixOS, the system libvterm has transitive deps (glib, ncurses)

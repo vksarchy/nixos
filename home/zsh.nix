@@ -82,6 +82,12 @@
         # fzf keybindings: Ctrl-T (files), Ctrl-R (history), Alt-C (cd)
         source "${pkgs.fzf}/share/fzf/key-bindings.zsh"
 
+        # niri grabs Alt+C compositor-side for the universal copy binding
+        # (modules/clipboard.nix), so the key never reaches zsh.  Move fzf's cd
+        # widget to Alt-Shift-C, which still arrives here as ESC C.
+        bindkey -r '^[c'
+        bindkey '^[C' fzf-cd-widget
+
         # Ctrl-T: file/dir search with compact preview (right pane, 35% width)
 
         export FZF_CTRL_T_OPTS="--preview 'cat -n {} 2>/dev/null | head -500 || eza --tree --level=2 --color=always {} 2>/dev/null' --preview-window 'right,35%,wrap,border-left'"

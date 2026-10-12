@@ -20,6 +20,7 @@ in
     # Desktop
     ../niri.nix
     ../kanata/kanata.nix
+    ../clipboard.nix
     # Tools & Productivity
     ../nixvim.nix
     ../yazi.nix
@@ -73,6 +74,7 @@ in
       };
 
       niri.enable = lib.mkDefault true;
+      universalClipboard.enable = lib.mkDefault true;
       kanata = {
         enable = lib.mkDefault true;
         layout = lib.mkDefault "colemak";
