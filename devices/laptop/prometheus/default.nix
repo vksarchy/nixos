@@ -112,7 +112,14 @@
       profile.enable = true;
 
       stt.cleanup = false; # Disabled for speed; toggle to true if you want Wispr-style LLM cleanup via local Ollama
-      stt.model = "large-v3-turbo-q5_0"; # 547MB, quantized large-v3-turbo — best accuracy/speed with Vulkan GPU
+      # 148MB. The old large-v3-turbo-q5_0 was picked for "accuracy/speed with
+      # Vulkan GPU", but whisper-cpp here has no Vulkan backend (the
+      # vulkanSupport override was a silent no-op), so it ran large on the CPU:
+      # 7.3s for an 11s clip. base.en + the resident whisper-server does the
+      # same clip in 0.7s, and ~0.5s for a typical utterance, with no
+      # noticeable accuracy loss on dictation.
+      stt.model = "base";
+      stt.keepWarm = true; # keep the model in RAM (~120MB) so a keypress is instant
 
       books.enable = true;
 
@@ -148,6 +155,8 @@
 
       hermes = {
         model = "deepseek/deepseek-v4-flash";
+        # DEEPSEEK_API_KEY reaches the gateway only through this file.
+        environmentFiles = [ config.age.secrets.hermes-env.path ];
         customProviders = [
           {
             name = "Grok";
@@ -166,6 +175,19 @@
     };
 
     # ── Age secrets ──
+    # hermes-env was created on 2026-10-12, encrypted to this host's
+    # post-reinstall key, so it is live. The rest below are still the
+    # pre-reinstall files and stay disabled until they are rekeyed.
+    #
+    # Env-file form (DEEPSEEK_API_KEY=...) consumed by workstation.hermes.
+    # Root reads it during activation to merge it into Hermes' .env, so the
+    # 0400/sid ownership is only about keeping it out of other users' reach.
+    age.secrets.hermes-env = {
+      file = ../../../secrets/hermes-env.age;
+      owner = "sid";
+      mode = "0400";
+    };
+
     # Disabled until the .age files are rekeyed for this host.
     #
     # prometheus was reinstalled and got a new /etc/ssh/ssh_host_ed25519_key.
@@ -181,11 +203,6 @@
     # age.secrets.surfshark-key.file = ../../../secrets/surfshark-key.age;
     # age.secrets.anthropic-key = {
     #   file = ../../../secrets/anthropic-key.age;
-    #   owner = "sid";
-    #   mode = "0400";
-    # };
-    # age.secrets.deepseek-key = {
-    #   file = ../../../secrets/deepseek-key.age;
     #   owner = "sid";
     #   mode = "0400";
     # };

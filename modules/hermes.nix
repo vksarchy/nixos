@@ -30,6 +30,22 @@ in
       description = "Run Hermes in an Ubuntu container (allows apt/pip installs by the agent)";
     };
 
+    environmentFiles = lib.mkOption {
+      # str, not path: these are runtime paths like /run/agenix/hermes-env.
+      # types.path would try to copy them into the store at eval time.
+      type = lib.types.listOf lib.types.str;
+      default = [];
+      example = lib.literalExpression "[ config.age.secrets.hermes-env.path ]";
+      description = ''
+        Env-format files (KEY=value per line) holding provider API keys.
+        Hermes has no *_API_KEY_FILE support, so a key can only reach it as an
+        environment variable. The upstream module merges these into
+        $HERMES_HOME/.env during activation, and its merge script only *warns*
+        on a path it cannot read — so a secret that agenix has not decrypted
+        yet goes missing silently rather than failing the rebuild.
+      '';
+    };
+
     enableObsidianCron = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -62,8 +78,10 @@ in
       container.enable = cfg.container;
       container.hostUsers = lib.optionals cfg.container [ "sid" ];
 
-      # Point at the existing .env with API keys
-      environmentFiles = [ "/home/sid/.hermes/.env" ];
+      # Env files with API keys. Previously hardcoded to /home/sid/.hermes/.env,
+      # which never existed — HERMES_HOME is /var/lib/hermes/.hermes — so the
+      # merge silently skipped it and the gateway ran with no provider key.
+      environmentFiles = cfg.environmentFiles;
 
       # Default-deny gateway access. Authorized Discord users are listed in
       # DISCORD_ALLOWED_USERS inside ~/.hermes/.env (kept out of this repo).
