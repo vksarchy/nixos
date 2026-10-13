@@ -57,7 +57,17 @@ in
       peers = [
         {
           publicKey = cfg.serverPublicKey;
-          allowedIPs = [ "0.0.0.0/0" ];
+          # Full tunnel. "::/0" is here to close an IPv6 leak rather than to
+          # carry v6: the interface has no v6 address, so including it makes
+          # wg-quick install v6 policy rules that send v6 into a tunnel which
+          # cannot answer, and applications fall back to v4 inside the tunnel.
+          # Without it, wg-quick installs no v6 rules at all and every AAAA
+          # site (Google, Cloudflare, most large sites) bypasses the VPN over
+          # the native connection, exposing the real address.
+          allowedIPs = [
+            "0.0.0.0/0"
+            "::/0"
+          ];
           endpoint = cfg.endpoint;
           persistentKeepalive = 25;
         }

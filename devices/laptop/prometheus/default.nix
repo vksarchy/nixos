@@ -162,13 +162,10 @@
       };
 
       surfshark = {
-        enable = false;
-        # Literal path rather than config.age.secrets.surfshark-key.path,
-        # because that secret is commented out below and referencing a
-        # non-existent age.secrets entry breaks evaluation.
-        privateKeyFile = "/run/agenix/surfshark-key";
-        endpoint = "us-buf.prod.surfshark.com:51820";
-        serverPublicKey = "156ry2sOmv+I9KYTy2jR4/BLTnPT+Qn+DoCNqOon1ys=";
+        enable = true;
+        privateKeyFile = config.age.secrets.surfshark-key.path;
+        endpoint = "sg-sng.prod.surfshark.com:51820";
+        serverPublicKey = "MGfgkhJsMVMTO33h1wr76+z6gQr/93VcGdClfbaPsnU=";
         address = [ "10.14.0.2/16" ];
         dns = [
           "162.252.172.57"
@@ -211,19 +208,22 @@
       mode = "0400";
     };
 
-    # Disabled until the .age files are rekeyed for this host.
+    # surfshark-key was regenerated on 2026-10-13 with a fresh Surfshark
+    # WireGuard key and re-encrypted to all four current keys (both host keys
+    # plus both user keys), so it decrypts on this host again. The old
+    # pre-reinstall file is kept as surfshark-key.age.old; karuppu picks the
+    # new key up on its next rebuild.
+    age.secrets.surfshark-key.file = ../../../secrets/surfshark-key.age;
+
+    # Still disabled: anthropic-key is the pre-reinstall file, encrypted to the
+    # OLD /etc/ssh/ssh_host_ed25519_key (prometheus was reinstalled and got a
+    # new one), so this host cannot decrypt it. agenix decrypts at activation
+    # rather than build time, and the activation script runs under `set -e`, so
+    # declaring an undecryptable secret makes `nixos-rebuild switch` fail — a
+    # plain `build` still succeeds.
     #
-    # prometheus was reinstalled and got a new /etc/ssh/ssh_host_ed25519_key.
-    # secrets/secrets.nix now carries that new key, but the existing .age files
-    # are still encrypted to the OLD one, so this machine cannot decrypt them.
-    # agenix decrypts at activation (not build) time, and the activation script
-    # runs under `set -e`, so declaring an undecryptable secret makes
-    # `nixos-rebuild switch` fail — a plain `build` still succeeds.
-    #
-    # To re-enable: on a machine holding the myUser key (or karuppu), run
-    # `agenix --rekey` in secrets/, commit, then uncomment these and
-    # workstation.backup above.
-    # age.secrets.surfshark-key.file = ../../../secrets/surfshark-key.age;
+    # The myUser key is a recipient, so: on karuppu run `agenix --rekey` in
+    # secrets/, commit, then uncomment this and workstation.backup above.
     # age.secrets.anthropic-key = {
     #   file = ../../../secrets/anthropic-key.age;
     #   owner = "sid";
