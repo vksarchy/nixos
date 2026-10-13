@@ -67,7 +67,11 @@ in
       powerOnBoot = true;
       settings = {
         General = {
-          Experimental = true;
+          # Experimental enables BlueZ's LE-audio/BAP code paths. On prometheus
+          # that let the LE link win the reconnect race with BR/EDR, so the
+          # Woburn came up "connected" over LE only and A2DP never attached —
+          # no sink, audio silently fell back to the internal speaker.
+          Experimental = false;
           FastConnectable = false;
         };
         Policy = {
