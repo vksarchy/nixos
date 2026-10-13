@@ -42,7 +42,7 @@
 
 (deflayer nav 
   XX    C-S-tab    C-tab   XX     XX   XX    voldwn  up  volu  XX
-  A-t    XX    XX  XX   XX   left   down  right  XX  XX
+  A-t    XX    XX  XX   XX  XX  left   down  right   XX
   XX    XX    XX   XX     XX     XX    home  pgup  pgdn end
   XX    XX    XX   M-tab  lmet   XX
 )
