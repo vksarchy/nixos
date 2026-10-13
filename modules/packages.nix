@@ -106,7 +106,6 @@ let
     zoom-us
     reddit-tui
     figma-linux
-    thunderbird
     superfile
     speedread
     epy
