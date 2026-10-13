@@ -123,6 +123,26 @@
 
       books.enable = true;
 
+      # ── Windows 11 guest ──
+      # Defined declaratively (UEFI Secure Boot + TPM 2.0, SATA/e1000e so the
+      # installer needs no injected drivers). The module creates the domain
+      # and an empty sparse qcow2; installing Windows into it is interactive
+      # and happens once, by hand, in virt-manager.
+      #
+      # Opt-in per machine rather than via the profile: the guest wants ~30G
+      # of disk once installed, and / on this box is already at 80%.
+      virtualization.windowsVm = {
+        enable = true;
+        # Null now that Windows is installed: the install ISO was deleted to
+        # reclaim 9G. Set this to an ISO path only while installing -- libvirt
+        # refuses to start a domain whose cdrom <source> points at a file that
+        # is not there, so a stale path here bricks VM startup.
+        isoPath = null;
+        # Carries the QXL display driver. Without it Windows is stuck on the
+        # Basic Display Adapter at whatever resolution UEFI set at boot.
+        guestToolsIsoPath = "/home/sid/Downloads/virtio-win.iso";
+      };
+
       backup = {
         # Needs an agenix-decrypted borg passphrase (passFile). Blocked until
         # the secrets are rekeyed for this host's new SSH key — see the age
