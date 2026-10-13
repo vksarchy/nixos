@@ -138,9 +138,12 @@
         # refuses to start a domain whose cdrom <source> points at a file that
         # is not there, so a stale path here bricks VM startup.
         isoPath = null;
-        # Carries the QXL display driver. Without it Windows is stuck on the
-        # Basic Display Adapter at whatever resolution UEFI set at boot.
-        guestToolsIsoPath = "/home/sid/Downloads/virtio-win.iso";
+        # Null now that the QXL display driver is installed in the guest and
+        # the 837M ISO has been deleted. Needed again only if a Windows
+        # feature update resets the display adapter back to the Basic Display
+        # Adapter -- then either re-download it here, or flip
+        # guestToolsFromNixpkgs so Nix supplies the image instead.
+        guestToolsIsoPath = null;
       };
 
       backup = {
