@@ -27,6 +27,12 @@
     workstation = {
       profile.enable = true;
 
+      # Off here: the profile defaults it on for every machine, but only
+      # prometheus has a provider key (secrets/hermes-env.age is encrypted to
+      # it). Without one the gateway starts and serves nothing -- the upstream
+      # .env merge only warns on a missing file, so it fails silently.
+      hermes.enable = false;
+
       surfshark = {
         enable = true;
         privateKeyFile = config.age.secrets.surfshark-key.path;

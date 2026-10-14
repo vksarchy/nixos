@@ -19,6 +19,10 @@
         full = false;
       };
 
+      # Off here for the same reason as on karuppu: no provider key on this
+      # host, and a keyless hermes-agent fails silently rather than loudly.
+      hermes.enable = false;
+
       tmux = {
         accent = "#A3BE8C"; # Nord green
         accentSecondary = "#5E81AC"; # Nord blue
