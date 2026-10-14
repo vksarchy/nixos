@@ -61,23 +61,26 @@
 
   programs.ssh = {
     enable = true;
-    matchBlocks = {
+    # settings, not matchBlocks: the latter is deprecated. Note the keys are
+    # upstream ssh_config(5) directive names now (HostName, not hostname), and
+    # a bare attribute name becomes a `Host <name>` header on its own.
+    settings = {
       "op" = {
-        hostname = "192.168.1.9";
-        port = 8022;
-        user = "u0_a511";
-        identityFile = "~/.ssh/id_ed25519";
+        HostName = "192.168.1.9";
+        Port = 8022;
+        User = "u0_a511";
+        IdentityFile = "~/.ssh/id_ed25519";
       };
       "gp" = {
-        hostname = "192.168.1.34";
-        port = 8022;
-        user = "u0_a231";
-        identityFile = "~/.ssh/id_ed25519";
+        HostName = "192.168.1.34";
+        Port = 8022;
+        User = "u0_a231";
+        IdentityFile = "~/.ssh/id_ed25519";
       };
       "prometheus" = {
-        hostname = "192.168.1.23";
-        user = "sid";
-        identityFile = "~/.ssh/id_ed25519";
+        HostName = "192.168.1.23";
+        User = "sid";
+        IdentityFile = "~/.ssh/id_ed25519";
       };
     };
   };
