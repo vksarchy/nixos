@@ -225,9 +225,8 @@
 
     # surfshark-key was regenerated on 2026-10-13 with a fresh Surfshark
     # WireGuard key and re-encrypted to all four current keys (both host keys
-    # plus both user keys), so it decrypts on this host again. The old
-    # pre-reinstall file is kept as surfshark-key.age.old; karuppu picks the
-    # new key up on its next rebuild.
+    # plus both user keys), so it decrypts on this host again. karuppu picks
+    # the new key up on its next rebuild.
     age.secrets.surfshark-key.file = ../../../secrets/surfshark-key.age;
 
     # Still disabled: anthropic-key is the pre-reinstall file, encrypted to the
