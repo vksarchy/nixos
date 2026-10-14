@@ -18,7 +18,7 @@ Personal flake-based NixOS + Home Manager setup. Workstations only for now — m
 | Path | Purpose |
 |------|---------|
 | `/config` | App configs (ghostty, niri, noctalia, fuzzel, starship, etc.). Mostly wired through Home Manager into `~/.config`. |
-| `/devices` | Per-machine entry points under `/desktop` and `/laptop`. Imports modules, sets host options, holds `hardware-configuration.nix`. **Replace hardware configs if you fork this.** |
+| `/devices` | Per-machine entry points, grouped by form factor (`/laptop`). Imports modules, sets host options, holds `hardware-configuration.nix`. **Replace hardware configs if you fork this.** |
 | `/home` | Home Manager: baseline (`common.nix`), shell (`zsh.nix`), WM (`niri.nix`), extras (`steam.nix`). |
 | `/modules` | Feature modules (`baseline`, `niri`, `gaming`, `backup`, …) plus `profiles/workstation.nix` which pulls the common set together. |
 | `/pkgs` | Local package definitions. |
@@ -32,19 +32,20 @@ Flake outputs are **hostname-only** (no `hostname-profile` combos like `promethe
 
 | Flake attr | Device | Notes |
 |------------|--------|--------|
-| `prometheus` | Laptop | Primary daily driver |
-| `mactheus` | Laptop | Lighter profile (`workstation.profile.full = false`) |
-| `karuppu` | Desktop | Full workstation |
+| `prometheus` | Laptop | Primary daily driver, and currently the only machine |
 
 Build shape:
 
 ```text
 .#prometheus
-.#mactheus
-.#karuppu
 ```
 
-Each host is assembled via `mkWorkstation` in `flake.nix` (device module + shared Home Manager imports + optional extras).
+One host today — `karuppu` (desktop) and `mactheus` (laptop) are retired — but the
+multi-host shape is deliberately intact. Each host is assembled via `mkWorkstation`
+in `flake.nix` (device module + shared Home Manager imports + optional extras), so
+adding a machine is an entry in `nixosConfigurations` plus a directory under
+`/devices`. `workstation.profile.full = false` is still there for a lighter
+machine.
 
 ## Important notes
 
@@ -68,13 +69,10 @@ From the repo root:
 # Laptop (primary)
 sudo nixos-rebuild switch --flake .#prometheus
 
-# Laptop (lighter)
-sudo nixos-rebuild switch --flake .#mactheus
+# Activate now but do not touch the bootloader (safest when testing)
+sudo nixos-rebuild test --flake .#prometheus
 
-# Desktop
-sudo nixos-rebuild switch --flake .#karuppu
-
-# Next-boot only (safer when testing)
+# Next-boot only
 sudo nixos-rebuild boot --flake .#prometheus
 ```
 
