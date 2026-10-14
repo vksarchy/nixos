@@ -71,7 +71,7 @@ let
         GENFILE="''${XDG_RUNTIME_DIR:-/tmp}/stt-notify-gen"
         MODEL="${modelFile}"
         THREADS=$(nproc)
-        WPCTL=${pkgs.wireplumber}/bin/wpctl
+        WPCTL=${lib.getExe' pkgs.wireplumber "wpctl"}
 
         # Same replace-id so Recording → Stopped → Transcribed update one bubble.
         # Noctalia ignores -t (respectExpireTimeout=false) and keeps low-urgency
@@ -85,7 +85,7 @@ let
           gen=$(cat "$GENFILE" 2>/dev/null || true)
           gen=$(( ''${gen:-0} + 1 ))
           echo "$gen" > "$GENFILE"
-          ${pkgs.libnotify}/bin/notify-send -p -a STT -u low -t 1500 \
+          ${lib.getExe pkgs.libnotify} -p -a STT -u low -t 1500 \
             -h string:x-canonical-private-synchronous:stt \
             "''${extra[@]}" "STT" "$1" >"$NOTIFILE" 2>/dev/null || true
 
@@ -95,7 +95,7 @@ let
             sleep 1.5
             [ "$(cat "$GENFILE" 2>/dev/null || true)" = "$mygen" ] || exit 0
             [ -n "''${nid:-}" ] || exit 0
-            ${pkgs.systemd}/bin/busctl --user call \
+            ${lib.getExe' pkgs.systemd "busctl"} --user call \
               org.freedesktop.Notifications \
               /org/freedesktop/Notifications \
               org.freedesktop.Notifications \
@@ -110,7 +110,7 @@ let
           "$WPCTL" set-volume @DEFAULT_AUDIO_SOURCE@ 1.0 2>/dev/null || true
           # Also hit any node literally named "Digital Microphone" (first match only)
           ID=$("$WPCTL" status 2>/dev/null | \
-            ${pkgs.gnugrep}/bin/grep -oP '\d+(?=\.\s+.*Digital Microphone)' | head -n1 || true)
+            ${lib.getExe pkgs.gnugrep} -oP '\d+(?=\.\s+.*Digital Microphone)' | head -n1 || true)
           if [ -n "''${ID:-}" ]; then
             "$WPCTL" set-mute "$ID" 0 2>/dev/null || true
             "$WPCTL" set-volume "$ID" 1.0 2>/dev/null || true
@@ -137,7 +137,7 @@ let
           ${lib.optionalString cfg.keepWarm ''
             # -f: treat any non-2xx as failure so an error body is never mistaken
             # for a transcript and we fall through to the CLI instead.
-            out=$(${pkgs.curl}/bin/curl -sf --max-time 120 \
+            out=$(${lib.getExe pkgs.curl} -sf --max-time 120 \
               ${serverUrl}/inference \
               -F file=@"$wav" \
               -F temperature=0 \
@@ -157,10 +157,10 @@ let
           fi
           # Drop whisper's non-speech markers, blank lines and surrounding space.
           printf '%s' "''${out:-}" \
-            | ${pkgs.gnused}/bin/sed -e 's/\[BLANK_AUDIO\]//g' \
+            | ${lib.getExe pkgs.gnused} -e 's/\[BLANK_AUDIO\]//g' \
                                      -e 's/\[[_A-Z]*\]//g' \
-            | ${pkgs.gawk}/bin/awk 'NF {print}' \
-            | ${pkgs.gnused}/bin/sed 's/^[[:space:]]*//;s/[[:space:]]*$//'
+            | ${lib.getExe' pkgs.gawk "awk"} 'NF {print}' \
+            | ${lib.getExe pkgs.gnused} 's/^[[:space:]]*//;s/[[:space:]]*$//'
         }
 
         if [ -f "$PIDFILE" ]; then
@@ -178,8 +178,8 @@ let
           fi
 
           # Silence check — skip whisper entirely if no real audio
-          RMS=$(${pkgs.sox}/bin/sox "$WAVFILE" -n stat 2>&1 | ${pkgs.gawk}/bin/awk '/RMS.*amplitude/ {print $3; exit}')
-          if [ -z "''${RMS:-}" ] || [ "$(echo "$RMS < 0.004" | ${pkgs.bc}/bin/bc -l)" = 1 ]; then
+          RMS=$(${lib.getExe' pkgs.sox "sox"} "$WAVFILE" -n stat 2>&1 | ${lib.getExe' pkgs.gawk "awk"} '/RMS.*amplitude/ {print $3; exit}')
+          if [ -z "''${RMS:-}" ] || [ "$(echo "$RMS < 0.004" | ${lib.getExe pkgs.bc} -l)" = 1 ]; then
             rm -f "$WAVFILE"
             notify_stt "No speech detected (mic silent/muted?)"
             exit 0
@@ -189,13 +189,13 @@ let
           rm -f "$WAVFILE"
 
           # Collapse accidental multi-line whisper output into one paste block
-          TEXT=$(printf '%s' "''${TEXT:-}" | ${pkgs.gnused}/bin/sed '/^$/d')
+          TEXT=$(printf '%s' "''${TEXT:-}" | ${lib.getExe pkgs.gnused} '/^$/d')
 
           if [ -n "''${TEXT:-}" ]; then
     ${lib.optionalString cfg.cleanup ''
               # ── Ollama LLM cleanup (de-um / punctuation / formatting) ──
               # Keeps the raw transcript if Ollama is down, so nothing is ever lost.
-              CLEAN=$(RAW_IN="$TEXT" OLLAMA_MODEL="${cfg.cleanupModel}" OLLAMA_URL="${cfg.ollamaUrl}" ${pkgs.python3}/bin/python3 - <<'PY'
+              CLEAN=$(RAW_IN="$TEXT" OLLAMA_MODEL="${cfg.cleanupModel}" OLLAMA_URL="${cfg.ollamaUrl}" ${lib.getExe' pkgs.python3 "python3"} - <<'PY'
       import os, json, urllib.request
       raw = os.environ["RAW_IN"]
       url = os.environ["OLLAMA_URL"]
@@ -220,8 +220,8 @@ let
       )
               [ -n "''${CLEAN:-}" ] && TEXT="$CLEAN"
     ''}
-            echo "$TEXT" | ${pkgs.wl-clipboard}/bin/wl-copy
-            printf '%s' "$TEXT" | ${pkgs.wtype}/bin/wtype -
+            echo "$TEXT" | ${lib.getExe' pkgs.wl-clipboard "wl-copy"}
+            printf '%s' "$TEXT" | ${lib.getExe pkgs.wtype} -
             notify_stt "Transcribed"
           else
             notify_stt "No speech detected"
@@ -230,7 +230,7 @@ let
           # ── first press: start recording ──
           unmute_mic
           rm -f "$WAVFILE"
-          ${pkgs.pipewire}/bin/pw-record --target @DEFAULT_AUDIO_SOURCE@ "$WAVFILE" &
+          ${lib.getExe' pkgs.pipewire "pw-record"} --target @DEFAULT_AUDIO_SOURCE@ "$WAVFILE" &
           echo $! > "$PIDFILE"
           notify_stt "Recording... press Alt+T again to stop"
         fi
@@ -238,14 +238,14 @@ let
 
   unmuteScript = pkgs.writeShellScriptBin "stt-unmute-mic" ''
     # Default source first (stable handle even if node ids change)
-    ${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 0 2>/dev/null || true
-    ${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 1.0 2>/dev/null || true
+    ${lib.getExe' pkgs.wireplumber "wpctl"} set-mute @DEFAULT_AUDIO_SOURCE@ 0 2>/dev/null || true
+    ${lib.getExe' pkgs.wireplumber "wpctl"} set-volume @DEFAULT_AUDIO_SOURCE@ 1.0 2>/dev/null || true
     # Named digital mic (PipeWire often ships this muted on laptops)
-    ID=$(${pkgs.wireplumber}/bin/wpctl status 2>/dev/null | \
-      ${pkgs.gnugrep}/bin/grep -oP '\d+(?=\.\s+.*Digital Microphone)' | head -n1 || true)
+    ID=$(${lib.getExe' pkgs.wireplumber "wpctl"} status 2>/dev/null | \
+      ${lib.getExe pkgs.gnugrep} -oP '\d+(?=\.\s+.*Digital Microphone)' | head -n1 || true)
     if [ -n "''${ID:-}" ]; then
-      ${pkgs.wireplumber}/bin/wpctl set-mute "$ID" 0 2>/dev/null || true
-      ${pkgs.wireplumber}/bin/wpctl set-volume "$ID" 1.0 2>/dev/null || true
+      ${lib.getExe' pkgs.wireplumber "wpctl"} set-mute "$ID" 0 2>/dev/null || true
+      ${lib.getExe' pkgs.wireplumber "wpctl"} set-volume "$ID" 1.0 2>/dev/null || true
     fi
   '';
 
@@ -336,7 +336,7 @@ in
             --host 127.0.0.1 \
             --port ${toString cfg.port} \
             -l en \
-            -t "$(${pkgs.coreutils}/bin/nproc)" \
+            -t "$(${lib.getExe' pkgs.coreutils "nproc"})" \
             -bs 1 -bo 1 \
             --no-timestamps
         ''}";

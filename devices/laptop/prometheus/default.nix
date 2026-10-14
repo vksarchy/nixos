@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
@@ -251,7 +252,7 @@
       after = [ "sysinit.target" ];
       serviceConfig = {
         Type = "oneshot";
-        ExecStart = "${pkgs.bash}/bin/bash -c 'echo 0 > /sys/class/leds/platform::micmute/brightness || true'";
+        ExecStart = "${lib.getExe pkgs.bash} -c 'echo 0 > /sys/class/leds/platform::micmute/brightness || true'";
       };
     };
 

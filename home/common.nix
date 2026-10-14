@@ -33,7 +33,7 @@
       # credentials and dies with "could not read Username for
       # 'https://github.com'". Scoped to github.com so other forges are
       # unaffected; gh reads the token from its own keyring.
-      credential."https://github.com".helper = "!${pkgs.gh}/bin/gh auth git-credential";
+      credential."https://github.com".helper = "!${lib.getExe pkgs.gh} auth git-credential";
     };
   };
   programs.starship = {
@@ -214,6 +214,6 @@
       '';
     in
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      ${pkgs.python3}/bin/python3 ${script}
+      ${lib.getExe' pkgs.python3 "python3"} ${script}
     '';
 }

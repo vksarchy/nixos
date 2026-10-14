@@ -111,13 +111,13 @@ in
         # Create the state directory and initial symlink on first boot.
         # On subsequent boots, the symlink from the last runtime switch persists.
         ExecStartPre =
-          "${pkgs.bash}/bin/bash -c '"
+          "${lib.getExe pkgs.bash} -c '"
           + "mkdir -p /var/lib/kanata && "
           + "[ -L /var/lib/kanata/current.kbd ] || "
           + "ln -sf /etc/kanata/${cfg.layout}.kbd /var/lib/kanata/current.kbd"
           + "'";
 
-        ExecStart = "${pkgs.kanata}/bin/kanata " + "--cfg /var/lib/kanata/current.kbd " + "--no-wait";
+        ExecStart = "${lib.getExe pkgs.kanata} " + "--cfg /var/lib/kanata/current.kbd " + "--no-wait";
 
         Restart = "always";
 

@@ -65,7 +65,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         ExecStart = ''
-          ${pkgs.kmod}/bin/modprobe cifs
+          ${lib.getExe' pkgs.kmod "modprobe"} cifs
           echo 0 > /proc/fs/cifs/OplockEnabled || true
         '';
       };

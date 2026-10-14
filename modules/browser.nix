@@ -20,9 +20,9 @@ let
       # --ignore-gpu-blocklist. symlinkJoin keeps desktop files, icons,
       # and other resources from the original package.
       rm $out/bin/chromium $out/bin/chromium-browser
-      makeWrapper ${pkgs.chromium}/bin/chromium $out/bin/chromium \
+      makeWrapper ${lib.getExe pkgs.chromium} $out/bin/chromium \
         --add-flags "--ignore-gpu-blocklist"
-      makeWrapper ${pkgs.chromium}/bin/chromium-browser $out/bin/chromium-browser \
+      makeWrapper ${lib.getExe' pkgs.chromium "chromium-browser"} $out/bin/chromium-browser \
         --add-flags "--ignore-gpu-blocklist"
     '';
     meta.priority = 10;

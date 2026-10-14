@@ -153,7 +153,7 @@
         }
       '')
       (lib.mkOrder 1500 ''
-        eval "$(${pkgs.starship}/bin/starship init zsh)"
+        eval "$(${lib.getExe pkgs.starship} init zsh)"
       '')
     ];
     history.size = 10000;

@@ -20,10 +20,10 @@
       export GAMESCOPE_DRM_DEVICE=/dev/dri/card0
       export SEATD_SOCK_PATH=/run/seatd.sock
 
-      exec ${pkgs.gamescope}/bin/gamescope \
+      exec ${lib.getExe pkgs.gamescope} \
         --backend drm \
         -W 1920 -H 1080 -f -- \
-        ${pkgs.steam}/bin/steam -tenfoot -gamepadui
+        ${lib.getExe pkgs.steam} -tenfoot -gamepadui
     fi
   '';
 }

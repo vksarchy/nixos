@@ -50,14 +50,14 @@ let
     # unreachable.  Those fall through to the Ctrl+C/Ctrl+V branch, which is the
     # right guess for anything built on an ordinary toolkit.
     APP=$(${niriBin} msg -j focused-window 2>/dev/null \
-      | ${pkgs.jq}/bin/jq -r '.app_id // ""' 2>/dev/null || true)
+      | ${lib.getExe pkgs.jq} -r '.app_id // ""' 2>/dev/null || true)
 
     case "$APP" in
       ${lib.concatStringsSep "|" cfg.ctrlShiftApps})
-        exec ${pkgs.wtype}/bin/wtype -M ctrl -M shift -k "$KEY" -m shift -m ctrl
+        exec ${lib.getExe pkgs.wtype} -M ctrl -M shift -k "$KEY" -m shift -m ctrl
         ;;
       *)
-        exec ${pkgs.wtype}/bin/wtype -M ctrl -k "$KEY" -m ctrl
+        exec ${lib.getExe pkgs.wtype} -M ctrl -k "$KEY" -m ctrl
         ;;
     esac
   '';
