@@ -103,7 +103,7 @@ in
         ];
       };
 
-      # ── Full set (desktop-class machines; mactheus opts out) ──
+      # ── Full set (desktop-class machines; set profile.full = false to skip) ──
       gaming.enable = lib.mkDefault cfg.full;
       virtualization.enable = lib.mkDefault cfg.full;
       comms = {

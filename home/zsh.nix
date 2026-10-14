@@ -40,13 +40,9 @@
       nre = "nh os switch .#${hostName}";
       re = "sudo nixos-rebuild switch --flake .#${hostName}";
 
-      # optional: still rebuild a *specific* other host by name
+      # Only one host left, so `nre`/`re` above already cover it. Named
+      # per-host aliases come back if a second machine does.
       re-prometheus = "sudo nixos-rebuild switch --flake .#prometheus";
-      re-karuppu = "sudo nixos-rebuild switch --flake .#karuppu";
-      re-mactheus = "sudo nixos-rebuild switch --flake .#mactheus";
-
-      ke = "sudo nixos-rebuild switch --flake .#karuppu";
-      ae = "sudo nixos-rebuild switch --flake .#mactheus";
 
       # -S abr overrides the HLS protocol preference in config/yt-dlp/config,
       # which would otherwise pick the lower-quality HLS AAC track for rips.
