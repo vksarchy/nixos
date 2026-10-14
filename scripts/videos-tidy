@@ -135,6 +135,36 @@ find_year() {
   printf '%s' "$y"
 }
 
+# Reuse an existing show folder whenever one matches the title, whatever year
+# it carries. Release folders name the year of *that* batch, so season 2 of a
+# show tends to arrive as "The Court (2027)" while season 1 is already filed
+# under "The Court (2026)" -- taking the new year at face value would split one
+# series into two unrelated entries in Jellyfin. The cache also keeps a single
+# run self-consistent when several batches of one show are swept at once.
+declare -A show_folder=()
+resolve_show_folder() {
+  local title="$1" year="$2" d chosen
+  if [[ -n "${show_folder[$title]:-}" ]]; then
+    printf '%s' "${show_folder[$title]}"
+    return
+  fi
+  for d in Shows/*/; do
+    [[ -d "$d" ]] || continue
+    d="${d#Shows/}"
+    d="${d%/}"
+    # Exact title, or the title followed by a parenthesised year.
+    if [[ "$d" == "$title" || "$d" == "$title ("*")" ]]; then
+      show_folder["$title"]="$d"
+      printf '%s' "$d"
+      return
+    fi
+  done
+  chosen="$title"
+  [[ -n "$year" ]] && chosen="$title ($year)"
+  show_folder["$title"]="$chosen"
+  printf '%s' "$chosen"
+}
+
 # ── Build the plan ───────────────────────────────────────────────────────────
 # Shows/ and Clips/ are skipped: they are the output of a previous run, and
 # re-filing them is how an idempotent script turns into a destructive one.
@@ -153,8 +183,7 @@ while IFS= read -r -d '' f; do
     fi
 
     year="$(find_year "$rel")"
-    [[ -n "$year" ]] && show="$show ($year)"
-    plan "$f" "Shows/$show/$season/$base"
+    plan "$f" "Shows/$(resolve_show_folder "$show" "$year")/$season/$base"
   else
     # Not an episode. Keep one level of grouping if it had one, so a folder
     # like "Europa Universalis" survives as a folder.

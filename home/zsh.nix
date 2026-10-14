@@ -54,6 +54,14 @@
       ytm = "yt-dlp -x -S abr";
       yt = "yt-dlp";
 
+      # Straight into the Jellyfin Clips library (type Home Videos), one
+      # folder per channel. -P rather than cd-ing there first, because
+      # yt-dlp otherwise writes to the current directory: a file landing at
+      # the ~/Videos root is both unserved until the next videos-tidy and at
+      # risk of being misread as a TV episode, since a title like "Why
+      # Severance S02E05 Broke Everyone" matches the SxxExx pattern.
+      ytv = "yt-dlp -P $HOME/Videos/Clips -o '%(uploader)s/%(title)s.%(ext)s'";
+
       ha = "hledger add";
       py = "python3";
       rm = "trash";
