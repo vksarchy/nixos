@@ -229,9 +229,9 @@ in
         -- Join lines: j = J
         vim.keymap.set('n', 'j', 'J', { noremap = true })
 
-        -- Fast scrolling
-        -- vim.keymap.set('n', 'N', '5j', { noremap = true })
-        -- vim.keymap.set('n', 'E', '5k', { noremap = true })
+        -- Fast scrolling: N/E = 5 lines down/up
+        vim.keymap.set({'n', 'v', 'o'}, 'N', '5j', { noremap = true })
+        vim.keymap.set({'n', 'v', 'o'}, 'E', '5k', { noremap = true })
 
         -- Insert mode fallback (since i is remapped to l)
         vim.keymap.set('n', '<leader>i', 'i', { noremap = true })

@@ -70,7 +70,7 @@ layout {
 }
 
 spawn-at-startup "noctalia"
-spawn-at-startup "emacsclient" "-c" "-a" ""
+// spawn-at-startup "emacsclient" "-c" "-a" ""
 // spawn-at-startup "obsidian"
 spawn-at-startup "ghostty" "--class=com.mitchellh.ghostty.btop" "-e" "btop"
 spawn-at-startup "systemctl --user start polkit-gnome-authentication-agent-1"
@@ -113,7 +113,7 @@ window-rule {
     draw-border-with-background false
     geometry-corner-radius 3
     clip-to-geometry true
-    open-on-workspace "2"
+    // open-on-workspace "2"
     open-maximized true
 }
 
@@ -218,6 +218,8 @@ binds {
     Ctrl+Alt+P {spawn "/home/sid/.local/bin/webapp" "Google Photos" "https://photos.google.com/";}
     Alt+U { spawn-sh "ghostty -e yazi"; }
     Alt+T { spawn "stt-record"; }
+    Alt+Ctrl+O {spawn "/home/sid/.local/bin/webapp" "OneDrive" "https://onedrive.live.com/";}
+  
 
     // Universal copy/paste.  niri owns Alt+C/Alt+V so they work in every
     // window, including apps that cannot be rebound themselves; universal-clip
