@@ -163,16 +163,20 @@
       };
 
       backup = {
-        # Needs an agenix-decrypted borg passphrase (passFile). Blocked until
-        # the secrets are rekeyed for this host's new SSH key — see the age
-        # secrets block below.
+        # Still off, and now also without a passphrase to point at:
+        # secrets/borg.borgbase.age was encrypted to prometheus's
+        # pre-reinstall host key and to a user key that lived on karuppu, so
+        # with karuppu gone nothing can decrypt it and the file has been
+        # deleted. Re-enabling means generating a fresh BorgBase passphrase,
+        # `agenix -e borg.borgbase.age` against the current keys, and setting
+        # passFile here again. The module asserts on passFile when enabled, so
+        # a half-done job fails the build rather than the 12:00 timer.
         enable = false;
         # BorgBase repo — URL from borgbase.com repo page
         repo = "ssh://q93e746c@q93e746c.repo.borgbase.com/./repo";
         # Books only
         paths = [ "/home/sid/Downloads/Epubs" ];
         exclude = [ ];
-        passFile = ../../../secrets/borg.borgbase.age;
         # Midday + Persistent (module default) — better for a laptop than midnight
         startAt = "*-*-* 12:00:00";
       };
@@ -211,9 +215,9 @@
     };
 
     # ── Age secrets ──
-    # hermes-env was created on 2026-10-12, encrypted to this host's
-    # post-reinstall key, so it is live. The rest below are still the
-    # pre-reinstall files and stay disabled until they are rekeyed.
+    # Both are encrypted to this host's current key and decrypt here. The
+    # pre-reinstall leftovers that used to sit alongside them are gone: see
+    # secrets/secrets.nix for what was removed and why.
     #
     # Env-file form (DEEPSEEK_API_KEY=...) consumed by workstation.hermes.
     # Root reads it during activation to merge it into Hermes' .env, so the
@@ -225,25 +229,8 @@
     };
 
     # surfshark-key was regenerated on 2026-10-13 with a fresh Surfshark
-    # WireGuard key and re-encrypted to all four current keys (both host keys
-    # plus both user keys), so it decrypts on this host again. karuppu picks
-    # the new key up on its next rebuild.
+    # WireGuard key, so it decrypts on this host.
     age.secrets.surfshark-key.file = ../../../secrets/surfshark-key.age;
-
-    # Still disabled: anthropic-key is the pre-reinstall file, encrypted to the
-    # OLD /etc/ssh/ssh_host_ed25519_key (prometheus was reinstalled and got a
-    # new one), so this host cannot decrypt it. agenix decrypts at activation
-    # rather than build time, and the activation script runs under `set -e`, so
-    # declaring an undecryptable secret makes `nixos-rebuild switch` fail — a
-    # plain `build` still succeeds.
-    #
-    # The myUser key is a recipient, so: on karuppu run `agenix --rekey` in
-    # secrets/, commit, then uncomment this and workstation.backup above.
-    # age.secrets.anthropic-key = {
-    #   file = ../../../secrets/anthropic-key.age;
-    #   owner = "sid";
-    #   mode = "0400";
-    # };
 
     # ThinkPad-specific: Turn off micmute LED at boot
     systemd.services.micmute-led-off = {

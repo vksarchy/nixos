@@ -82,9 +82,11 @@ in
         assertion = cfg.passFile != null;
         message = ''
           workstation.backup.enable is true but
-          workstation.backup.passFile is not set. Point it at the
-          agenix-encrypted borg passphrase for this host, e.g.
-          passFile = ../../../secrets/borg.borgbase.age;
+          workstation.backup.passFile is not set. Point it at an
+          agenix-encrypted borg passphrase for this host, created with
+          `agenix -e <name>.age` in secrets/ and listed in
+          secrets/secrets.nix, e.g.
+          passFile = ../../../secrets/<name>.age;
         '';
       }
     ];
