@@ -31,12 +31,10 @@ in
   # swayidle: 3 min idle lock + before-sleep lock on lid/suspend (Restart=always)
   services.swayidle = {
     enable = true;
-    events = [
-      {
-        event = "before-sleep";
-        command = lockCmd;
-      }
-    ];
+    # Attrset keyed by event name; the list form is deprecated. The
+    # submodule's keys are the swayidle events themselves (before-sleep,
+    # after-resume, lock, unlock), each taking the command directly.
+    events.before-sleep = lockCmd;
     timeouts = [
       {
         timeout = 180;
