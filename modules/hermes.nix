@@ -58,6 +58,24 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # Hermes takes provider keys only as environment variables, and the
+    # upstream .env merge merely warns on a file it cannot read, so an enable
+    # with no environmentFiles produces a gateway that starts cleanly and
+    # serves nothing. Fail the build instead.
+    assertions = [
+      {
+        assertion = cfg.environmentFiles != [ ];
+        message = ''
+          workstation.hermes.enable is true but
+          workstation.hermes.environmentFiles is empty. Hermes reads provider
+          keys only from the environment, so without one the agent starts
+          with no credentials and fails at request time. Set e.g.
+          environmentFiles = [ config.age.secrets.hermes-env.path ];
+          or set workstation.hermes.enable = false; on this host.
+        '';
+      }
+    ];
+
     services.hermes-agent = {
       enable = true;
       addToSystemPackages = cfg.addToCli;
