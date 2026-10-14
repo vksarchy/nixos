@@ -60,7 +60,12 @@ in
     };
 
     passFile = lib.mkOption {
-      type = lib.types.path;
+      # See the note on workstation.surfshark.privateKeyFile: a path with no
+      # default is forced while config.assertions is still evaluating, which
+      # pre-empts the assertion's message. null default plus a guarded
+      # age.secrets declaration keeps the assertion first.
+      type = lib.types.nullOr lib.types.path;
+      default = null;
       description = "agenix-encrypted borg passphrase for this host";
     };
 
@@ -72,7 +77,23 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    services.borgbackup.jobs.${jobName} = {
+    assertions = [
+      {
+        assertion = cfg.passFile != null;
+        message = ''
+          workstation.backup.enable is true but
+          workstation.backup.passFile is not set. Point it at the
+          agenix-encrypted borg passphrase for this host, e.g.
+          passFile = ../../../secrets/borg.borgbase.age;
+        '';
+      }
+    ];
+
+    # Guarded on passFile, like age.secrets."borg-pass" below: passCommand
+    # interpolates that secret's path, so leaving the job defined when the
+    # secret is not makes "attribute 'borg-pass' missing" pre-empt the
+    # assertion above.
+    services.borgbackup.jobs.${jobName} = lib.mkIf (cfg.passFile != null) {
       paths = cfg.paths;
       exclude = cfg.exclude;
       encryption.mode = "repokey";
@@ -96,7 +117,7 @@ in
       timerConfig.Persistent = lib.mkForce true;
     };
 
-    age.secrets."borg-pass" = {
+    age.secrets."borg-pass" = lib.mkIf (cfg.passFile != null) {
       file = cfg.passFile;
       owner = "sid";
       group = "users";

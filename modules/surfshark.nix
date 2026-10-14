@@ -11,7 +11,16 @@ in
   options.workstation.surfshark = {
     enable = lib.mkEnableOption "Surfshark VPN via WireGuard";
     privateKeyFile = lib.mkOption {
-      type = lib.types.path;
+      # nullOr with a null default rather than a bare path with no default.
+      # With no default, wg-quick's own definitions force the value while
+      # config.assertions is still being evaluated, so the module system's
+      # generic "was accessed but has no value defined" is thrown before the
+      # assertion below can report anything. Upstream
+      # networking.wg-quick.interfaces.<n>.privateKeyFile is itself
+      # `null or string`, so handing it null is legal and keeps the assertion
+      # as the first failure.
+      type = lib.types.nullOr lib.types.path;
+      default = null;
       description = "Path to agenix-decrypted Surfshark private key";
       example = config.age.secrets.surfshark-key.path or "/run/agenix/surfshark-key";
     };
@@ -47,9 +56,26 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = cfg.privateKeyFile != null;
+        message = ''
+          workstation.surfshark.enable is true but
+          workstation.surfshark.privateKeyFile is not set. Set it to the
+          runtime path of the decrypted WireGuard key, e.g.
+          privateKeyFile = config.age.secrets.surfshark-key.path;
+        '';
+      }
+    ];
+
     environment.systemPackages = [ pkgs.wireguard-tools ];
 
-    networking.wg-quick.interfaces.wg-surfshark = {
+    # Guarded on privateKeyFile so the assertion above is what a user sees.
+    # wg-quick throws "Only one of privateKey, configFile or privateKeyFile
+    # may be set" from its own systemd service generation, which runs while
+    # config.assertions is being forced -- so with the interface defined
+    # unconditionally that throw always pre-empts the assertion message.
+    networking.wg-quick.interfaces.wg-surfshark = lib.mkIf (cfg.privateKeyFile != null) {
       address = cfg.address;
       dns = cfg.dns;
       privateKeyFile = cfg.privateKeyFile;
