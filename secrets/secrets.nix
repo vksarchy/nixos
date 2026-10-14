@@ -6,7 +6,7 @@
 # update its line below and run `agenix --rekey`, otherwise that host can no
 # longer decrypt anything and `nixos-rebuild switch` fails during activation.
 #
-# That is not a hypothetical: it already cost this repo two secrets. See the
+# That is not a hypothetical: it already cost this repo three secrets. See the
 # note on allUsers below before adding another.
 #
 # secrets/archive/ holds secrets for retired servers (borg passphrases kept in
@@ -39,10 +39,4 @@ in
   # Env-format secret (DEEPSEEK_API_KEY=... per line) for Hermes, which has no
   # *_API_KEY_FILE support and merges environmentFiles into its .env.
   "hermes-env.age".publicKeys = allHosts ++ allUsers;
-
-  # Encrypted to a retired key only: no current host or user key is a
-  # recipient, nothing in the flake references it, and it cannot be rekeyed
-  # because it cannot be decrypted. Kept purely in case the old key turns up;
-  # regenerate the passphrase instead if borg is ever pointed at that repo.
-  "borg.prometheus.age".publicKeys = allHosts ++ allUsers;
 }
