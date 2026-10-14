@@ -100,7 +100,9 @@
           extraModules ? [ ], # Extra NixOS system modules
         }:
         lib.nixosSystem {
-          inherit system;
+          # No `system` argument: every device's hardware-configuration.nix
+          # sets nixpkgs.hostPlatform, which is the current way to pin the
+          # platform. Passing both means two places to disagree.
           specialArgs = { inherit inputs; };
           modules = [
             deviceModule
