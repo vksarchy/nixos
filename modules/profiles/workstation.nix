@@ -113,7 +113,7 @@ in
       media = {
         enable = lib.mkDefault cfg.full;
         feishin = lib.mkDefault false;
-        jellyfin = lib.mkDefault false;
+        jellyfin = lib.mkDefault true;
       };
       creative.enable = lib.mkDefault cfg.full;
       office.enable = lib.mkDefault cfg.full;

@@ -118,6 +118,7 @@ let
     inxi
     wiki-tui
     gnome-maps
+    cliamp
   ];
 
 in

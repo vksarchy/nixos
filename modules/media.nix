@@ -24,3 +24,4 @@ in
       ++ lib.optionals cfg.mpv [ pkgs.mpv ];
   };
 }
+

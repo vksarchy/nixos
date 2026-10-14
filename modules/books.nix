@@ -11,8 +11,8 @@ in
   options.workstation.books = {
     enable = lib.mkEnableOption "Books Apps on my nix";
 
-    komga = lib.mkEnableOption "Komga server" // {
-      default = true;
+   komga = lib.mkEnableOption "Komga server" // {
+      default = false;
     };
     calibre = lib.mkEnableOption "Calibre App" // {
       default = true;
