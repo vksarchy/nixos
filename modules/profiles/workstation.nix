@@ -36,6 +36,7 @@ in
     # Communication & Media
     ../comms.nix
     ../media.nix
+    ../jellyfin.nix
     ../office.nix
     ../creative.nix
     ../books.nix

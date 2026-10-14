@@ -123,6 +123,21 @@
 
       books.enable = true;
 
+      # ── Jellyfin: watch the video library on the phone ──
+      # Not in the profile: only this host has the library on it, and an open
+      # media server is not something every workstation should run.
+      jellyfinServer = {
+        enable = true;
+        # Add this as /srv/media/videos in the web UI, not /home/sid/Videos --
+        # see the header comment in modules/jellyfin.nix for why.
+        libraries.videos = "/home/sid/Videos";
+        trustedSubnets = [
+          "192.168.1.0/24" # home LAN
+          "100.64.0.0/10" # tailnet (needs `tailscale up`; currently logged out)
+          "fd7a:115c:a1e0::/48"
+        ];
+      };
+
       # ── Windows 11 guest ──
       # Defined declaratively (UEFI Secure Boot + TPM 2.0, SATA/e1000e so the
       # installer needs no injected drivers). The module creates the domain
