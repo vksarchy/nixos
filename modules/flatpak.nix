@@ -69,7 +69,7 @@ in
       description = "Custom flatpak data directory - default is /var/lib/flatpak.";
     };
 
-    forceRunOnActivation = lib.mkOption {
+    alwaysRunOnActivation = lib.mkOption {
       type = lib.types.bool;
       default = false;
       description = "Run sync on every system activation (updates flatpaks)";
@@ -92,7 +92,7 @@ in
       overrides = cfg.overrides;
       veryVerbose = cfg.veryVerbose;
       flatpakDir = cfg.flatpakDir;
-      forceRunOnActivation = cfg.forceRunOnActivation;
+      alwaysRunOnActivation = cfg.alwaysRunOnActivation;
       onCalendar = cfg.onCalendar;
 
       # optional hooks
