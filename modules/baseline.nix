@@ -108,8 +108,10 @@ in
 
     programs.dconf.enable = true;
 
+    # programs.zsh.enable already adds "/share/zsh" to
+    # environment.pathsToLink itself, so setting it here only put a second
+    # copy in the list.
     programs.zsh.enable = true;
-    environment.pathsToLink = [ "/share/zsh" ];
 
     services = {
       tailscale.enable = true;
