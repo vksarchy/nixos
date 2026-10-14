@@ -49,13 +49,17 @@ in
     users.users.sid = {
       isNormalUser = true;
       shell = pkgs.zsh;
+      # No "audio" or "sound" here. PipeWire needs neither: realtime
+      # scheduling comes from security.rtkit.enable (rtkit grants it per
+      # process over D-Bus, not by group), and device access comes from
+      # udev's uaccess tagging on the seat's logind session. "sound" was
+      # never even a group on this system -- nothing in nixpkgs defines
+      # it, so the entry silently resolved to nothing.
       extraGroups = [
         "wheel"
         "networkmanager"
         "input"
-        "sound"
         "video"
-        "audio"
         "libvirtd"
         "borg"
       ];
