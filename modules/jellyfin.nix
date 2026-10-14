@@ -28,7 +28,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 let

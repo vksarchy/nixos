@@ -72,15 +72,10 @@
 
   outputs =
     {
-      self,
       nixpkgs-unstable,
       home-manager,
-      noctalia,
       agenix,
-      nixvim,
       flatpaks,
-      hermes-agent,
-      nixard,
       stylix,
       ...
     }@inputs:
