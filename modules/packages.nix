@@ -10,7 +10,7 @@ let
   future-cursors = pkgs.callPackage ../pkgs/future-cursor.nix { };
   toolsPackages = with pkgs; [
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
-    inputs.nixard.packages.${pkgs.system}.default
+    inputs.nixard.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
     rsync
     spicetify-cli

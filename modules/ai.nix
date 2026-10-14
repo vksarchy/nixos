@@ -26,7 +26,7 @@ in
   config = lib.mkIf cfg.enable {
     environment.systemPackages =
       lib.optionals cfg.grok [
-        inputs.llm-agents.packages.${pkgs.system}.grok
+        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.grok
       ]
       ++ lib.optionals cfg.code-cursor [
         pkgs.code-cursor
