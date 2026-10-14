@@ -11,8 +11,7 @@ let
   cfg = config.workstation.androidTransfer;
 in
 {
-  options.workstation.androidTransfer.enable =
-    lib.mkEnableOption "Android USB file transfer (MTP mounts + ADB)";
+  options.workstation.androidTransfer.enable = lib.mkEnableOption "Android USB file transfer (MTP mounts + ADB)";
 
   config = lib.mkIf cfg.enable {
     # MTP backend for desktop integration + libmtp udev rules + udisks2 + fuse

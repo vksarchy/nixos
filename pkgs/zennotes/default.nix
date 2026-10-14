@@ -1,28 +1,29 @@
-{ lib
-, stdenv
-, fetchurl
-, makeWrapper
-, autoPatchelfHook
-, dpkg
-, gtk3
-, libnotify
-, nss
-, nspr
-, libdrm
-, libxkbcommon
-, alsa-lib
-, cups
-, dbus
-, libglvnd
-, pango
-, atk
-, cairo
-, gdk-pixbuf
-, freetype
-, fontconfig
-, libpulseaudio
-, xorg
-, mesa
+{
+  lib,
+  stdenv,
+  fetchurl,
+  makeWrapper,
+  autoPatchelfHook,
+  dpkg,
+  gtk3,
+  libnotify,
+  nss,
+  nspr,
+  libdrm,
+  libxkbcommon,
+  alsa-lib,
+  cups,
+  dbus,
+  libglvnd,
+  pango,
+  atk,
+  cairo,
+  gdk-pixbuf,
+  freetype,
+  fontconfig,
+  libpulseaudio,
+  xorg,
+  mesa,
 }:
 
 let
@@ -35,19 +36,44 @@ let
   };
 
   runtimeLibs = [
-    gtk3 libnotify nss nspr libdrm libxkbcommon
-    alsa-lib cups dbus libglvnd pango atk cairo
-    gdk-pixbuf freetype fontconfig libpulseaudio mesa
-    xorg.libX11 xorg.libXcomposite xorg.libXdamage
-    xorg.libXext xorg.libXfixes xorg.libXrandr
-    xorg.libxcb xorg.libXi xorg.libXtst
+    gtk3
+    libnotify
+    nss
+    nspr
+    libdrm
+    libxkbcommon
+    alsa-lib
+    cups
+    dbus
+    libglvnd
+    pango
+    atk
+    cairo
+    gdk-pixbuf
+    freetype
+    fontconfig
+    libpulseaudio
+    mesa
+    xorg.libX11
+    xorg.libXcomposite
+    xorg.libXdamage
+    xorg.libXext
+    xorg.libXfixes
+    xorg.libXrandr
+    xorg.libxcb
+    xorg.libXi
+    xorg.libXtst
     stdenv.cc.cc.lib
   ];
 in
 stdenv.mkDerivation {
   inherit pname version src;
 
-  nativeBuildInputs = [ dpkg makeWrapper autoPatchelfHook ];
+  nativeBuildInputs = [
+    dpkg
+    makeWrapper
+    autoPatchelfHook
+  ];
   buildInputs = runtimeLibs;
 
   dontConfigure = true;

@@ -89,6 +89,18 @@ jobs:
       - name: one nixpkgs, one home-manager
         run: python3 scripts/ci/check-lock-dedup.py flake.lock
 
+      - name: nix files are formatted
+        # Goes through the flake's own `formatter` output rather than a
+        # separately pinned nixfmt, so what CI checks against is by
+        # construction the same binary `nix fmt` uses locally.
+        #
+        # An explicit file list, not `.`: nixfmt deprecated being handed a
+        # directory ("Passing directories or non-Nix files (such as \".\") is
+        # deprecated and will be unsupported soon"). git ls-files also keeps
+        # the check to tracked files, so a stray scratch .nix in a working
+        # tree can never fail CI.
+        run: nix fmt -- --check $(git ls-files '*.nix')
+
   drift:
     # The eval job above is pinned, so re-running it on a timer proves nothing.
     # This one updates every input first: it answers "has nixos-unstable moved

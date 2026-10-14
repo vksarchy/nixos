@@ -73,7 +73,7 @@ in
         }
       ];
 
-       postUp = ''
+      postUp = ''
         IFACE=$(${pkgs.iproute2}/bin/ip route show default | head -n1 | ${pkgs.gawk}/bin/awk '{print $5}')
         ${pkgs.iproute2}/bin/ip route show dev $IFACE proto kernel | while read subnet _; do
           ${pkgs.iproute2}/bin/ip route add $subnet dev $IFACE || true
@@ -84,7 +84,7 @@ in
         ${pkgs.iproute2}/bin/ip route show dev $IFACE proto kernel | while read subnet _; do
           ${pkgs.iproute2}/bin/ip route del $subnet dev $IFACE || true
         done
-      '';  
+      '';
     };
   };
 }

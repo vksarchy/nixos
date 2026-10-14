@@ -45,17 +45,16 @@ let
   # one -- a <disk device='cdrom'> needs a single file, not a directory.  The
   # output carries no runtime reference to the 1.5G extracted tree, so that
   # tree is garbage-collectable and only the ~900M image is retained.
-  virtioWinIso = pkgs.runCommand "virtio-win.iso" {
-    nativeBuildInputs = [ pkgs.cdrkit ];
-  } ''
-    genisoimage -o $out -J -r -V virtio-win ${pkgs.virtio-win}
-  '';
+  virtioWinIso =
+    pkgs.runCommand "virtio-win.iso"
+      {
+        nativeBuildInputs = [ pkgs.cdrkit ];
+      }
+      ''
+        genisoimage -o $out -J -r -V virtio-win ${pkgs.virtio-win}
+      '';
 
-  guestToolsIso =
-    if vm.guestToolsFromNixpkgs then
-      "${virtioWinIso}"
-    else
-      vm.guestToolsIsoPath;
+  guestToolsIso = if vm.guestToolsFromNixpkgs then "${virtioWinIso}" else vm.guestToolsIsoPath;
 
   # Secure Boot additionally requires SMM, and SMM requires the q35 machine
   # type.  All three move together; changing one alone breaks the guest.
@@ -405,10 +404,18 @@ in
                 echo "ISO missing, ejecting ${d.dev}: ${d.path}"
                 virsh -c qemu:///system change-media ${vm.name} ${d.dev} --eject --config || true
               fi'')
-            (lib.filter (d: d.path != null) [
-              { dev = "sdb"; path = vm.isoPath; }
-              { dev = "sdc"; path = guestToolsIso; }
-            ])
+            (
+              lib.filter (d: d.path != null) [
+                {
+                  dev = "sdb";
+                  path = vm.isoPath;
+                }
+                {
+                  dev = "sdc";
+                  path = guestToolsIso;
+                }
+              ]
+            )
         )}
 
         ${

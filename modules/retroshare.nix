@@ -8,8 +8,7 @@ let
   cfg = config.workstation.retroshare;
 in
 {
-  options.workstation.retroshare.enable =
-    lib.mkEnableOption "Syncthing RetroArch share & Vault sync";
+  options.workstation.retroshare.enable = lib.mkEnableOption "Syncthing RetroArch share & Vault sync";
 
   config = lib.mkIf cfg.enable {
     services.syncthing = {
@@ -35,13 +34,19 @@ in
           "vks-vault" = {
             id = "vks-vault";
             path = "/home/sid/Obsidian/VKS Vault";
-            devices = [ "prometheus" "karuppu" ];
+            devices = [
+              "prometheus"
+              "karuppu"
+            ];
             type = "sendreceive";
           };
           "vimwiki" = {
             id = "vimwiki";
             path = "/home/sid/vimwiki";
-            devices = [ "prometheus" "karuppu" ];
+            devices = [
+              "prometheus"
+              "karuppu"
+            ];
             type = "sendreceive";
           };
         };

@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.workstation.media;
 in
@@ -6,12 +11,24 @@ in
   options.workstation.media = {
     enable = lib.mkEnableOption "Media consumption & management tools";
 
-    jellyfin = lib.mkEnableOption "Jellyfin desktop client" // { default = true; };
-    feishin = lib.mkEnableOption "Feishin (Subsonic client)" // { default = true; };
-    picard = lib.mkEnableOption "MusicBrainz Picard" // { default = true; };
-    termusic = lib.mkEnableOption "Termusic (terminal music player)" // { default = true; };
-    vlc = lib.mkEnableOption "VLC media player" // { default = true; };
-    mpv = lib.mkEnableOption "MPV media player" // { default = true; };
+    jellyfin = lib.mkEnableOption "Jellyfin desktop client" // {
+      default = true;
+    };
+    feishin = lib.mkEnableOption "Feishin (Subsonic client)" // {
+      default = true;
+    };
+    picard = lib.mkEnableOption "MusicBrainz Picard" // {
+      default = true;
+    };
+    termusic = lib.mkEnableOption "Termusic (terminal music player)" // {
+      default = true;
+    };
+    vlc = lib.mkEnableOption "VLC media player" // {
+      default = true;
+    };
+    mpv = lib.mkEnableOption "MPV media player" // {
+      default = true;
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -24,4 +41,3 @@ in
       ++ lib.optionals cfg.mpv [ pkgs.mpv ];
   };
 }
-

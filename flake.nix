@@ -153,5 +153,15 @@
           deviceModule = ./devices/laptop/mactheus/default.nix;
         };
       };
+
+      # `nix fmt` and the `nixfmt --check` step in CI both resolve to this, so
+      # the formatter the repo is checked against can never drift from the one
+      # it is formatted with.
+      #
+      # `nixfmt`, not `nixfmt-rfc-style`: as of this nixpkgs the two are the
+      # same derivation (nixfmt-1.5.0) and the -rfc-style name is an alias that
+      # warns "nixfmt-rfc-style is now the same as pkgs.nixfmt which should be
+      # used instead" on every evaluation, including in CI.
+      formatter.${system} = nixpkgs-unstable.legacyPackages.${system}.nixfmt;
     };
 }

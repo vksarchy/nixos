@@ -1,4 +1,10 @@
-{ config, lib, pkgs, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   cfg = config.workstation.hermes;
 in
@@ -14,7 +20,7 @@ in
 
     customProviders = lib.mkOption {
       type = lib.types.listOf lib.types.attrs;
-      default = [];
+      default = [ ];
       description = "Custom provider definitions (e.g., Grok proxy) added to settings.custom_providers";
     };
 
@@ -34,7 +40,7 @@ in
       # str, not path: these are runtime paths like /run/agenix/hermes-env.
       # types.path would try to copy them into the store at eval time.
       type = lib.types.listOf lib.types.str;
-      default = [];
+      default = [ ];
       example = lib.literalExpression "[ config.age.secrets.hermes-env.path ]";
       description = ''
         Env-format files (KEY=value per line) holding provider API keys.
@@ -73,7 +79,10 @@ in
       createUser = false;
 
       # Include messaging deps for Discord support
-      extraDependencyGroups = [ "messaging" "anthropic" ];
+      extraDependencyGroups = [
+        "messaging"
+        "anthropic"
+      ];
 
       container.enable = cfg.container;
       container.hostUsers = lib.optionals cfg.container [ "sid" ];

@@ -7,13 +7,23 @@
 # kanata-switch script updates the symlink + restarts the service.
 # Default layout is "colemak" (set via workstation.kanata.layout option).
 
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   cfg = config.workstation.kanata;
 
   # Available layouts — add new .kbd files here and to the enum below
-  layoutNames = [ "cheapino" "colemak" "corne" "qwerty" ];
+  layoutNames = [
+    "cheapino"
+    "colemak"
+    "corne"
+    "qwerty"
+  ];
 
   switchScript = pkgs.writeShellScriptBin "kanata-switch" ''
     set -euo pipefail
@@ -63,7 +73,8 @@ let
     echo "Kanata layout switched to: $LAYOUT"
   '';
 
-in {
+in
+{
   options.workstation.kanata = {
     enable = lib.mkEnableOption "Kanata keyboard remapper";
 
@@ -80,7 +91,10 @@ in {
 
   config = lib.mkIf cfg.enable {
     # Add kanata and the switch script to PATH
-    environment.systemPackages = with pkgs; [ kanata switchScript ];
+    environment.systemPackages = with pkgs; [
+      kanata
+      switchScript
+    ];
 
     # Place layout files in /etc/kanata/ (read-only, from nix store)
     environment.etc."kanata/cheapino.kbd".source = ./cheapino.kbd;
@@ -96,15 +110,14 @@ in {
       serviceConfig = {
         # Create the state directory and initial symlink on first boot.
         # On subsequent boots, the symlink from the last runtime switch persists.
-        ExecStartPre = "${pkgs.bash}/bin/bash -c '"
+        ExecStartPre =
+          "${pkgs.bash}/bin/bash -c '"
           + "mkdir -p /var/lib/kanata && "
           + "[ -L /var/lib/kanata/current.kbd ] || "
           + "ln -sf /etc/kanata/${cfg.layout}.kbd /var/lib/kanata/current.kbd"
           + "'";
 
-        ExecStart = "${pkgs.kanata}/bin/kanata "
-          + "--cfg /var/lib/kanata/current.kbd "
-          + "--no-wait";
+        ExecStart = "${pkgs.kanata}/bin/kanata " + "--cfg /var/lib/kanata/current.kbd " + "--no-wait";
 
         Restart = "always";
 
@@ -151,7 +164,10 @@ in {
         commands = [
           {
             command = "${switchScript}/bin/kanata-switch";
-            options = [ "NOPASSWD" "SETENV" ];
+            options = [
+              "NOPASSWD"
+              "SETENV"
+            ];
           }
         ];
       }

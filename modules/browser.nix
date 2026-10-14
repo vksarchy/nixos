@@ -42,7 +42,6 @@ in
 
   config = lib.mkIf cfg.enable {
     environment.systemPackages =
-      lib.optionals cfg.firefox [ pkgs.firefox ]
-      ++ lib.optionals cfg.chromium [ chromium-wrapped ];
+      lib.optionals cfg.firefox [ pkgs.firefox ] ++ lib.optionals cfg.chromium [ chromium-wrapped ];
   };
 }

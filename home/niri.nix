@@ -33,10 +33,16 @@ in
   services.swayidle = {
     enable = true;
     events = [
-      { event = "before-sleep"; command = lockCmd; }
+      {
+        event = "before-sleep";
+        command = lockCmd;
+      }
     ];
     timeouts = [
-      { timeout = 180; command = lockCmd; }
+      {
+        timeout = 180;
+        command = lockCmd;
+      }
     ];
   };
 
