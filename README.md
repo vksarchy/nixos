@@ -1,6 +1,6 @@
 # My NixOS configurations
 
-Personal flake-based NixOS + Home Manager setup. Workstations only for now — modular, hostname-scoped builds, Niri + Noctalia by default.
+Personal flake-based NixOS + Home Manager setup. Workstations only — modular, hostname-scoped builds, Niri + Noctalia by default.
 
 > **Use with caution.** Review files before applying. Hostnames, usernames, mounts, secrets, and hardware paths are specific to my machines. Modules exist so you can turn pieces off or fork more easily.
 
@@ -18,7 +18,7 @@ Personal flake-based NixOS + Home Manager setup. Workstations only for now — m
 | Path | Purpose |
 |------|---------|
 | `/config` | App configs (ghostty, niri, noctalia, fuzzel, starship, etc.). Mostly wired through Home Manager into `~/.config`. |
-| `/devices` | Per-machine entry points, grouped by form factor (`/laptop`). Imports modules, sets host options, holds `hardware-configuration.nix`. **Replace hardware configs if you fork this.** |
+| `/devices` | Per-machine entry points, grouped by form factor (`/laptop`, `/desktop`). Imports modules, sets host options, holds `hardware-configuration.nix`. **Replace hardware configs if you fork this.** |
 | `/home` | Home Manager: baseline (`common.nix`), shell (`zsh.nix`), WM (`niri.nix`), extras (`steam.nix`). |
 | `/modules` | Feature modules (`baseline`, `niri`, `gaming`, `backup`, …) plus `profiles/workstation.nix` which pulls the common set together. |
 | `/pkgs` | Local package definitions. |
@@ -32,20 +32,25 @@ Flake outputs are **hostname-only** (no `hostname-profile` combos like `promethe
 
 | Flake attr | Device | Notes |
 |------------|--------|--------|
-| `prometheus` | Laptop | Primary daily driver, and currently the only machine |
+| `prometheus` | Laptop | Primary daily driver. Jellyfin server, Windows guest, Hermes, agenix secrets |
+| `karuppu` | Desktop | Gaming box, AMD GPU. Full profile, no secrets yet — see [INSTALL-KARUPPU.md](INSTALL-KARUPPU.md) |
 
 Build shape:
 
 ```text
 .#prometheus
+.#karuppu
 ```
 
-One host today — `karuppu` (desktop) and `mactheus` (laptop) are retired — but the
-multi-host shape is deliberately intact. Each host is assembled via `mkWorkstation`
-in `flake.nix` (device module + shared Home Manager imports + optional extras), so
+`mactheus` (laptop) is retired. Each host is assembled via `mkWorkstation` in
+`flake.nix` (device module + shared Home Manager imports + optional extras), so
 adding a machine is an entry in `nixosConfigurations` plus a directory under
-`/devices`. `workstation.profile.full = false` is still there for a lighter
-machine.
+`/devices`. `workstation.profile.full = false` is there for a lighter machine.
+
+Installing a new machine from this repo: `karuppu`'s
+`hardware-configuration.nix` is keyed off partition **labels** (`BOOT`, `nixos`)
+rather than UUIDs, so the flake evaluates — and CI checks the host — before the
+disk it will live on has been formatted. Worth copying for the next machine.
 
 ## Important notes
 
@@ -57,7 +62,7 @@ machine.
 - **Desktop:** **Niri** + **Noctalia Shell** + **Stylix** (Tokyo Night). Display manager is **ly**, default session `niri`.
   - Skip Noctalia: drop the `noctalia` input in `flake.nix`, remove its package from `modules/niri.nix`, and clean startup/spawn lines in `/config/niri`.
 - **User:** `sid` — change usernames, home paths, and HM `users.*` if you reuse this.
-- **Secrets:** [agenix](https://github.com/ryantm/agenix). You need matching age keys; encrypted files in `/secrets` will not work as-is on another machine.
+- **Secrets:** [agenix](https://github.com/ryantm/agenix). You need matching age keys; encrypted files in `/secrets` will not work as-is on another machine. Recipients are listed in `secrets/secrets.nix` — a new host must be added there and `agenix --rekey` run before it can reference any `age.secrets.*`.
 - **Kanata:** keyboard remapping module with layout files under `/modules/kanata`.
 - Older experiments (multi-profile flake attrs, large server tree, wallpaper blobs) are not part of this tree. Repo is small on purpose.
 
@@ -69,12 +74,19 @@ From the repo root:
 # Laptop (primary)
 sudo nixos-rebuild switch --flake .#prometheus
 
+# Desktop (gaming)
+sudo nixos-rebuild switch --flake .#karuppu
+
 # Activate now but do not touch the bootloader (safest when testing)
 sudo nixos-rebuild test --flake .#prometheus
 
 # Next-boot only
 sudo nixos-rebuild boot --flake .#prometheus
 ```
+
+`home/zsh.nix` also defines `re` (`nixos-rebuild switch` for the current host)
+and `nre` (`nh os switch`), both resolved from `networking.hostName`, so the
+same alias does the right thing on either machine.
 
 Dry-run / build without activating:
 

@@ -137,12 +137,17 @@
         };
     in
     {
-      # Only prometheus now; karuppu was repurposed to Windows and mactheus is
-      # dead. mkWorkstation and the profile are kept as-is so another machine
-      # is a three-line addition here plus a device directory.
+      # prometheus (laptop, daily driver) and karuppu (desktop, gaming box --
+      # reclaimed from the Windows install it had been repurposed to). mactheus
+      # is dead and not coming back. Adding a machine stays a three-line entry
+      # here plus a directory under ./devices.
       nixosConfigurations = {
         prometheus = mkWorkstation {
           deviceModule = ./devices/laptop/prometheus/default.nix;
+        };
+
+        karuppu = mkWorkstation {
+          deviceModule = ./devices/desktop/karuppu/default.nix;
         };
       };
 

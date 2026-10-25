@@ -19,8 +19,22 @@ let
   # user key with it. This is the identity `agenix -e` runs under here.
   sidPrometheus = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN1q4u+1cF7MIwgVQaddEGq+eVPmUrIhLUYAQmaINB2m sid@prometheus";
 
-  # One host, but kept as lists: adding a machine should be a line here, not a
-  # rewrite of every entry below.
+  # karuppu (desktop/gaming) is installed from this repo but is NOT a
+  # recipient yet, which is deliberate: its host key does not exist until
+  # `nixos-install` has generated one, so it cannot be listed before the
+  # first boot. Nothing in devices/desktop/karuppu references a secret, so
+  # the install succeeds without it.
+  #
+  # To let karuppu decrypt these, after its first boot (INSTALL-KARUPPU.md §11):
+  #   1. on karuppu:  cat /etc/ssh/ssh_host_ed25519_key.pub
+  #   2. paste it as `karuppu = "ssh-ed25519 ... root@karuppu";` above
+  #   3. add karuppu to allHosts below
+  #   4. from secrets/ on a machine that can already decrypt: agenix --rekey
+  #   5. commit the re-encrypted .age files -- they all change
+  # Only then reference age.secrets.* in karuppu's device file.
+
+  # Kept as lists: adding a machine should be a line here, not a rewrite of
+  # every entry below.
   allHosts = [
     prometheus
   ];
