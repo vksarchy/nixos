@@ -83,7 +83,7 @@
       # leaving this true would fail the build rather than start a gateway
       # that silently serves nothing. Flip it on once this host's key is in
       # secrets/secrets.nix and the secret has been rekeyed -- see
-      # INSTALL-KARUPPU.md §11.
+      # INSTALL-KARUPPU.md §10.
       hermes.enable = false;
 
       # surfshark is deliberately absent rather than disabled-with-config:

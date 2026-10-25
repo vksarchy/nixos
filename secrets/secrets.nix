@@ -25,7 +25,7 @@ let
   # first boot. Nothing in devices/desktop/karuppu references a secret, so
   # the install succeeds without it.
   #
-  # To let karuppu decrypt these, after its first boot (INSTALL-KARUPPU.md §11):
+  # To let karuppu decrypt these, after its first boot (INSTALL-KARUPPU.md §10):
   #   1. on karuppu:  cat /etc/ssh/ssh_host_ed25519_key.pub
   #   2. paste it as `karuppu = "ssh-ed25519 ... root@karuppu";` above
   #   3. add karuppu to allHosts below

@@ -3,8 +3,12 @@
 KARUPPU = BIG BOX. AMD. FOR GAMES.
 RIGHT NOW KARUPPU HAVE WINDOWS. WE KILL WINDOWS. ALL OF IT.
 
-READ WHOLE ROCK BEFORE SMASH. EVERYTHING BEFORE **§6** CAN UNDO.
-NOTHING AFTER **§6** CAN UNDO.
+**MAIN WAY = CLICKY INSTALLER.** POINT, CLICK, DONE. THEN SWAP IN THIS CONFIG.
+HAND-SMASH WAY (TYPE `sgdisk` YOURSELF) MOVED TO **APPENDIX A**. ONLY FOR
+WHEN CLICKY INSTALLER REFUSE, OR CAVEMAN WANT BIG `/boot` FROM START.
+
+READ WHOLE ROCK BEFORE SMASH. EVERYTHING BEFORE **§3** CAN UNDO.
+NOTHING AFTER **§3** CAN UNDO.
 
 > THIS ROCK TRACKED IN GIT. SO YOU READ IT ON PHONE. ON GITHUB.
 > `github.com/vksarchy/nixos` → `INSTALL-KARUPPU.md`.
@@ -20,45 +24,52 @@ NOTHING AFTER **§6** CAN UNDO.
 | CONFIG LIVES | `devices/desktop/karuppu/` |
 | GPU | AMD. MESA. RADV VULKAN. 32-BIT ON (STEAM NEED) |
 | DISK | WHOLE DISK. NO WINDOWS. NO DUAL BOOT |
-| DESKTOP | NIRI + NOCTALIA + STYLIX TOKYO NIGHT. LOGIN = `ly` |
+| DESKTOP AFTER | NIRI + NOCTALIA + STYLIX TOKYO NIGHT. LOGIN = `ly` |
 | GAMES | STEAM, LUTRIS, BOTTLES, GAMEMODE, MANGOHUD, GAMESCOPE, PROTONUP-QT |
 | KEYBOARD | QWERTY FIRST BOOT (NOT COLEMAK — GAMES NEED WASD) |
 | SWAP | ZRAM 25% + 16G FILE ON ROOT |
-| SECRETS | NONE AT FIRST. ON PURPOSE. SEE §11 |
-| HERMES / SURFSHARK | OFF AT FIRST. NO KEY YET. SEE §11 |
+| SECRETS | NONE AT FIRST. ON PURPOSE. SEE §10 |
+| HERMES / SURFSHARK | OFF AT FIRST. NO KEY YET. SEE §10 |
 
-DISK WILL LOOK LIKE THIS WHEN DONE:
+### THREE BIG ROCKS. REMEMBER THESE OR CRY LATER.
 
-| PART | SIZE | FS | LABEL | WHERE |
-|---|---|---|---|---|
-| `p1` | 2 GiB | vfat | `BOOT` | `/boot` |
-| `p2` | REST | ext4 | `nixos` | `/` |
-
-**LABELS MATTER.** `devices/desktop/karuppu/hardware-configuration.nix` LOOK FOR
-`BOOT` AND `nixos` BY LABEL. SPELL EXACT. BIG LETTERS ON `BOOT`, SMALL ON `nixos`.
-GET LABEL RIGHT = NO NEED TO MAKE NEW HARDWARE FILE.
+1. **NAME THE USER `sid` IN INSTALLER.** NOT `vks`. NOT `karuppu`. `sid`.
+   THIS CONFIG DECLARE USER `sid` WITH **NO PASSWORD** (`modules/baseline.nix`).
+   `users.mutableUsers` IS TRUE, SO PASSWORD YOU TYPE IN INSTALLER SURVIVES —
+   BUT ONLY IF NAME MATCH. WRONG NAME = `ly` ASK FOR PASSWORD THAT NOT EXIST.
+2. **FIRST REBUILD NEED EXTRA FLAG.** FLAKES NOT ON YET. SEE §7.
+3. **MAKE `/boot` BIG (2G) OR CAP GENERATIONS.** CLICKY INSTALLER MAKE 512M ESP.
+   TOO SMALL FOR THIS CONFIG. SEE §3.3 AND APPENDIX B.
 
 ---
 
 ## 1. CLUB AND STICK
 
-DO ON PROMETHEUS. NEED USB STICK 2G OR BIGGER. STICK GET WIPED.
+DO ON PROMETHEUS. NEED USB STICK 4G OR BIGGER. STICK GET WIPED.
+
+**GET THE *GRAPHICAL* ISO. NOT "GNOME" ISO — THAT NAME IS DEAD AND 404 NOW.**
 
 ```bash
-# GET MINIMAL ISO
 cd ~/Downloads
-curl -LO https://channels.nixos.org/nixos-unstable/latest-nixos-minimal-x86_64-linux.iso
+curl -LO https://channels.nixos.org/nixos-26.05/latest-nixos-graphical-x86_64-linux.iso
+
+# CHECK IT NOT BROKEN. COMPARE WITH SHA-256 LINK ON nixos.org/download
+sha256sum latest-nixos-graphical-x86_64-linux.iso
 
 # FIND STICK. LOOK FOR RIGHT SIZE. DO NOT GUESS.
 lsblk -o NAME,SIZE,MODEL,TRAN
 
 # BURN. CHANGE sdX TO YOUR STICK. NOT sda IF sda IS YOUR LAPTOP DISK.
-sudo dd if=latest-nixos-minimal-x86_64-linux.iso of=/dev/sdX bs=4M status=progress oflag=sync
+sudo dd if=latest-nixos-graphical-x86_64-linux.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
-ALSO PUT GITHUB TOKEN ON STICK OR ON PHONE. YOU NEED IT IN §8.
-REPO IS **PRIVATE**. NO TOKEN = NO CONFIG = NO INSTALL.
-MAKE TOKEN AT `github.com/settings/tokens` → CLASSIC → SCOPE `repo`.
+> LIVE SESSION ON THIS STICK IS **PLASMA 6**, NOT GNOME. DO NOT PANIC.
+> INSTALLER (CALAMARES) STILL LET CAVEMAN *INSTALL* GNOME. §3.5.
+> ALSO DOES NOT MATTER MUCH — §7 THROW THE WHOLE DESKTOP AWAY ANYWAY.
+
+ALSO: GITHUB TOKEN ON PHONE OR IN PASSWORD BOX. NEEDED IN §5.
+REPO IS **PRIVATE**. MAKE TOKEN AT `github.com/settings/tokens` → CLASSIC → SCOPE `repo`.
+(OR JUST LOG INTO GITHUB IN BROWSER AND DOWNLOAD ZIP. ALSO FINE. §5.)
 
 ---
 
@@ -76,253 +87,256 @@ MAKE BIOS DO THIS:
 - **XMP / EXPO ON.** RAM RUN FULL SPEED. FREE FPS.
 - BOOT ORDER → USB FIRST.
 
-SAVE. REBOOT.
+SAVE. REBOOT. PICK USB IN BOOT MENU. WAIT FOR PLASMA DESKTOP.
 
 ---
 
-## 3. BOOT ROCK
+## 3. CLICKY INSTALL
 
-PICK USB IN BOOT MENU. WAIT. YOU GET `nixos@nixos` SHELL PROMPT.
+DOUBLE-CLICK **"INSTALL NIXOS"** ON LIVE DESKTOP. CALAMARES WAKE UP.
+CLICK THROUGH. HERE IS WHAT TO PICK ON EACH PAGE.
 
-CAVEMAN NOW ROOT:
+### 3.1 WELCOME / LOCATION / KEYBOARD
 
-```bash
-sudo -i
-```
+- LANGUAGE: ENGLISH. LOCATION: WHATEVER (CONFIG FORCE `Asia/Kolkata` LATER).
+- KEYBOARD: **US QWERTY**. CONFIG ALSO SET QWERTY FIRST BOOT. MATCH IT.
 
-STAY ROOT UNTIL §10.
+### 3.2 NETWORK (DO IT NOW, NOT LATER)
+
+CLICK WIFI ICON IN TRAY. PICK NET. TYPE PASSWORD.
+**THIS IS WHY CLICKY WAY IS BETTER THAN HAND WAY** — NO `wpa_cli` GRUNTING.
+CABLE STILL BEST IF CAVEMAN HAVE CABLE.
+
+### 3.3 PARTITION — POINT OF NO RETURN
+
+**AFTER THIS, WINDOWS IS DEAD. GAMES ON WINDOWS DEAD. SAVES DEAD.**
+**SAVES YOU WANT = COPY OFF NOW. NOT AFTER.**
+
+TWO CHOICES:
+
+**EASY — "ERASE DISK":**
+PICK IT. PICK THE RIGHT DISK (CHECK SIZE AND MODEL. NOT THE USB STICK).
+SWAP: PICK "SWAP (WITH HIBERNATE)" OR "NO SWAP", EITHER FINE — CONFIG ADD ZRAM
+AND A 16G SWAPFILE ANYWAY.
+→ **BUT THIS GIVE 512M ESP. TOO SMALL.** MUST DO APPENDIX B AFTER. NOT OPTIONAL.
+
+**BETTER — "MANUAL PARTITIONING":**
+MORE CLICKS NOW, NO `/boot` PAIN LATER. MAKE EXACTLY TWO:
+
+| # | SIZE | FS | MOUNT | FLAG |
+|---|---|---|---|---|
+| 1 | **2 GiB** | fat32 | `/boot` | `boot` / `esp` |
+| 2 | REST | ext4 | `/` | — |
+
+CAVEMAN PICK THIS ONE IF CAVEMAN PATIENT. 2G ESP = NEVER THINK ABOUT IT AGAIN.
+
+### 3.4 USERS — **THE ROCK THAT BITE HARDEST**
+
+- FULL NAME: WHATEVER.
+- **LOGIN NAME: `sid`** ← TYPE EXACTLY THIS. NOT `vks`. NOT ANYTHING ELSE.
+- PASSWORD: PICK GOOD ONE. **THIS BECOME CAVEMAN REAL PASSWORD** — IT SURVIVE
+  §7 BECAUSE `users.mutableUsers` DEFAULT TRUE.
+- "USE SAME PASSWORD FOR ADMIN": YES.
+- AUTO-LOGIN: **OFF**.
+
+WHY SO SERIOUS: `modules/baseline.nix` DECLARE `users.users.sid` AND SET **NO
+PASSWORD AT ALL**. NO `hashedPassword`. NO `initialPassword`. SO:
+- NAME IS `sid` → INSTALLER PASSWORD STAY. GOOD.
+- NAME IS NOT `sid` → AFTER §7, `sid` EXIST WITH NO PASSWORD, `ly` DEFAULT TO
+  `niri` SESSION, CAVEMAN LOCKED OUT. FIX NEED TTY (`Ctrl+Alt+F2`) AND
+  `sudo passwd sid`. ANNOYING. JUST TYPE `sid`.
+
+### 3.5 DESKTOP
+
+PICK **GNOME**. (OR PLASMA. DOES NOT MATTER.)
+
+WHY PICK ANY AT ALL IF §7 DELETE IT? BECAUSE CAVEMAN NEED **BROWSER** IN §5 TO
+GET THE CONFIG, AND **WIFI CLICKY** TO GET WATER. SO PICK A DESKTOP.
+**DO NOT PICK "NO DESKTOP"** — THEN NO BROWSER, AND CAVEMAN STUCK IN CONSOLE
+DOING APPENDIX A ANYWAY.
+
+### 3.6 INSTALL
+
+HIT INSTALL. WAIT. ~10 MIN. GO POKE FIRE.
+WHEN DONE → **REBOOT**. PULL STICK OUT WHILE IT REBOOT.
+
+NOW KARUPPU BOOT INTO PLAIN GNOME. NOT FINISHED. KEEP GOING.
 
 ---
 
 ## 4. WATER (NETWORK)
 
-**CABLE IS BEST. PLUG CABLE. DONE.** CHECK:
+LOG INTO GNOME AS `sid` WITH PASSWORD FROM §3.4.
+CLICK TOP-RIGHT → WIFI → PICK NET → PASSWORD. OR PLUG CABLE.
+
+CHECK:
 
 ```bash
 ping -c3 cache.nixos.org
 ```
 
-NO CABLE? THEN WIFI. MINIMAL ISO HAVE NO NETWORKMANAGER:
-
-```bash
-# FIND CARD NAME
-ip link                      # usually wlan0 or wlp*
-
-systemctl start wpa_supplicant
-wpa_cli
-# INSIDE wpa_cli, TYPE THESE ONE BY ONE:
-#   add_network
-#   set_network 0 ssid "YOUR_WIFI_NAME"
-#   set_network 0 psk "YOUR_WIFI_PASSWORD"
-#   enable_network 0
-#   quit
-
-ping -c3 cache.nixos.org
-```
-
-NO PING = STOP. FIX WATER FIRST. INSTALL NEED INTERNET FOR WHOLE DOWNLOAD.
+NO PING = STOP. FIX WATER. §7 DOWNLOAD MANY GIGABYTE.
 
 ---
 
-## 5. FIND DISK
+## 5. STEAL CONFIG
+
+TWO WAYS. ZIP IS WHAT CAVEMAN PLANNED. GIT IS BETTER. DO EITHER NOW, GIT LATER (§9).
+
+### WAY A — BROWSER ZIP (EASY)
+
+1. OPEN FIREFOX. GO `github.com/vksarchy/nixos`. LOG IN.
+2. GREEN **CODE** BUTTON → **DOWNLOAD ZIP**.
+3. THEN:
 
 ```bash
-lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINT
+cd ~/Downloads
+unzip nixos-master.zip      # UNPACK TO nixos-master/
+mv nixos-master ~/nixos
+ls ~/nixos/flake.nix        # MUST EXIST
 ```
 
-LOOK AT LIST. FIND BIG ONE. NVME USUALLY `/dev/nvme0n1`. SATA USUALLY `/dev/sda`.
-**UNPLUG USB STICK CONFUSION:** STICK ALSO IN LIST. STICK IS SMALL ONE. DO NOT SMASH STICK.
+> ZIP HAVE **NO `.git`**. THAT IS OK FOR BUILDING — NIX TAKE A PLAIN FOLDER
+> FINE, IT JUST COPY EVERYTHING. BUT CAVEMAN CANNOT `git pull` OR `git push`.
+> FIX IN §9 AFTER MACHINE WORK.
 
-WRITE DISK NAME ON CAVE WALL. CAVEMAN CALL IT `$DISK` NOW:
+### WAY B — GIT CLONE (BETTER, NEED TOKEN)
 
 ```bash
-DISK=/dev/nvme0n1          # CHANGE THIS. CHECK TWICE.
-echo $DISK
-lsblk $DISK                # LOOK. IS THIS THE WINDOWS DISK? YES? GOOD.
+nix-shell -p git            # git not installed yet on fresh GNOME system
+git clone https://github.com/vksarchy/nixos.git ~/nixos
+# USERNAME = vksarchy ; PASSWORD = THE TOKEN FROM §1
+cd ~/nixos && ls devices/desktop/karuppu
 ```
 
-> IF NVME, PARTITIONS ARE `${DISK}p1`, `${DISK}p2`.
-> IF SATA (`/dev/sda`), PARTITIONS ARE `${DISK}1`, `${DISK}2` — **NO `p`**.
-> CAVEMAN USE RIGHT ONE BELOW.
+MUST SHOW `default.nix` AND `hardware-configuration.nix`.
 
 ---
 
-## 6. SMASH DISK — POINT OF NO RETURN
+## 6. SWAP HARDWARE ROCK
 
-**AFTER THIS, WINDOWS IS DEAD. GAMES ON WINDOWS DEAD. SAVES DEAD.**
-**SAVES YOU WANT = COPY OFF NOW. NOT AFTER.**
-
-BREATHE. THEN SMASH:
+INSTALLER ALREADY WROTE A GOOD HARDWARE FILE FOR THE REAL DISK. STEAL IT.
+IT USE UUIDs, WHICH IS CORRECT HERE — INSTALLER KNOW THE REAL UUIDs.
 
 ```bash
-# KILL OLD TABLE AND OLD SIGNATURES
-wipefs -a $DISK
-sgdisk --zap-all $DISK
+# COPY INSTALLER'S OVER THE ONE IN THE REPO. WHOLE FILE. NOT JUST PART.
+cp /etc/nixos/hardware-configuration.nix \
+   ~/nixos/devices/desktop/karuppu/hardware-configuration.nix
 
-# MAKE TWO CAVES
-sgdisk -n1:0:+2G   -t1:ef00 -c1:BOOT  $DISK   # ESP
-sgdisk -n2:0:0     -t2:8300 -c2:nixos $DISK   # ROOT, REST OF DISK
-
-# TELL KERNEL TO LOOK AGAIN
-partprobe $DISK
-sleep 2
-lsblk $DISK
+# LOOK AT IT. SANITY CHECK.
+cat ~/nixos/devices/desktop/karuppu/hardware-configuration.nix
 ```
 
-SEE TWO PARTITIONS? 2G AND BIG? GOOD. GO ON.
+MUST HAVE: `fileSystems."/"`, `fileSystems."/boot"`, `nixpkgs.hostPlatform`.
+
+**PATHS CAVEMAN GET WRONG:**
+
+| WRONG | RIGHT |
+|---|---|
+| `/mnt/nixos/hardware.config` | `/etc/nixos/hardware-configuration.nix` |
+| `hosts/desktop/karupu/` | `devices/desktop/karuppu/` |
+| `hardware.config` | `hardware-configuration.nix` |
+
+`/mnt` ONLY EXIST DURING LIVE INSTALL. AFTER REBOOT IT IS `/etc/nixos`.
+FOLDER IS **`devices`**, NOT `hosts`. **`karuppu` HAVE TWO `p`** — `flake.nix`
+POINT AT `./devices/desktop/karuppu/default.nix`, SO TYPO = EVAL ERROR.
+
+> IF INSTALLER MADE A SWAP PARTITION, THE COPIED FILE HAVE A `swapDevices`
+> LINE. FINE. CONFIG ALSO ADD A 16G SWAPFILE. BOTH WORK TOGETHER — NIX MERGE
+> THE LISTS. WANT ONLY ONE? DELETE THE `swapDevices` BLOCK IN
+> `devices/desktop/karuppu/default.nix`.
 
 ---
 
-## 7. MAKE FIRE (FORMAT + MOUNT)
+## 7. BUILD HUT
 
-LABELS HERE. EXACT. `BOOT` BIG. `nixos` SMALL.
-
-```bash
-# NVME NAMES. IF SATA, DROP THE p.
-mkfs.fat -F32 -n BOOT  ${DISK}p1
-mkfs.ext4 -L  nixos    ${DISK}p2
-
-# CHECK LABELS STUCK
-lsblk -o NAME,FSTYPE,LABEL $DISK
-```
-
-MUST SAY `BOOT` AND `nixos`. IF NOT, DO AGAIN. CONFIG FIND DISK BY LABEL ONLY.
-
-MOUNT:
+**FLAKES NOT ON YET.** INSTALLER CONFIG DO NOT ENABLE THEM. THIS CONFIG DOES —
+IN `modules/baseline.nix` — BUT THAT ONLY TURN ON *AFTER* FIRST SWITCH WORK.
+EGG AND CHICKEN. SO FIRST TIME ONLY, PASS THE FLAG:
 
 ```bash
-mount /dev/disk/by-label/nixos /mnt
-mkdir -p /mnt/boot
-mount -o umask=0077 /dev/disk/by-label/BOOT /mnt/boot
-
-findmnt /mnt /mnt/boot
-```
-
----
-
-## 8. STEAL CONFIG
-
-GET GIT. REPO IS PRIVATE SO NEED TOKEN.
-
-```bash
-nix-shell -p git
-
-mkdir -p /mnt/etc
-cd /mnt/etc
-# TYPE TOKEN WHEN IT ASK FOR PASSWORD. USERNAME = vksarchy
-git clone https://github.com/vksarchy/nixos.git
-cd /mnt/etc/nixos
-ls devices/desktop/karuppu          # MUST SHOW default.nix + hardware-configuration.nix
-```
-
-NO TOKEN? NO INTERNET TO GITHUB? THEN CARRY CONFIG BY HAND FROM PROMETHEUS.
-**NEED SECOND STICK.** THE ISO STICK FROM §1 IS BURNED WITH `dd` — IT IS
-ISO9660 AND CAVEMAN CANNOT WRITE TO IT.
-
-```bash
-# ON PROMETHEUS — SECOND STICK PLUGGED IN:
-cd /home/sid && tar czf /tmp/nixos.tgz nixos
-cp /tmp/nixos.tgz /run/media/sid/SECONDSTICK/     # CHECK REAL PATH WITH lsblk
-sync
-```
-
-```bash
-# ON KARUPPU — BOTH STICKS IN, ISO SHELL, STILL ROOT:
-lsblk -o NAME,SIZE,LABEL,FSTYPE                   # FIND SECOND STICK PARTITION
-mkdir -p /mnt/etc /stick
-mount /dev/sdX1 /stick                            # CHANGE sdX1
-tar xzf /stick/nixos.tgz -C /mnt/etc              # UNPACKS TO /mnt/etc/nixos
-ls /mnt/etc/nixos/flake.nix                       # MUST EXIST
-umount /stick
-```
-
-> TARBALL CARRY `.git` TOO, SO NIX SEE THE FILES. IF CAVEMAN COPY WITHOUT
-> `.git`, NIX SAY "not a flake" OR IGNORE EVERYTHING. KEEP `.git`.
-
-### CHECK HARDWARE ROCK
-
-CONFIG ALREADY HAVE HARDWARE FILE. BY LABEL. SO USUALLY FINE.
-BUT LOOK IF KARUPPU NEED EXTRA MODULE:
-
-```bash
-nixos-generate-config --show-hardware-config --no-filesystems
-```
-
-COMPARE `boot.initrd.availableKernelModules` WITH THE ONE IN
-`devices/desktop/karuppu/hardware-configuration.nix`.
-SOMETHING MISSING (WEIRD SATA CARD, RAID THING)? ADD IT:
-
-```bash
-vim devices/desktop/karuppu/hardware-configuration.nix
-git add -A      # NIX IGNORE FILES NOT IN GIT. MUST ADD.
-```
-
-**DO NOT** PASTE THE GENERATED `fileSystems` BLOCK IN. IT USE UUID. OUR FILE USE LABEL. LABEL IS BETTER.
-
----
-
-## 9. BUILD HUT
-
-```bash
-nixos-install --flake /mnt/etc/nixos#karuppu
+cd ~/nixos
+sudo nixos-rebuild switch --flake .#karuppu \
+  --option extra-experimental-features "nix-command flakes"
 ```
 
 NOW WAIT LONG TIME. BIG CLOSURE. STEAM, EMACS, NIXVIM, FLATPAK, LIBVIRT.
 GO EAT MAMMOTH. 30 MIN. MAYBE MORE ON SLOW WATER.
 
-AT END IT ASK FOR **ROOT PASSWORD**. TYPE ONE. REMEMBER IT.
+AFTER THIS ONE WORK, FLAG NEVER NEEDED AGAIN. JUST `re`.
+
+**WHAT THIS DO TO GNOME:** KILL IT. `--flake` IGNORE `/etc/nixos/configuration.nix`
+COMPLETELY. SO GNOME + GDM GONE, NIRI + `ly` TAKE OVER. THAT IS THE POINT.
+BUT MEANS **NO DESKTOP TO FALL BACK ON** IF NIRI SULK. FALLBACK IS BOOT MENU (§12).
 
 ### HUT FALL DOWN?
 
 | ROCK SAYS | CAVEMAN DO |
 |---|---|
-| `path ... is not tracked by Git` | `cd /mnt/etc/nixos && git add -A` |
-| `does not specify your root file system` | LABEL WRONG. GO BACK §7 |
+| `experimental Nix feature 'nix-command' is disabled` | FORGOT THE `--option` FLAG ABOVE |
+| `path ... is not tracked by Git` | ONLY IF WAY B. `cd ~/nixos && git add -A` |
+| `cannot find flake attribute ... karuppu` | FOLDER TYPO. `karuppu`, TWO `p`. `devices` NOT `hosts` |
+| `does not specify your root file system` | §6 COPY FAILED. FILE EMPTY OR WRONG PATH |
 | `error: hash mismatch` / NETWORK DIE | RUN SAME COMMAND AGAIN. IT RESUME |
-| `assertion ... surfshark` OR `hermes` | YOU TURNED SECRET THING ON TOO EARLY. §11 |
-| OUT OF SPACE IN `/mnt` | DISK TOO SMALL FOR THIS CONFIG. NEED ~40G FREE MINIMUM |
+| `assertion ... surfshark` OR `hermes` | SECRET THING TURNED ON TOO EARLY. §10 |
+| `No space left on device` ON `/boot` | 512M ESP. APPENDIX B |
+| OUT OF SPACE ON `/` | NEED ~40G FREE MINIMUM FOR THIS CLOSURE |
 
 ---
 
-## 10. WAKE UP
+## 8. WAKE UP
 
 ```bash
-reboot
+sudo reboot
 ```
 
-PULL STICK OUT WHILE IT REBOOT.
+`ly` LOGIN SHOW UP (SMALL, TEXTY, NOT GNOME). LOG IN AS `sid`, PASSWORD FROM §3.4.
+NIRI START. NOCTALIA BAR SHOW UP. TOKYO NIGHT COLORS.
 
-`ly` LOGIN SHOW UP. LOG IN AS `sid`.
-**BUT `sid` HAVE NO PASSWORD YET.** SO FIRST GO TO TEXT CONSOLE: `Ctrl+Alt+F2`.
-LOG IN AS `root` WITH PASSWORD FROM §9. THEN:
+CHECK CAVEMAN ON RIGHT MACHINE:
 
 ```bash
-passwd sid
-exit
+whereami     # SHOULD SAY karuppu
+re           # = sudo nixos-rebuild switch --flake .#karuppu
+nre          # = nh os switch .#karuppu
 ```
 
-BACK TO `Ctrl+Alt+F1`. LOG IN AS `sid`. NIRI START. NOCTALIA BAR SHOW UP.
+PASSWORD NOT WORK? NAME WAS NOT `sid` IN §3.4. FIX:
+`Ctrl+Alt+F2` → LOG IN AS THE OTHER NAME → `sudo passwd sid` → `Ctrl+Alt+F1`.
 
-NOW MOVE CONFIG TO HOME SO CAVEMAN CAN WORK ON IT:
+---
+
+## 9. MAKE IT REAL GIT (IF CAVEMAN USED ZIP)
+
+ZIP HAVE NO `.git`, SO NO PULL, NO PUSH. FIX NOW:
 
 ```bash
-sudo cp -r /etc/nixos /home/sid/nixos
-sudo chown -R sid:users /home/sid/nixos
-cd /home/sid/nixos
-git remote -v        # SHOULD SAY vksarchy/nixos
+nix-shell -p git     # or just `git`, it is in the config now
+cd ~
+mv nixos nixos-zip
+git clone https://github.com/vksarchy/nixos.git ~/nixos
+# USERNAME = vksarchy ; PASSWORD = TOKEN
+
+# PUT THE REAL HARDWARE FILE BACK IN
+cp nixos-zip/devices/desktop/karuppu/hardware-configuration.nix \
+   nixos/devices/desktop/karuppu/hardware-configuration.nix
+
+cd ~/nixos && git status        # SHOULD SHOW ONLY THAT ONE FILE CHANGED
+re                             # PROVE IT STILL BUILD
+rm -rf ~/nixos-zip
 ```
 
-TEST THE REBUILD WORDS (ALIASES FROM `home/zsh.nix`):
+THEN COMMIT THE REAL HARDWARE FILE SO NEXT TIME IS FREE:
 
 ```bash
-re        # = sudo nixos-rebuild switch --flake .#karuppu
-nre       # = nh os switch .#karuppu
-whereami  # SHOULD SAY karuppu
+git add devices/desktop/karuppu/hardware-configuration.nix
+git commit -m "karuppu: real hardware-configuration from the installer"
+git push
 ```
 
 ---
 
-## 11. SECRET ROCKS (DO LATER, NOT NOW)
+## 10. SECRET ROCKS (DO LATER, NOT NOW)
 
 KARUPPU CANNOT READ SECRETS YET. THAT IS WHY HERMES AND SURFSHARK ARE **OFF**.
 NEW MACHINE = NEW HOST KEY. OLD SECRETS NOT ENCRYPTED TO IT.
@@ -370,7 +384,7 @@ THEN `re`.
 
 ---
 
-## 12. GAME TIME
+## 11. GAME TIME
 
 ```bash
 # CHECK AMD GPU AWAKE AND VULKAN ALIVE
@@ -419,40 +433,243 @@ re
 
 ---
 
-## 13. WHEN THINGS BREAK
+## 12. WHEN THINGS BREAK
 
 | THING BROKE | CAVEMAN FIX |
 |---|---|
 | NO BOOT MENU AFTER INSTALL | SECURE BOOT BACK ON, OR BIOS BOOT ORDER MOVED. SEE §2 |
-| BOOT GO TO `emergency mode` | ROOT NOT FOUND. BOOT ISO, CHECK `lsblk -o NAME,LABEL`. LABEL MUST BE `nixos` |
-| BLACK SCREEN AFTER `ly` | `journalctl -b -u display-manager -e`. ALSO CHECK AMD GPU IN `lspci -k \| grep -A3 VGA` |
+| BOOT GO TO `emergency mode` | ROOT NOT FOUND. BOOT ISO, CHECK `lsblk -f`, COMPARE UUID WITH `hardware-configuration.nix` |
+| `ly` ASK PASSWORD, NOTHING WORK | USER NOT NAMED `sid` IN §3.4. `Ctrl+Alt+F2`, `sudo passwd sid` |
+| BLACK SCREEN AFTER `ly` | `journalctl -b -u display-manager -e`. ALSO `lspci -k \| grep -A3 VGA` |
+| `/boot` FULL | APPENDIX B |
 | STEAM SAY MISSING 32-BIT | `hardware.graphics.enable32Bit` GOT TURNED OFF. PUT BACK |
-| GAME DIES AND TAKE STEAM WITH IT | OOM KILLER. `journalctl -k \| grep -i 'out of memory'`. RAISE SWAPFILE SIZE IN `default.nix` |
-| BUILD SAY `assertion failed` | READ THE WORDS. USUALLY SECRET THING ON WITHOUT KEY. §11 |
-| WANT OLD GENERATION BACK | REBOOT, PICK OLDER ENTRY IN `systemd-boot` MENU |
-| NIX DISK FULL | `sudo nix-collect-garbage -d` THEN `re` |
+| GAME DIES AND TAKE STEAM WITH IT | OOM KILLER. `journalctl -k \| grep -i 'out of memory'`. RAISE SWAPFILE IN `default.nix` |
+| BUILD SAY `assertion failed` | READ THE WORDS. USUALLY SECRET THING ON WITHOUT KEY. §10 |
 
-ROLL BACK WITHOUT REBOOT:
+**GO BACK IN TIME — THIS IS THE REAL SAFETY NET:**
 
 ```bash
-sudo nixos-rebuild switch --rollback
+sudo nixos-rebuild switch --rollback    # no reboot
+```
+
+OR REBOOT AND PICK OLDER ENTRY IN `systemd-boot` MENU. THE GNOME GENERATION
+FROM §3 IS STILL IN THERE UNTIL GARBAGE COLLECT EAT IT (7 DAYS, SEE `nix.gc`).
+
+---
+
+## 13. CAVEMAN CHECKLIST
+
+- [ ] GRAPHICAL ISO BURNED (§1)
+- [ ] TOKEN OR GITHUB LOGIN READY (§1)
+- [ ] BIOS: UEFI ON, SECURE BOOT OFF, AHCI, REBAR ON (§2)
+- [ ] SAVES COPIED OFF WINDOWS (§3.3)
+- [ ] RIGHT DISK PICKED (§3.3)
+- [ ] `/boot` IS 2G — OR APPENDIX B ON TODO LIST (§3.3)
+- [ ] **USER NAMED `sid`** (§3.4)
+- [ ] A DESKTOP PICKED, NOT "NO DESKTOP" (§3.5)
+- [ ] REBOOTED, GNOME WORK, PING WORK (§4)
+- [ ] CONFIG AT `~/nixos` (§5)
+- [ ] HARDWARE FILE COPIED TO `devices/desktop/karuppu/` (§6)
+- [ ] REBUILD WITH `--option` FLAG DONE (§7)
+- [ ] NIRI + `ly` LOGIN WORK, `whereami` SAY karuppu (§8)
+- [ ] REAL GIT CLONE, HARDWARE FILE COMMITTED (§9)
+- [ ] STEAM RUN, VULKAN ALIVE (§11)
+- [ ] LATER: SECRETS REKEYED, HERMES + SURFSHARK ON (§10)
+
+UGH. GOOD. GO PLAY GAME.
+
+---
+---
+
+# APPENDIX A — HAND-SMASH WAY
+
+ONLY USE THIS IF: CLICKY INSTALLER REFUSE TO RUN, OR CAVEMAN WANT THE
+LABEL-BASED HARDWARE FILE THAT IS ALREADY COMMITTED (SO NO §6 COPY AT ALL).
+
+**BIG DIFFERENCE:** THIS WAY USE THE `hardware-configuration.nix` ALREADY IN
+THE REPO. IT FIND DISK BY **LABEL**, NOT UUID. SO CAVEMAN MUST MAKE LABELS
+EXACT: `BOOT` (BIG LETTERS) AND `nixos` (SMALL). GET THEM RIGHT AND NOTHING
+NEEDS EDITING — THAT IS WHY THE FILE IS WRITTEN THAT WAY, AND WHY CI CAN
+CHECK THIS HOST BEFORE THE DISK EXISTS.
+
+TARGET:
+
+| PART | SIZE | FS | LABEL | WHERE |
+|---|---|---|---|---|
+| `p1` | 2 GiB | vfat | `BOOT` | `/boot` |
+| `p2` | REST | ext4 | `nixos` | `/` |
+
+### A.1 BOOT MINIMAL ISO
+
+```bash
+curl -LO https://channels.nixos.org/nixos-unstable/latest-nixos-minimal-x86_64-linux.iso
+sudo dd if=latest-nixos-minimal-x86_64-linux.iso of=/dev/sdX bs=4M status=progress oflag=sync
+```
+
+BOOT IT. GET `nixos@nixos` PROMPT. THEN `sudo -i` AND STAY ROOT.
+
+### A.2 WATER, HARD WAY
+
+```bash
+ping -c3 cache.nixos.org          # CABLE? DONE.
+```
+
+NO CABLE:
+
+```bash
+ip link                            # FIND CARD, usually wlan0
+systemctl start wpa_supplicant
+wpa_cli
+#   add_network
+#   set_network 0 ssid "YOUR_WIFI_NAME"
+#   set_network 0 psk "YOUR_WIFI_PASSWORD"
+#   enable_network 0
+#   quit
+ping -c3 cache.nixos.org
+```
+
+### A.3 FIND DISK
+
+```bash
+lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINT
+DISK=/dev/nvme0n1          # CHANGE THIS. CHECK TWICE.
+lsblk $DISK                # IS THIS THE WINDOWS DISK? YES? GOOD.
+```
+
+> NVME → PARTITIONS ARE `${DISK}p1`, `${DISK}p2`.
+> SATA (`/dev/sda`) → `${DISK}1`, `${DISK}2` — **NO `p`**.
+
+### A.4 SMASH — POINT OF NO RETURN
+
+```bash
+wipefs -a $DISK
+sgdisk --zap-all $DISK
+
+sgdisk -n1:0:+2G   -t1:ef00 -c1:BOOT  $DISK   # ESP
+sgdisk -n2:0:0     -t2:8300 -c2:nixos $DISK   # ROOT, REST
+
+partprobe $DISK
+sleep 2
+lsblk $DISK
+```
+
+### A.5 FORMAT + MOUNT — LABELS EXACT
+
+```bash
+mkfs.fat -F32 -n BOOT  ${DISK}p1
+mkfs.ext4 -L  nixos    ${DISK}p2
+
+lsblk -o NAME,FSTYPE,LABEL $DISK     # MUST SAY BOOT AND nixos
+
+mount /dev/disk/by-label/nixos /mnt
+mkdir -p /mnt/boot
+mount -o umask=0077 /dev/disk/by-label/BOOT /mnt/boot
+findmnt /mnt /mnt/boot
+```
+
+### A.6 GET CONFIG
+
+```bash
+nix-shell -p git
+mkdir -p /mnt/etc && cd /mnt/etc
+git clone https://github.com/vksarchy/nixos.git     # USER vksarchy, PASS = TOKEN
+cd /mnt/etc/nixos
+ls devices/desktop/karuppu
+```
+
+NO TOKEN? CARRY BY TARBALL. **NEED SECOND STICK** — THE ISO STICK IS ISO9660
+AND CANNOT BE WRITTEN TO.
+
+```bash
+# ON PROMETHEUS, SECOND STICK IN:
+cd /home/sid && tar czf /tmp/nixos.tgz nixos
+cp /tmp/nixos.tgz /run/media/sid/SECONDSTICK/ && sync
+# ON KARUPPU:
+lsblk -o NAME,SIZE,LABEL,FSTYPE
+mkdir -p /mnt/etc /stick && mount /dev/sdX1 /stick
+tar xzf /stick/nixos.tgz -C /mnt/etc
+ls /mnt/etc/nixos/flake.nix
+umount /stick
+```
+
+> TARBALL MUST CARRY `.git`. NIX ONLY SEE TRACKED FILES IN A GIT REPO — NO
+> `.git` AND IT IS JUST A FOLDER (STILL WORK), BUT HALF A `.git` IS TROUBLE.
+
+### A.7 CHECK HARDWARE ROCK (USUALLY NOTHING TO DO)
+
+```bash
+nixos-generate-config --show-hardware-config --no-filesystems
+```
+
+COMPARE `boot.initrd.availableKernelModules` WITH THE COMMITTED FILE. MISSING
+SOMETHING WEIRD (HBA, RAID CARD)? ADD IT, THEN `git add -A`.
+
+**DO NOT** PASTE THE GENERATED `fileSystems` BLOCK — IT USE UUID, COMMITTED
+FILE USE LABEL. KEEP LABEL.
+
+### A.8 INSTALL
+
+```bash
+nixos-install --flake /mnt/etc/nixos#karuppu
+```
+
+AT END IT ASK **ROOT PASSWORD**. SET ONE. REMEMBER IT.
+
+THEN `reboot`. `sid` HAVE **NO PASSWORD** THIS WAY (NO INSTALLER ASKED FOR ONE),
+SO FIRST GO `Ctrl+Alt+F2`, LOG IN AS `root`, AND:
+
+```bash
+passwd sid
+exit
+```
+
+THEN `Ctrl+Alt+F1` AND LOG IN AS `sid`. CONTINUE AT **§8**.
+
+ALSO COPY CONFIG SOMEWHERE WRITABLE:
+
+```bash
+sudo cp -r /etc/nixos /home/sid/nixos
+sudo chown -R sid:users /home/sid/nixos
 ```
 
 ---
 
-## 14. CAVEMAN CHECKLIST
+# APPENDIX B — `/boot` GET FULL
 
-- [ ] STICK BURNED (§1)
-- [ ] TOKEN IN POCKET (§1)
-- [ ] BIOS: UEFI ON, SECURE BOOT OFF, AHCI, REBAR ON (§2)
-- [ ] PING WORK (§4)
-- [ ] RIGHT DISK PICKED, SAVES COPIED OFF (§5)
-- [ ] DISK SMASHED (§6)
-- [ ] LABELS SAY `BOOT` AND `nixos` (§7)
-- [ ] CONFIG AT `/mnt/etc/nixos` (§8)
-- [ ] `nixos-install` DONE, ROOT PASSWORD SET (§9)
-- [ ] `passwd sid`, NIRI LOGIN WORK, `whereami` SAY karuppu (§10)
-- [ ] STEAM RUN, VULKAN ALIVE (§12)
-- [ ] LATER: SECRETS REKEYED, HERMES + SURFSHARK ON (§11)
+ONLY NEEDED IF CAVEMAN LET CLICKY INSTALLER MAKE A **512M ESP** (§3.3 EASY WAY).
 
-UGH. GOOD. GO PLAY GAME.
+WHY IT HAPPEN: `modules/baseline.nix` USE `systemd-boot` AND
+`linuxPackages_latest`. EVERY GENERATION PUT ITS OWN KERNEL + INITRD ON THE
+ESP. THAT IS ~100M EACH. 512M HOLD MAYBE FOUR. THEN REBUILD DIE WITH
+`No space left on device`.
+
+**FIX — CAP THE GENERATIONS.** PUT THIS IN `modules/baseline.nix` NEXT TO
+`systemd-boot.enable`:
+
+```nix
+boot.loader.systemd-boot.configurationLimit = 10;
+```
+
+OR, TO KEEP IT KARUPPU-ONLY, PUT IT IN `devices/desktop/karuppu/default.nix`
+INSIDE `config = { ... }`.
+
+THEN `re`. OLD ENTRIES GET CLEANED OUT.
+
+**ALREADY FULL AND REBUILD WILL NOT RUN?** MAKE ROOM FIRST:
+
+```bash
+sudo nix-collect-garbage -d        # drop old generations
+sudo /run/current-system/bin/switch-to-configuration boot   # rewrite /boot
+df -h /boot
+```
+
+STILL STUCK? LIST WHAT IS THERE AND DELETE OLD KERNELS BY HAND:
+
+```bash
+ls -la /boot/EFI/nixos/
+sudo bootctl list
+```
+
+**REAL FIX IS 2G ESP.** THAT MEAN REPARTITION, WHICH MEAN REINSTALL. SO IF
+CAVEMAN STILL AT §3, GO BACK AND PICK MANUAL PARTITIONING. ONE MINUTE OF
+CLICKING NOW, NO APPENDIX B EVER.

@@ -6,18 +6,27 @@
 # host) before the install. Worse, a UUID that is wrong by one digit gives a
 # boot that drops to emergency mode with no useful message.
 #
-# So this file keys off partition *labels* instead, and INSTALL-KARUPPU.md
-# formats the disk with exactly those two labels:
+# So this file keys off partition *labels* instead:
 #
 #   label BOOT   vfat, 2 GiB   -> /boot   (ESP)
 #   label nixos  ext4, rest    -> /
 #
 # Labels are set by mkfs, so they are known in advance and survive a
-# reinstall as long as the same two commands are used. If you ever repartition
-# by hand, either reuse the labels or switch this file to by-uuid and update
-# it then.
+# reinstall as long as the same two commands are used.
 #
-# After the install, compare the kernel module lists below against
+# WHICH INSTALL PATH YOU TOOK DECIDES WHETHER THIS FILE SURVIVES:
+#
+#   * Appendix A of INSTALL-KARUPPU.md (minimal ISO, partition by hand) formats
+#     the disk with exactly those two labels, so this file is already correct
+#     and nothing needs editing.
+#   * The main path (§3-§6, graphical installer) lets Calamares partition, which
+#     does not set those labels. §6 therefore overwrites this whole file with
+#     the installer's own UUID-based one. That is fine and expected -- the
+#     installer knows the real UUIDs. The labels above stop mattering at that
+#     point; the value of this file was letting the flake evaluate, and CI check
+#     this host, before the disk existed at all.
+#
+# Either way, compare the kernel module lists below against
 # `nixos-generate-config --show-hardware-config` on the running machine and
 # add anything missing (an HBA, a RAID controller, a non-AHCI SATA bridge).
 # The set here is the generic one for an AMD desktop booting off NVMe or SATA.
