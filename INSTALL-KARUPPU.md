@@ -215,16 +215,29 @@ cd /mnt/etc/nixos
 ls devices/desktop/karuppu          # MUST SHOW default.nix + hardware-configuration.nix
 ```
 
-NO TOKEN? NO INTERNET TO GITHUB? THEN CARRY CONFIG BY HAND FROM PROMETHEUS:
+NO TOKEN? NO INTERNET TO GITHUB? THEN CARRY CONFIG BY HAND FROM PROMETHEUS.
+**NEED SECOND STICK.** THE ISO STICK FROM §1 IS BURNED WITH `dd` — IT IS
+ISO9660 AND CAVEMAN CANNOT WRITE TO IT.
 
 ```bash
-# ON PROMETHEUS:
-cd /home/sid && tar czf /tmp/nixos.tgz nixos && cp /tmp/nixos.tgz /run/media/sid/STICK/
-# ON KARUPPU (STICK PLUGGED, ISO SHELL):
-mkdir -p /mnt/etc /stick && mount /dev/sdX1 /stick
-tar xzf /stick/nixos.tgz -C /mnt/etc        # UNPACKS TO /mnt/etc/nixos
-ls /mnt/etc/nixos/flake.nix                 # MUST EXIST
+# ON PROMETHEUS — SECOND STICK PLUGGED IN:
+cd /home/sid && tar czf /tmp/nixos.tgz nixos
+cp /tmp/nixos.tgz /run/media/sid/SECONDSTICK/     # CHECK REAL PATH WITH lsblk
+sync
 ```
+
+```bash
+# ON KARUPPU — BOTH STICKS IN, ISO SHELL, STILL ROOT:
+lsblk -o NAME,SIZE,LABEL,FSTYPE                   # FIND SECOND STICK PARTITION
+mkdir -p /mnt/etc /stick
+mount /dev/sdX1 /stick                            # CHANGE sdX1
+tar xzf /stick/nixos.tgz -C /mnt/etc              # UNPACKS TO /mnt/etc/nixos
+ls /mnt/etc/nixos/flake.nix                       # MUST EXIST
+umount /stick
+```
+
+> TARBALL CARRY `.git` TOO, SO NIX SEE THE FILES. IF CAVEMAN COPY WITHOUT
+> `.git`, NIX SAY "not a flake" OR IGNORE EVERYTHING. KEEP `.git`.
 
 ### CHECK HARDWARE ROCK
 
