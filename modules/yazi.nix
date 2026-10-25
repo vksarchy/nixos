@@ -51,6 +51,25 @@ in
             }
           ];
 
+          # Images are the same story: the builtin rule is
+          # `mime = "image/*" -> use = [ "open" "reveal" ]`, and "open" on linux
+          # is also `xdg-open %s1`.  No .desktop file here claims the image
+          # types, so xdg-open fell back to $BROWSER and Enter on a .png opened
+          # the browser instead of a viewer.  feh (already in
+          # modules/packages.nix) gets its own opener for the same reason mpv
+          # does.  feh is X11, which is fine under niri — it renders on the
+          # xwayland-satellite display named by $DISPLAY.
+          # --scale-down keeps an oversized photo inside the window rather than
+          # opening one bigger than the screen; --image-bg black backs
+          # transparent PNGs with something other than the desktop.
+          opener.feh = [
+            {
+              run = "feh --scale-down --image-bg black %s1";
+              desc = "View with feh";
+              orphan = true;
+            }
+          ];
+
           # yazi's catch-all rule ("*" -> open -> xdg-open) does already reach
           # OnlyOffice: the flatpak claims the OOXML mime types and is the
           # resolved default for them.  Pinning the spreadsheet types to a
@@ -72,6 +91,13 @@ in
           ];
 
           open.prepend_rules = [
+            {
+              mime = "image/*";
+              use = [
+                "feh"
+                "reveal"
+              ];
+            }
             {
               url = "*.{xlsx,xls,xlsm,xlsb,ods}";
               use = [
