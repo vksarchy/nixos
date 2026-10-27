@@ -13,7 +13,6 @@ let
     inputs.nixard.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
     rsync
-    spicetify-cli
     lazygit
     claude-code
     zip
@@ -32,8 +31,6 @@ let
     starship
     lazyssh
     nixfmt
-    blueman
-    ffmpeg
     whois
     parted
     usbutils
@@ -52,11 +49,9 @@ let
     pomodoro
     dysk
     haskellPackages.hledger
-    llama-cpp
     cmatrix
     bat
     rclone
-    ocamlPackages.google-drive-ocamlfuse
     # Android USB/MTP tools live in modules/android-transfer.nix
     lsof
     psmisc
@@ -64,11 +59,23 @@ let
     nh
     direnv
     snixembed
-    youtube-tui
     appimage-run
     typer
     trashy
     gh
+  ];
+
+  # Split out of toolsPackages so a light host can keep the everyday CLI set
+  # without these: heavy (llama-cpp, ffmpeg), single-purpose, or a tray app
+  # (blueman autostarts an applet + tray, ~120 MB, that noctalia's bluetooth
+  # panel already covers).
+  toolsExtraPackages = with pkgs; [
+    spicetify-cli
+    blueman
+    ffmpeg
+    llama-cpp
+    ocamlPackages.google-drive-ocamlfuse
+    youtube-tui
   ];
 
   devPackages = with pkgs; [
@@ -125,6 +132,7 @@ in
 {
   options.workstation.baseline.packages = {
     tools = lib.mkEnableOption "CLI tools and utilities";
+    toolsExtra = lib.mkEnableOption "Heavier/niche extras on top of tools (blueman, ffmpeg, llama-cpp, ...)";
     dev = lib.mkEnableOption "Development tools";
     apps = lib.mkEnableOption "Desktop applications";
   };
@@ -134,6 +142,7 @@ in
 
     environment.systemPackages =
       (lib.optionals cfg.tools toolsPackages)
+      ++ (lib.optionals cfg.toolsExtra toolsExtraPackages)
       ++ (lib.optionals cfg.dev devPackages)
       ++ (lib.optionals cfg.apps appsPackages);
   };

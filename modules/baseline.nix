@@ -9,7 +9,12 @@ let
   cfg = config.workstation.baseline;
 in
 {
-  options.workstation.baseline.enable = lib.mkEnableOption "Baseline workstation configuration";
+  options.workstation.baseline = {
+    enable = lib.mkEnableOption "Baseline workstation configuration";
+    webcam = lib.mkEnableOption "the USB webcam driver (uvcvideo) at boot" // {
+      default = true;
+    };
+  };
 
   config = lib.mkIf cfg.enable {
     nix.settings.experimental-features = [
@@ -25,7 +30,7 @@ in
         efi.canTouchEfiVariables = true;
       };
       kernelPackages = pkgs.linuxPackages_latest;
-      kernelModules = [ "uvcvideo" ];
+      kernelModules = lib.optionals cfg.webcam [ "uvcvideo" ];
     };
 
     hardware.enableAllFirmware = true;

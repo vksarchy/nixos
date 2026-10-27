@@ -34,18 +34,22 @@ Flake outputs are **hostname-only** (no `hostname-profile` combos like `promethe
 |------------|--------|--------|
 | `prometheus` | Laptop | Primary daily driver. Jellyfin server, Windows guest, Hermes, agenix secrets |
 | `karuppu` | Desktop | Gaming box, AMD GPU. Full profile, no secrets yet — see [INSTALL-KARUPPU.md](INSTALL-KARUPPU.md) |
+| `potato` | Laptop | Light server with a minimal desktop (niri + Noctalia, Firefox, mpv, localsend; old mactheus hardware, reinstalled); `workstation.profile.full = false` and a trimmed Home Manager import set — see `future-potatoe.md` |
 
 Build shape:
 
 ```text
 .#prometheus
 .#karuppu
+.#potato
 ```
 
-`mactheus` (laptop) is retired. Each host is assembled via `mkWorkstation` in
-`flake.nix` (device module + shared Home Manager imports + optional extras), so
+The old `mactheus` is retired. Each host is assembled via `mkWorkstation` in
+`flake.nix` (device module + Home Manager imports + optional extras), so
 adding a machine is an entry in `nixosConfigurations` plus a directory under
-`/devices`. `workstation.profile.full = false` is there for a lighter machine.
+`/devices`. `workstation.profile.full = false` trims the desktop-class NixOS
+modules for a lighter machine; pass `hmImports` to `mkWorkstation` to replace
+`baseHmImports` as well (`potato` does both).
 
 Installing a new machine from this repo: `karuppu`'s
 `hardware-configuration.nix` is keyed off partition **labels** (`BOOT`, `nixos`)
@@ -76,6 +80,9 @@ sudo nixos-rebuild switch --flake .#prometheus
 
 # Desktop (gaming)
 sudo nixos-rebuild switch --flake .#karuppu
+
+# Light server (minimal desktop)
+sudo nixos-rebuild switch --flake .#potato
 
 # Activate now but do not touch the bootloader (safest when testing)
 sudo nixos-rebuild test --flake .#prometheus

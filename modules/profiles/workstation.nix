@@ -69,6 +69,7 @@ in
         enable = lib.mkDefault true;
         packages = {
           tools = lib.mkDefault true;
+          toolsExtra = lib.mkDefault true;
           dev = lib.mkDefault true;
           apps = lib.mkDefault true;
         };

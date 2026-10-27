@@ -96,7 +96,8 @@
       mkWorkstation =
         {
           deviceModule,
-          extraHmImports ? [ ], # Machine/role specific HM modules
+          hmImports ? baseHmImports, # Override the whole HM import set (e.g. for a non-desktop host)
+          extraHmImports ? [ ], # Machine/role specific HM modules, added on top of hmImports
           extraModules ? [ ], # Extra NixOS system modules
         }:
         lib.nixosSystem {
@@ -128,7 +129,7 @@
                 ];
 
                 users.sid = {
-                  imports = baseHmImports ++ extraHmImports;
+                  imports = hmImports ++ extraHmImports;
                 };
               };
             }
@@ -137,10 +138,10 @@
         };
     in
     {
-      # prometheus (laptop, daily driver) and karuppu (desktop, gaming box --
-      # reclaimed from the Windows install it had been repurposed to). mactheus
-      # is dead and not coming back. Adding a machine stays a three-line entry
-      # here plus a directory under ./devices.
+      # prometheus (laptop, daily driver), karuppu (desktop, gaming box --
+      # reclaimed from the Windows install it had been repurposed to) and
+      # potato (light laptop on the old mactheus hardware). Adding a machine
+      # stays a three-line entry here plus a directory under ./devices.
       nixosConfigurations = {
         prometheus = mkWorkstation {
           deviceModule = ./devices/laptop/prometheus/default.nix;
@@ -148,6 +149,21 @@
 
         karuppu = mkWorkstation {
           deviceModule = ./devices/desktop/karuppu/default.nix;
+        };
+
+        # Light machine on the old mactheus hardware, reinstalled under a
+        # new name. workstation.profile.full = false in the device module
+        # drops the desktop-class NixOS modules; hmImports below drops most
+        # of the desktop-class home-manager ones too (steam, kitty,
+        # wireplumber, ...) that baseHmImports would otherwise pull in
+        # regardless of those NixOS toggles. niri/noctalia is kept.
+        potato = mkWorkstation {
+          deviceModule = ./devices/laptop/potato/default.nix;
+          hmImports = [
+            ./home/minimal.nix
+            ./home/zsh.nix
+            ./home/niri.nix
+          ];
         };
       };
 

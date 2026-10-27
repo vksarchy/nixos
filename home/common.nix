@@ -88,7 +88,6 @@
   xdg.configFile = {
     "starship.toml".source = ../config/starship/starship.main.toml;
     "eza/theme.yml".source = ../config/eza/eza.main.yml;
-    "fuzzel/fuzzel.ini".source = ../config/fuzzel/tokyonight.fuzzel.ini;
     "fastfetch/config.jsonc".source = ../config/fastfetch/main.fastfetch;
     "fastfetch/violet.png".source = ../config/icons/violet.png;
     "mpv/input.conf".source = ../config/mpv/input.conf;

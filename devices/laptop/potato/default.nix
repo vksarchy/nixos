@@ -1,0 +1,132 @@
+{ lib, pkgs, ... }:
+{
+  imports = [
+    ./hardware-configuration.nix
+    ../../../modules/profiles/workstation.nix
+  ];
+
+  config = {
+    networking.hostName = "potato";
+
+    # Same Intel Broadwell MacBookPro12,1 hardware nixos-audit.md flagged as
+    # the one Intel host missing thermald (finding #4). Worth it here.
+    services.thermald.enable = true;
+    hardware.cpu.intel.updateMicrocode = true;
+
+    # The battery is dead (0.7% of design capacity, 1172 cycles), so the
+    # charger alone has to cover load spikes; when it can't, the machine
+    # cuts power with nothing in the journal -- it did so a second into
+    # `nixos-rebuild switch`. Keep peak draw down: no turbo boost, and
+    # builds/substitutions run one at a time at idle priority.
+    systemd.tmpfiles.rules = [ "w /sys/devices/system/cpu/intel_pstate/no_turbo - - - - 1" ];
+    nix = {
+      settings = {
+        max-jobs = 1;
+        cores = 2;
+        max-substitution-jobs = 2;
+        # Hard-link identical files as paths are added: store is ~17 GB on a
+        # 102 GB root. Incremental, so no big weekly optimise run on this box.
+        auto-optimise-store = true;
+      };
+      daemonCPUSchedPolicy = "idle";
+      daemonIOSchedClass = "idle";
+    };
+
+    # Broadwell VA-API driver: without it mpv and Firefox decode video on the
+    # CPU, which on this no-turbo dual-core means more heat and power draw.
+    hardware.graphics.extraPackages = [ pkgs.intel-media-driver ];
+
+    # Lid close always suspends, even with an external monitor plugged in
+    # (systemd's default ignores the lid when docked). swayidle's
+    # before-sleep hook locks first.
+    services.logind.settings.Login = {
+      HandleLidSwitch = "suspend";
+      HandleLidSwitchExternalPower = "suspend";
+      HandleLidSwitchDocked = "suspend";
+    };
+
+    # Compressed swap in RAM; zram's default priority (5) is above the SSD
+    # partition's (-1), so memory spikes land here first.
+    zramSwap = {
+      enable = true;
+      algorithm = "zstd";
+      memoryPercent = 25;
+    };
+    # Tuned for zram rather than disk swap (same as prometheus): swap anon
+    # pages out early since zram has no seek cost, and no readahead since
+    # compressed pages are stored one by one.
+    boot.kernel.sysctl = {
+      "vm.swappiness" = 180;
+      "vm.page-cluster" = 0;
+    };
+
+    # baseline.nix turns this on for every host. The wifi here uses the
+    # in-tree brcmfmac driver (linux-firmware, already pulled in by
+    # hardware.enableRedistributableFirmware via hardware-configuration.nix's
+    # broadcom-43xx.nix import) -- enableAllFirmware's only extra for this
+    # box is a legacy b43Firmware blob fetched from a GitHub release that
+    # isn't needed and isn't reliably substitutable.
+    hardware.enableAllFirmware = lib.mkForce false;
+
+    # baseline.nix defaults trimmed for this 8 GB, no-turbo box:
+    # - tailscale: not used to reach potato (~43 MB resident).
+    # - bluetooth stays available but off until switched on from noctalia.
+    # - webcam: the MacBookPro12,1 FaceTime HD camera is a PCIe device
+    #   (facetimehd, not in-tree), so uvcvideo has nothing to drive.
+    services.tailscale.enable = lib.mkForce false;
+    hardware.bluetooth.powerOnBoot = lib.mkForce false;
+
+    workstation = {
+      profile = {
+        enable = true;
+        # Light server with a minimal desktop: no gaming/virtualization/comms/media/creative/
+        # office/ai/browser/torrent/retroshare.
+        full = false;
+      };
+
+      baseline.webcam = false; # see the uvcvideo note above
+
+      baseline.packages = {
+        tools = true; # everyday CLI set (ani-cli included)
+        toolsExtra = false; # no blueman tray, ffmpeg, llama-cpp, spicetify, youtube-tui, gdrive fuse
+        apps = false; # no GUI desktop apps (spotify, figma-linux, zoom-us, ...)
+        dev = false; # no language toolchains until this host actually needs one
+      };
+
+      # Trim the common set further -- device file beats profile's mkDefault:
+      niri.enable = true; # niri + noctalia shell, ly login
+      universalClipboard.enable = true;
+      stt.enable = false; # whisper STT: no mic, no use case headless
+      emacs.enable = false; # doom-emacs GUI/daemon wiring
+      zennotes.enable = false;
+      localsend.enable = true; # LAN GUI file-transfer tool
+      androidTransfer.enable = false; # phone USB transfer tooling
+      flatpak.enable = false; # flatpak GUI app installs
+      hermes.enable = false; # AI agent gateway -- not needed on a base server
+
+      # profile.full = false turns media off; bring back just the player.
+      media = {
+        enable = true;
+        jellyfin = false;
+        feishin = false;
+        picard = false;
+        termusic = false;
+        vlc = false;
+        mpv = true;
+      };
+
+      browser = {
+        enable = true;
+        chromium = false; # heavy on a Broadwell laptop; Firefox is enough
+      };
+
+      # Book reading: just calibre (library + ebook viewer).
+      books = {
+        enable = true;
+        foliate = false;
+        zathura = false;
+      };
+
+    };
+  };
+}

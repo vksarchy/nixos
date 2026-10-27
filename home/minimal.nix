@@ -1,0 +1,79 @@
+{ pkgs, lib, ... }:
+{
+  home = {
+    username = "sid";
+    homeDirectory = "/home/sid";
+    stateVersion = "25.05";
+  };
+
+  programs.home-manager.enable = true;
+
+  programs.git = {
+    enable = true;
+    package = pkgs.git;
+    settings = {
+      core.editor = "nvim";
+      user.name = "vksarchy";
+      user.email = "vks@tutamail.com";
+      credential."https://github.com".helper = "!${lib.getExe pkgs.gh} auth git-credential";
+    };
+  };
+
+  xdg.configFile."mpv/input.conf".source = ../config/mpv/input.conf;
+  # mpv leaves hardware decoding off by default; auto-safe uses VA-API
+  # (intel-media-driver on potato) and falls back to software if it fails.
+  xdg.configFile."mpv/mpv.conf".text = "hwdec=auto-safe\n";
+
+  programs.starship = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
+  # config.laptop.kdl spawns `ghostty -e btop` at startup and binds it to
+  # Mod+Shift+B; without this ghostty fails with "Requested executable not found".
+  programs.btop = {
+    enable = true;
+    settings = {
+      color_theme = "tokyo-night";
+      theme_background = true;
+      truecolor = true;
+    };
+  };
+
+  # Colemak page-turn keys in the Calibre viewer: n = PageDown, e = PageUp,
+  # on top of calibre's defaults. Merged into viewer-webengine.json so we
+  # don't clobber window geometry / recently-opened state.
+  home.activation.calibreViewerColemakKeys =
+    let
+      script = pkgs.writeText "calibre-viewer-colemak-keys.py" ''
+        import json
+        from pathlib import Path
+
+        path = Path.home() / ".config/calibre/viewer-webengine.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = json.loads(path.read_text()) if path.exists() else {}
+        sd = data.setdefault("session_data", {})
+        ks = sd.setdefault("keyboard_shortcuts", {})
+
+        def key(k, shift=False):
+            return {
+                "key": k,
+                "altKey": False,
+                "ctrlKey": False,
+                "metaKey": False,
+                "shiftKey": shift,
+            }
+
+        wanted = {
+            "pagedown": [key(" "), key("PageDown"), key("n")],
+            "pageup": [key("PageUp"), key(" ", shift=True), key("e")],
+        }
+        if any(ks.get(name) != binding for name, binding in wanted.items()):
+            ks.update(wanted)
+            path.write_text(json.dumps(data, indent=2) + "\n")
+      '';
+    in
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      ${lib.getExe' pkgs.python3 "python3"} ${script}
+    '';
+}
