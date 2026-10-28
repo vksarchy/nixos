@@ -52,6 +52,10 @@
     # Break reminders; the module also starts it with the graphical session.
     services.safeeyes.enable = true;
 
+    # OneDrive sync client. Sign in once with `onedrive` in a terminal; after
+    # that the module's user service keeps ~/OneDrive in sync.
+    services.onedrive.enable = true;
+
     # Lid close always suspends, even with an external monitor plugged in
     # (systemd's default ignores the lid when docked). swayidle's
     # before-sleep hook locks first.
@@ -154,6 +158,9 @@
         foliate = false;
         zathura = false;
       };
+
+      # profile.full = false turns torrent off; qBittorrent is its only client.
+      torrent.enable = true;
 
     };
   };
