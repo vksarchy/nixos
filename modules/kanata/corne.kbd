@@ -44,7 +44,7 @@
   XX    C-S-tab    C-tab   XX     XX   XX    voldwn  up  volu  XX
   XX   XX    XX  XX   XX  XX  left   down  right  C-A-spc
   XX    XX    XX   XX     XX     XX    home  pgup  pgdn end
-  XX    XX    XX   XX  XX   A-t 
+  XX    XX    XX   lmet  M-tab A-t
 )
 
 (deflayer sym

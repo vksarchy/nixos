@@ -36,6 +36,16 @@
     # CPU, which on this no-turbo dual-core means more heat and power draw.
     hardware.graphics.extraPackages = [ pkgs.intel-media-driver ];
 
+    # baseline.packages.apps stays off below; Spotify is the one app from
+    # that set this host wants. CorsixTH is the native Theme Hospital engine
+    # (asks for the original game's data files on first launch). OnlyOffice
+    # comes from nixpkgs here since flatpak is off on this host.
+    environment.systemPackages = [
+      pkgs.spotify
+      pkgs.corsix-th
+      pkgs.onlyoffice-desktopeditors
+    ];
+
     # Lid close always suspends, even with an external monitor plugged in
     # (systemd's default ignores the lid when docked). swayidle's
     # before-sleep hook locks first.
@@ -103,6 +113,18 @@
       androidTransfer.enable = false; # phone USB transfer tooling
       flatpak.enable = false; # flatpak GUI app installs
       hermes.enable = false; # AI agent gateway -- not needed on a base server
+
+      # profile.full = false turns gaming off; bring back Lutris for Wine
+      # games only (no Steam, Bottles or PokerTH on this 8 GB box).
+      gaming = {
+        enable = true;      # also turns on 32-bit graphics libraries, which Wine needs
+        lutris = true;
+        steam = false;      # turn on only if you buy native Linux copies there
+        bottles = false;
+        pokerth = false;
+        remotePlay = false;
+        dedicatedServer = false;
+      };
 
       # profile.full = false turns media off; bring back just the player.
       media = {

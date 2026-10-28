@@ -94,7 +94,12 @@ in
     environment.systemPackages = with pkgs; [
       kanata
       switchScript
+      vial
     ];
+
+    # Vial's udev rules grant the logged-in user access to the keyboard's
+    # hidraw device, so Vial can detect the Corne without a manual chmod
+    services.udev.packages = [ pkgs.vial ];
 
     # Place layout files in /etc/kanata/ (read-only, from nix store)
     environment.etc."kanata/cheapino.kbd".source = ./cheapino.kbd;

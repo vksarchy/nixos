@@ -90,6 +90,7 @@
         ./home/niri.nix
         ./home/steam.nix
         ./home/greyline.nix
+        ./home/image-viewer.nix
         ./modules/emacs/hm.nix
       ];
 
@@ -163,6 +164,7 @@
             ./home/minimal.nix
             ./home/zsh.nix
             ./home/niri.nix
+            ./home/image-viewer.nix
           ];
         };
       };

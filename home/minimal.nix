@@ -19,6 +19,13 @@
     };
   };
 
+  # config.laptop.kdl binds Mod+Tab to this; home/common.nix (not imported
+  # here) installs it on the full workstation.
+  home.file.".local/bin/toggle-monitor-tv" = {
+    source = ../scripts/toggle-monitor-tv;
+    executable = true;
+  };
+
   xdg.configFile."mpv/input.conf".source = ../config/mpv/input.conf;
   # mpv leaves hardware decoding off by default; auto-safe uses VA-API
   # (intel-media-driver on potato) and falls back to software if it fails.
@@ -40,7 +47,7 @@
     };
   };
 
-  # Colemak page-turn keys in the Calibre viewer: n = PageDown, e = PageUp,
+  # Colemak page-turn keys in the Calibre viewer: e = PageDown, n = PageUp,
   # on top of calibre's defaults. Merged into viewer-webengine.json so we
   # don't clobber window geometry / recently-opened state.
   home.activation.calibreViewerColemakKeys =
@@ -65,8 +72,8 @@
             }
 
         wanted = {
-            "pagedown": [key(" "), key("PageDown"), key("n")],
-            "pageup": [key("PageUp"), key(" ", shift=True), key("e")],
+            "pagedown": [key(" "), key("PageDown"), key("e")],
+            "pageup": [key("PageUp"), key(" ", shift=True), key("n")],
         }
         if any(ks.get(name) != binding for name, binding in wanted.items()):
             ks.update(wanted)

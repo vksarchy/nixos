@@ -73,7 +73,7 @@ spawn-at-startup "noctalia"
 // spawn-at-startup "emacsclient" "-c" "-a" ""
 // spawn-at-startup "obsidian"
 spawn-at-startup "ghostty" "--class=com.mitchellh.ghostty.btop" "-e" "btop"
-spawn-at-startup "systemctl --user start polkit-gnome-authentication-agent-1"
+spawn-at-startup "systemctl" "--user" "start" "polkit-gnome-authentication-agent-1"
 // swayidle managed via services.swayidle in home/niri.nix (systemd user service with Restart=always)
 // spawn-at-startup "bash" "/home/sid/.config/niri/scripts/smart-auto-hide-bar.sh"
 

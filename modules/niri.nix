@@ -23,6 +23,7 @@ in
       enable = true;
       autoEnable = true;
       base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyo-night-dark.yaml";
+      polarity = "dark";
       cursor = {
         name = "BreezeX-RosePine-Linux";
         package = pkgs.rose-pine-cursor;
@@ -43,6 +44,10 @@ in
       mpvpaper
       swayidle
     ];
+
+    # Nemo lists and mounts USB drives through gvfs, which needs udisks2.
+    services.udisks2.enable = true;
+    services.gvfs.enable = true;
 
     services.displayManager = {
       ly = {

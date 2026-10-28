@@ -45,6 +45,11 @@ in
 
     time.timeZone = "Asia/Kolkata";
 
+    # Put ~/.local/bin on PATH for every login session, not just shells:
+    # home.sessionPath only reaches zsh, so niri's spawn binds couldn't
+    # find the scripts home-manager installs there.
+    environment.localBinInPath = true;
+
     i18n.defaultLocale = "en_US.UTF-8";
     console = {
       font = "Lat2-Terminus16";
