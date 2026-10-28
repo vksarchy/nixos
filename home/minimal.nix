@@ -31,6 +31,15 @@
   # (intel-media-driver on potato) and falls back to software if it fails.
   xdg.configFile."mpv/mpv.conf".text = "hwdec=auto-safe\n";
 
+  # Same dark (recoloured) zathurarc home/common.nix links on the full
+  # workstation. Zathura's mupdf plugin reads EPUB as well as PDF, so it
+  # opens both by default instead of calibre's viewer/editor.
+  xdg.configFile."zathura/zathurarc".source = ../config/zathura/zathurarc;
+  xdg.mimeApps.defaultApplications = {
+    "application/pdf" = "org.pwmt.zathura-pdf-mupdf.desktop";
+    "application/epub+zip" = "org.pwmt.zathura-pdf-mupdf.desktop";
+  };
+
   programs.starship = {
     enable = true;
     enableZshIntegration = true;

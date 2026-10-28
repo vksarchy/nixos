@@ -151,11 +151,11 @@
         chromium = false; # heavy on a Broadwell laptop; Firefox is enough
       };
 
-      # Book reading: just calibre (library + ebook viewer).
+      # Book reading: calibre (library) and zathura (dark PDF/EPUB reader).
       books = {
         enable = true;
         foliate = false;
-        zathura = false;
+        zathura = true;
       };
 
       # profile.full = false turns torrent off; qBittorrent is its only client.
