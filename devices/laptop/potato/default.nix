@@ -40,21 +40,20 @@
     # that set this host wants. CorsixTH is the native Theme Hospital engine
     # (asks for the original game's data files on first launch). OnlyOffice
     # comes from nixpkgs here since flatpak is off on this host. Blanket
-    # plays ambient sounds; cliamp is a terminal music player.
+    # plays ambient sounds; cliamp is a terminal music player. OneDrive is
+    # the bare client, synced by hand (`onedrive --sync`) -- not
+    # services.onedrive, whose launcher starts a --monitor sync at login.
     environment.systemPackages = [
       pkgs.spotify
       pkgs.corsix-th
       pkgs.onlyoffice-desktopeditors
       pkgs.blanket
       pkgs.cliamp
+      pkgs.onedrive
     ];
 
     # Break reminders; the module also starts it with the graphical session.
     services.safeeyes.enable = true;
-
-    # OneDrive sync client. Sign in once with `onedrive` in a terminal; after
-    # that the module's user service keeps ~/OneDrive in sync.
-    services.onedrive.enable = true;
 
     # Lid close always suspends, even with an external monitor plugged in
     # (systemd's default ignores the lid when docked). swayidle's
