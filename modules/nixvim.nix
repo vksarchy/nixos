@@ -180,16 +180,72 @@ in
             pyright.enable = true;
             ts_ls.enable = true;
             jsonls.enable = true;
+            # Header/link completion, go-to-definition on [links](...) and
+            # broken-link diagnostics.  Vimwiki buffers get filetype
+            # "vimwiki", so it has to be told to attach there too.
+            marksman = {
+              enable = true;
+              filetypes = [
+                "markdown"
+                "vimwiki"
+              ];
+            };
           };
         };
         telescope.enable = true;
         vimwiki = {
           enable = true;
           settings = {
+            # Vimwiki only reads path/syntax/ext from g:vimwiki_list; set as
+            # bare globals they were ignored and the wiki fell back to the
+            # default .wiki syntax.
+            list = [
+              {
+                path = "~/vimwiki/";
+                syntax = "markdown";
+                ext = ".md";
+              }
+            ];
+            # Only files inside ~/vimwiki become vimwiki buffers; other .md
+            # files elsewhere stay plain markdown.
             global_ext = 0;
-            path = "~/vimwiki/";
-            syntax = "markdown";
-            ext = ".md";
+            ext2syntax = {
+              ".md" = "markdown";
+              ".markdown" = "markdown";
+            };
+            hl_headers = 1;
+            hl_cb_checked = 1;
+            # render-markdown draws headings, code blocks and checkboxes, so
+            # leave concealment to it rather than vimwiki's own conceal rules.
+            conceallevel = 0;
+          };
+        };
+        # In-buffer rendering of headings, lists, checkboxes, tables and code
+        # blocks.  Listed for vimwiki too, as vimwiki markdown buffers do not
+        # have filetype "markdown".
+        render-markdown = {
+          enable = true;
+          settings = {
+            file_types = [
+              "markdown"
+              "vimwiki"
+            ];
+            render_modes = [
+              "n"
+              "c"
+              "t"
+            ];
+          };
+        };
+        # :MarkdownPreview opens a live-reloading browser preview.
+        markdown-preview = {
+          enable = true;
+          settings = {
+            auto_close = 0;
+            filetypes = [
+              "markdown"
+              "vimwiki"
+            ];
           };
         };
       };
@@ -204,6 +260,11 @@ in
                 require("flash").setup({})
                 -- ts-comments
                 require("ts-comments").setup({})
+
+                -- vimwiki markdown buffers have filetype "vimwiki"; parse them
+                -- with the markdown treesitter grammar so highlighting and
+                -- render-markdown work there.
+                vim.treesitter.language.register("markdown", "vimwiki")
 
                 -- ============================================================
                 --  COLEMAK-DHM KEYBINDINGS
