@@ -1,0 +1,66 @@
+No, potato isn't equivalent yet. Prometheus installs about 90 system packages and 24 services that potato doesn't, and it loads several more of your personal config files. Nearly all of the gap comes from potato being set to the light profile (profile.full = false). Going the other way, potato has only CorsixTH, OneDrive and native OnlyOffice that prometheus lacks.
+
+Big app groups (feature switches that are off on potato)
+
+┌──────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│       Area       │                                                 What prometheus has                                                  │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Gaming           │ Steam, Bottles, PokerTH, gamescope, Steam Remote Play, dedicated-server ports. Potato has Lutris only.               │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Virtual machines │ QEMU and virt-manager, the Windows VM, distrobox                                                                     │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Chat and calls   │ Discord, Telegram, Zoom                                                                                              │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Creative         │ GIMP, Audacity, OBS Studio                                                                                           │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ AI               │ Ollama with its model loader, llama-cpp, opencode, grok, shell-gpt, Cursor, the Hermes agent, Whisper speech-to-text │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Office           │ Obsidian, GNOME Calculator, ZenNotes                                                                                 │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Media            │ Jellyfin server and the Jellyfin app, VLC, Picard, termusic. Potato has mpv only.                                    │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Browsers         │ Chromium; Zen browser through flatpak                                                                                │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Books            │ Foliate                                                                                                              │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Flatpak          │ All flatpak apps: Zen, Flatseal, the OnlyOffice flatpak                                                              │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Network          │ Surfshark VPN, Tailscale (deliberately forced off on potato), RetroShare and Syncthing                               │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Phone            │ Android file transfer tools                                                                                          │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Hardware         │ Webcam support (potato's camera has no driver anyway)                                                                │
+└──────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Smaller package groups
+- Apps: Figma, FreeTube, Cryptomator, Ventoy, Obsidian and similar.
+- Developer tools: rustup/cargo, gcc, Node.js, Python 3, Terraform, ShellCheck, rustlings.
+- Extra tools: blueman, ffmpeg, spicetify, youtube-tui, Google Drive mounting, reddit-tui, wiki-tui, superfile, systemctl-tui, cowsay/ponysay/cbonsai and other small toys.
+
+Set up only in prometheus's own config
+- Printing (CUPS) and network printer discovery (avahi)
+- A disk swapfile
+- A fix that turns off the mic-mute LED at boot
+
+Your personal config files (potato loads a trimmed set)
+- Kitty terminal settings: potato uses Ghostty instead.
+- SSH client config: the programs.ssh block (host settings).
+- Scripts: the WhatsApp and YouTube web-app launchers, toggle-audio-sink, connect-woburn / disconnect-woburn plus the Marshall Woburn Bluetooth audio fix, videos-tidy, and phone-mount / phone-pull and related phone scripts.
+- Configs: your custom starship prompt, eza theme, fastfetch logo and yt-dlp settings. The tools are installed on potato, but they run with default settings.
+- Emacs: the Doom Emacs setup with its spell-check and grammar tools.
+- Extra fonts: Geist Mono and Symbola, among others.
+
+Potato has 8 GB of RAM, a CPU with turbo turned off, and a dead battery, so the AI tools, VMs, Steam, Jellyfin server and Chromium would work against it. The things most likely worth bringing over:
+- the SSH config
+- your shell configs (starship, eza, fastfetch, yt-dlp)
+- the web-app and phone scripts
+- the Woburn speaker fix, if you use that speaker with potato
+- printing, if you print from it
+
+Tell me which of these you want and I'll add them as local commits like before.
+
+✻ Sautéed for 1m 24s · done 4:05 PM
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ add the ssh config, shell configs and scripts
+──
