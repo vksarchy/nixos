@@ -43,6 +43,8 @@
     # plays ambient sounds; cliamp is a terminal music player. OneDrive is
     # the bare client, synced by hand (`onedrive --sync`) -- not
     # services.onedrive, whose launcher starts a --monitor sync at login.
+    # OpenTTD is the open-source transport sim; it ships with the free
+    # OpenGFX/OpenSFX/OpenMSX sets, so it needs no original game files.
     environment.systemPackages = [
       pkgs.spotify
       pkgs.corsix-th
@@ -50,6 +52,7 @@
       pkgs.blanket
       pkgs.cliamp
       pkgs.onedrive
+      pkgs.openttd
     ];
 
     # Break reminders; the module also starts it with the graphical session.
@@ -115,7 +118,7 @@
       # Trim the common set further -- device file beats profile's mkDefault:
       niri.enable = true; # niri + noctalia shell, ly login
       universalClipboard.enable = true;
-      stt.enable = false; # whisper STT: no mic, no use case headless
+      stt.enable = true; # whisper STT, same as prometheus: base model kept warm, Alt+T to toggle
       emacs.enable = false; # doom-emacs GUI/daemon wiring
       zennotes.enable = false;
       localsend.enable = true; # LAN GUI file-transfer tool
