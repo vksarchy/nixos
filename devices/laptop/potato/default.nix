@@ -175,9 +175,10 @@
       torrent.enable = true;
 
       # ── Jellyfin: stream ~/Videos to the phone/TV over the LAN ──
-      # Add libraries in the web UI as /srv/media/videos/Shows (type Shows)
-      # and /srv/media/videos/Clips (type Home Videos), not /home/sid/Videos
-      # -- see the header comment in modules/jellyfin.nix for why.
+      # Add libraries in the web UI as /srv/media/videos/Shows (type Shows),
+      # /srv/media/videos/Movies (type Movies) and /srv/media/videos/Clips
+      # (type Home Videos), not /home/sid/Videos -- see the header comment in
+      # modules/jellyfin.nix for why. `videos-tidy` files downloads into them.
       jellyfinServer = {
         enable = true;
         libraries.videos = "/home/sid/Videos";

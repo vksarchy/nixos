@@ -2,6 +2,7 @@
 # Sort ~/Videos into the layout Jellyfin's scanners expect:
 #
 #   Shows/<Show> (<Year>)/Season NN/<episode>.mkv   -> library type "Shows"
+#   Movies/<Title> (<Year>)/<Title> (<Year>).mkv    -> library type "Movies"
 #   Clips/...                                       -> library type "Home Videos"
 #
 #   videos-tidy              # dry run: print the plan, move nothing
@@ -13,8 +14,15 @@
 # present in the folder name but not the files. Nothing here is specific to a
 # given show -- the show name and season come out of each filename, so running
 # it again after the next download files the new episodes with no edits.
-# Anything already under Shows/ or Clips/ is left alone, which is what makes
-# re-running safe.
+#
+# A file with no SxxEyy marker is a movie if its name carries both a year and a
+# release tag (1080p, BluRay, x264, ...): a year alone is too common in clip
+# titles to go on. Anything else without a marker is a clip.
+#
+# Anything already under Movies/ or Clips/, and any episode already under
+# Shows/, is left alone, which is what makes re-running safe. The one thing
+# taken back out of Shows/ is a movie dropped there by hand: a Shows library
+# cannot parse it, so leaving it would mean it never shows up at all.
 #
 # Every applied move is journalled to
 #   ~/.local/state/videos-tidy/<timestamp>/moves.tsv
@@ -87,8 +95,8 @@ if [[ -n "$UNDO_DIR" ]]; then
     restored=$((restored + 1))
   done < <(tac "$UNDO_DIR/moves.tsv")
 
-  find . -mindepth 1 -type d -empty \( -path './Shows*' -o -path './Clips*' \) -delete 2>/dev/null || true
-  rmdir Shows Clips 2>/dev/null || true
+  find . -mindepth 1 -type d -empty \( -path './Shows*' -o -path './Movies*' -o -path './Clips*' \) -delete 2>/dev/null || true
+  rmdir Shows Movies Clips 2>/dev/null || true
 
   printf '\n  %d files restored' "$restored"
   [[ $failed -gt 0 ]] && printf ', \033[33m%d skipped\033[0m' "$failed"
@@ -122,6 +130,33 @@ strip_noise() {
 # matched as a literal title, so normalise before using it as a folder name.
 tidy_title() {
   printf '%s' "$1" | sed -E 's/[._]+/ /g; s/ +/ /g; s/^ //; s/ $//; s/[-–—]+$//; s/ $//'
+}
+
+# Words that only appear in release names, never in a clip's title. Matched
+# case-insensitively against the whole word.
+RELEASE_TAGS='(480|576|720|1080|2160)p|4k|uhd|bluray|blu-ray|bdrip|brrip|web-?dl|webrip|hdrip|dvdrip|predvd|hdtv|hdcam|x26[45]|h\.?26[45]|hevc|xvid|yify|yts'
+has_release_tag() {
+  printf '%s' "$1" | grep -qiE "(^|[^a-z0-9])($RELEASE_TAGS)([^a-z0-9]|$)"
+}
+
+# "Heat 1995 Directors Cut ... BONE.mkv" -> "Heat|1995". The title is whatever
+# precedes the year, so the edition, rip and language noise after it all drop
+# away. A year found only in the folder ("Whiplash (2014) [1080p]/...") takes
+# its title from the folder instead. Prints nothing if there is no title.
+movie_title_year() {
+  local base="$1" rel="$2" src y t
+  src="$base"
+  y="$(find_year "${base%.*}")"
+  if [[ -z "$y" ]]; then
+    src="$(basename "$(dirname "$rel")")"
+    [[ "$src" == "." ]] && return
+    y="$(find_year "$src")"
+    [[ -z "$y" ]] && return
+  fi
+  t="${src%%"$y"*}"
+  t="$(tidy_title "$t")"
+  t="$(printf '%s' "$t" | sed -E 's/[[(]+$//; s/ $//')"
+  [[ -n "$t" ]] && printf '%s|%s' "$t" "$y"
 }
 
 # First four-digit year in the path, preferring a parenthesised one. Release
@@ -166,13 +201,31 @@ resolve_show_folder() {
 }
 
 # ── Build the plan ───────────────────────────────────────────────────────────
-# Shows/ and Clips/ are skipped: they are the output of a previous run, and
-# re-filing them is how an idempotent script turns into a destructive one.
+# Movies/ and Clips/ are skipped, as are episodes under Shows/: they are the
+# output of a previous run, and re-filing them is how an idempotent script
+# turns into a destructive one.
+episode_re='([Ss]([0-9]{1,2})[Ee][0-9]{1,3})'
 while IFS= read -r -d '' f; do
   rel="${f#./}"
   base="$(strip_noise "$(basename "$f")")"
 
-  if [[ "$base" =~ ([Ss]([0-9]{1,2})[Ee][0-9]{1,3}) ]]; then
+  if [[ "$rel" == Shows/* ]]; then
+    [[ "$base" =~ $episode_re ]] && continue
+    # Not an episode, so not something a Shows library can use. Pull it out
+    # only if it is recognisably a movie; anything else was put there by hand
+    # for a reason this script cannot see.
+    ty=""
+    has_release_tag "$rel" && ty="$(movie_title_year "$base" "$rel")"
+    if [[ -n "$ty" ]]; then
+      name="${ty%|*} (${ty#*|})"
+      plan "$f" "Movies/$name/$name.${base##*.}"
+    else
+      SKIPPED+=("$rel  (under Shows/ but not an episode or a movie)")
+    fi
+    continue
+  fi
+
+  if [[ "$base" =~ $episode_re ]]; then
     marker="${BASH_REMATCH[1]}"
     season="$(printf 'Season %02d' "$((10#${BASH_REMATCH[2]}))")"
     show="$(tidy_title "${base%%"$marker"*}")"
@@ -184,6 +237,11 @@ while IFS= read -r -d '' f; do
 
     year="$(find_year "$rel")"
     plan "$f" "Shows/$(resolve_show_folder "$show" "$year")/$season/$base"
+  elif has_release_tag "$rel" && ty="$(movie_title_year "$base" "$rel")" && [[ -n "$ty" ]]; then
+    # Renamed to the bare "Title (Year)" Jellyfin's movie scanner matches on;
+    # the release name is kept in the undo journal, not the library.
+    name="${ty%|*} (${ty#*|})"
+    plan "$f" "Movies/$name/$name.${base##*.}"
   else
     # Not an episode. Keep one level of grouping if it had one, so a folder
     # like "Europa Universalis" survives as a folder.
@@ -196,7 +254,7 @@ while IFS= read -r -d '' f; do
   fi
 done < <(
   find . -type f \( -iname '*.mkv' -o -iname '*.mp4' -o -iname '*.avi' -o -iname '*.m4v' -o -iname '*.webm' \) \
-    ! -path './Shows/*' ! -path './Clips/*' -print0 | sort -z
+    ! -path './Movies/*' ! -path './Clips/*' -print0 | sort -z
 )
 
 # ── Safety checks ────────────────────────────────────────────────────────────
@@ -313,8 +371,10 @@ for i in "${order[@]}"; do
   printf '%s\t%s\n' "${SRC[$i]}" "${DST[$i]}" >> "$run_dir/moves.tsv"
 done
 
-# Drop the emptied release folders, never the ones just created.
-find . -mindepth 1 -type d -empty ! -path './Shows*' ! -path './Clips*' -delete 2>/dev/null || true
+# Drop the emptied release folders, never the top-level ones themselves. Under
+# Shows/ this is what clears out the folder a movie was just taken from.
+find . -mindepth 1 -type d -empty ! -path './Movies*' ! -path './Clips*' \
+  ! -path ./Shows -delete 2>/dev/null || true
 
 after_count="$(find . -type f | wc -l)"
 after_bytes="$(find . -type f -printf '%s\n' | awk '{s+=$1} END {print s+0}')"

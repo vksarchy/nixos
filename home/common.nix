@@ -122,7 +122,7 @@
     executable = true;
   };
 
-  # Files ~/Videos into the Shows/ and Clips/ layout Jellyfin's scanners want
+  # Files ~/Videos into the Shows/, Movies/ and Clips/ layout Jellyfin's scanners want
   # (see modules/jellyfin.nix). Dry run by default; --apply journals every move
   # so --undo can put the library back byte for byte.
   home.file.".local/bin/videos-tidy" = {
