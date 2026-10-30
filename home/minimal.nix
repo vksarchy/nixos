@@ -6,6 +6,9 @@
     stateVersion = "25.05";
   };
 
+  # So `nh os switch` finds this repo instead of /etc/nixos/flake.nix.
+  home.sessionVariables.NH_FLAKE = "/home/sid/nixos";
+
   programs.home-manager.enable = true;
 
   programs.git = {

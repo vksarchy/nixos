@@ -16,6 +16,8 @@
     EDITOR = "nvim";
     VISUAL = "nvim";
     SUDO_EDITOR = "nvim";
+    # So `nh os switch` finds this repo instead of /etc/nixos/flake.nix.
+    NH_FLAKE = "/home/sid/nixos";
   };
 
   programs.home-manager.enable = true;
