@@ -19,6 +19,15 @@ let
   # user key with it. This is the identity `agenix -e` runs under here.
   sidPrometheus = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN1q4u+1cF7MIwgVQaddEGq+eVPmUrIhLUYAQmaINB2m sid@prometheus";
 
+  # potato (MacBookPro12,1). Its host key still carries the installer's
+  # root@prometheus comment, but it is potato's own key, not prometheus's.
+  # Only a recipient of deepseek-key so far: adding it to allHosts would mean
+  # rekeying everything from prometheus.
+  potato = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEHDD2jS+WbPRhaCBgJ4Nfb1Bet0LPU78l/z+C0D60a9 root@prometheus";
+
+  # sid's user key on potato, so `agenix -e deepseek-key.age` works from here.
+  sidPotato = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOWwmLQ7ams6qLx2SLF1NkWPKI7/rRZb4hYt/iOsiAqA sid@nixos";
+
   # karuppu (desktop/gaming) is installed from this repo but is NOT a
   # recipient yet, which is deliberate: its host key does not exist until
   # `nixos-install` has generated one, so it cannot be listed before the
@@ -53,4 +62,11 @@ in
   # Env-format secret (DEEPSEEK_API_KEY=... per line) for Hermes, which has no
   # *_API_KEY_FILE support and merges environmentFiles into its .env.
   "hermes-env.age".publicKeys = allHosts ++ allUsers;
+
+  # Raw DeepSeek key for howcopy, read via HOWCOPY_DEEPSEEK_API_KEY_FILE
+  # (home/zsh.nix exports the path when /run/agenix/deepseek-key exists).
+  "deepseek-key.age".publicKeys = allHosts ++ allUsers ++ [
+    potato
+    sidPotato
+  ];
 }

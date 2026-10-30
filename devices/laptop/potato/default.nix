@@ -8,6 +8,14 @@
   config = {
     networking.hostName = "potato";
 
+    # DeepSeek key for howcopy; home/zsh.nix points
+    # HOWCOPY_DEEPSEEK_API_KEY_FILE here when it exists.
+    age.secrets.deepseek-key = {
+      file = ../../../secrets/deepseek-key.age;
+      owner = "sid";
+      mode = "0400";
+    };
+
     # Same Intel Broadwell MacBookPro12,1 hardware nixos-audit.md flagged as
     # the one Intel host missing thermald (finding #4). Worth it here.
     services.thermald.enable = true;
