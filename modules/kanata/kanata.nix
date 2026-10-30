@@ -73,6 +73,24 @@ let
     echo "Kanata layout switched to: $LAYOUT"
   '';
 
+  # Software replug for the Corne: after a noctalia lock it can stay
+  # enumerated (no USB disconnect in the kernel log) yet send no keys until
+  # it is physically unplugged. De-authorizing and re-authorizing the USB
+  # device does the same thing; kanata re-grabs it via its device watcher.
+  # Run from noctalia's screenUnlock hook (hooks.screenUnlock in
+  # ~/.config/noctalia/settings.json) and usable by hand.
+  corneReset = pkgs.writeShellScriptBin "corne-reset" ''
+    set -euo pipefail
+    for d in /sys/bus/usb/devices/*; do
+      [ "$(cat "$d/idVendor" 2>/dev/null)" = "4653" ] || continue
+      [ "$(cat "$d/idProduct" 2>/dev/null)" = "0004" ] || continue
+      echo 0 > "$d/authorized"
+      sleep 1
+      echo 1 > "$d/authorized"
+      echo "Corne reset: $d"
+    done
+  '';
+
 in
 {
   options.workstation.kanata = {
@@ -94,12 +112,20 @@ in
     environment.systemPackages = with pkgs; [
       kanata
       switchScript
+      corneReset
       vial
     ];
 
     # Vial's udev rules grant the logged-in user access to the keyboard's
     # hidraw device, so Vial can detect the Corne without a manual chmod
     services.udev.packages = [ pkgs.vial ];
+
+    # Corne v4 (foostan / Vial): keep USB fully powered so it never autosuspends
+    services.udev.extraRules = ''
+      ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="4653", ATTR{idProduct}=="0004", TEST=="power/control", ATTR{power/control}="on"
+      ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="4653", ATTR{idProduct}=="0004", TEST=="power/autosuspend", ATTR{power/autosuspend}="-1"
+      ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="4653", ATTR{idProduct}=="0004", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"
+    '';
 
     # Place layout files in /etc/kanata/ (read-only, from nix store)
     environment.etc."kanata/cheapino.kbd".source = ./cheapino.kbd;
@@ -162,7 +188,8 @@ in
       };
     };
 
-    # Allow passwordless sudo for kanata-switch so keybindings work
+    # Allow passwordless sudo for kanata-switch so keybindings work, and for
+    # corne-reset so noctalia's unlock hook can run it
     security.sudo.extraRules = [
       {
         users = [ "sid" ];
@@ -173,6 +200,10 @@ in
               "NOPASSWD"
               "SETENV"
             ];
+          }
+          {
+            command = "${corneReset}/bin/corne-reset";
+            options = [ "NOPASSWD" ];
           }
         ];
       }
