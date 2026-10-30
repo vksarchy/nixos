@@ -70,6 +70,9 @@
       pkgs.cliamp
       pkgs.onedrive
       pkgs.openttd
+      pkgs.gnome-maps
+      pkgs.youtube-tui
+      pkgs.opencode
       (pkgs.callPackage ../../../pkgs/mov-cli.nix { })
     ];
 
@@ -81,8 +84,8 @@
     # before-sleep hook locks first.
     services.logind.settings.Login = {
       HandleLidSwitch = "suspend";
-      HandleLidSwitchExternalPower = "suspend";
-      HandleLidSwitchDocked = "suspend";
+      HandleLidSwitchExternalPower = "ignore";
+      HandleLidSwitchDocked = "ignore";
     };
 
     # Compressed swap in RAM; zram's default priority (5) is above the SSD
