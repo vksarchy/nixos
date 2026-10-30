@@ -18,7 +18,14 @@
     # cuts power with nothing in the journal -- it did so a second into
     # `nixos-rebuild switch`. Keep peak draw down: no turbo boost, and
     # builds/substitutions run one at a time at idle priority.
-    systemd.tmpfiles.rules = [ "w /sys/devices/system/cpu/intel_pstate/no_turbo - - - - 1" ];
+    # No-turbo alone wasn't enough (three cuts on 2026-10-30, under whisper
+    # and `nix-store --verify`): firmware leaves RAPL at 100/125 W, so also
+    # cap the package at 15 W sustained / 20 W burst (the chip's TDP is 28 W).
+    systemd.tmpfiles.rules = [
+      "w /sys/devices/system/cpu/intel_pstate/no_turbo - - - - 1"
+      "w /sys/class/powercap/intel-rapl:0/constraint_0_power_limit_uw - - - - 15000000"
+      "w /sys/class/powercap/intel-rapl:0/constraint_1_power_limit_uw - - - - 20000000"
+    ];
     nix = {
       settings = {
         max-jobs = 1;
