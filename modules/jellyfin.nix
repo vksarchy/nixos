@@ -117,6 +117,28 @@ in
       default = true;
     };
 
+    hardwareDecodingCodecs = lib.mkOption {
+      type = lib.types.attrsOf lib.types.bool;
+      # What `vainfo` reports for prometheus's radeonsi/renoir APU (VCN 2.2),
+      # not what Jellyfin offers in the UI. Enabling a codec the hardware
+      # lacks is worse than leaving it off: ffmpeg fails to open the VAAPI
+      # pipeline and the stream dies instead of falling back to software.
+      # Override per device from that device's own `vainfo`.
+      default = {
+        h264 = true; # VAProfileH264 ConstrainedBaseline/Main/High, VLD
+        hevc = true; # VAProfileHEVCMain, VLD
+        hevc10bit = true; # VAProfileHEVCMain10, VLD
+        mpeg2 = true; # VAProfileMPEG2Simple/Main, VLD
+        vc1 = true; # VAProfileVC1Simple/Main/Advanced, VLD
+        vp9 = true; # VAProfileVP9Profile0/2, VLD
+        vp8 = false; # no VAProfileVP8 on this driver
+        av1 = false; # VCN 2.2 has no AV1 at all, decode or encode
+        hevcRExt10bit = false; # no range-extension profiles
+        hevcRExt12bit = false;
+      };
+      description = "Codecs to decode with VAAPI; passed to services.jellyfin.transcoding.hardwareDecodingCodecs.";
+    };
+
     vaapiDevice = lib.mkOption {
       type = lib.types.path;
       default = "/dev/dri/renderD128";
@@ -153,25 +175,11 @@ in
       # restart; make them here instead.
       forceEncodingConfig = true;
 
-      # Capabilities below are what `vainfo` reports for this radeonsi/renoir
-      # APU (VCN 2.2), not what Jellyfin offers in the UI. Enabling a codec the
-      # hardware lacks is worse than leaving it off: ffmpeg fails to open the
-      # VAAPI pipeline and the stream dies instead of falling back to software.
       transcoding = {
         enableHardwareEncoding = true;
 
-        hardwareDecodingCodecs = {
-          h264 = true; # VAProfileH264 ConstrainedBaseline/Main/High, VLD
-          hevc = true; # VAProfileHEVCMain, VLD
-          hevc10bit = true; # VAProfileHEVCMain10, VLD
-          mpeg2 = true; # VAProfileMPEG2Simple/Main, VLD
-          vc1 = true; # VAProfileVC1Simple/Main/Advanced, VLD
-          vp9 = true; # VAProfileVP9Profile0/2, VLD
-          vp8 = false; # no VAProfileVP8 on this driver
-          av1 = false; # VCN 2.2 has no AV1 at all, decode or encode
-          hevcRExt10bit = false; # no range-extension profiles
-          hevcRExt12bit = false;
-        };
+        # Per-device: see the option's default and description.
+        hardwareDecodingCodecs = cfg.hardwareDecodingCodecs;
 
         hardwareEncodingCodecs = {
           # H.264 encode is always on via enableHardwareEncoding and is the

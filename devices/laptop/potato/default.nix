@@ -164,6 +164,31 @@
       # profile.full = false turns torrent off; qBittorrent is its only client.
       torrent.enable = true;
 
+      # ── Jellyfin: stream ~/Videos to the phone/TV over the LAN ──
+      # Add libraries in the web UI as /srv/media/videos/Shows (type Shows)
+      # and /srv/media/videos/Clips (type Home Videos), not /home/sid/Videos
+      # -- see the header comment in modules/jellyfin.nix for why.
+      jellyfinServer = {
+        enable = true;
+        libraries.videos = "/home/sid/Videos";
+        # tailscale is off on this host, so the module's tailnet default is moot.
+        trustedSubnets = [ "192.168.1.0/24" ]; # home LAN
+        # From `vainfo` (iHD, Broadwell GT3): H.264, MPEG-2, VC-1 and VP8
+        # decode only. No HEVC, VP9 or AV1 -- the .webm clips decode in
+        # software, which is fine for direct play but slow to transcode.
+        hardwareDecodingCodecs = {
+          h264 = true;
+          mpeg2 = true;
+          vc1 = true;
+          vp8 = true;
+          hevc = false;
+          hevc10bit = false;
+          vp9 = false;
+          av1 = false;
+          hevcRExt10bit = false;
+          hevcRExt12bit = false;
+        };
+      };
     };
   };
 }
