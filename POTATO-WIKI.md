@@ -822,6 +822,9 @@ Then:
 ### 9.12 Package something yourself
 
 See `pkgs/future-cursor.nix` and `pkgs/zennotes/default.nix` for examples.
+`pkgs/mov-cli.nix` shows the other common case: taking a package nixpkgs
+already has and extending it (extra Python plugins from PyPI, a source patch,
+an extra tool on its wrapper's PATH) with `overridePythonAttrs`.
 Load it with `pkgs.callPackage ../pkgs/<name>.nix { }` (see the top of
 `modules/packages.nix`). Building locally is slow on potato.
 
@@ -891,8 +894,9 @@ always `git pull` before editing. If `git pull` reports conflicts in
 **Potato-only** (device file): spotify, corsix-th (Theme Hospital engine;
 needs the original game's data files), onlyoffice-desktopeditors, blanket,
 cliamp, onedrive (run `onedrive --sync` by hand; there's no background
-service), openttd, safeeyes (as a service), intel-media-driver, jellyfin
-(server, as a service).
+service), openttd, mov-cli (with the Jellyfin and YouTube plugins, see
+[§12.17](#1217-mov-cli-jellyfin-and-youtube-in-the-terminal)), safeeyes (as a
+service), intel-media-driver, jellyfin (server, as a service).
 
 **From `tools`** (`modules/packages.nix`): agenix, nixard, herdr, rsync,
 lazygit, claude-code, zip/unzip/7zip, fzf, jq, wget, curl, git, gh, htop,
@@ -1275,6 +1279,54 @@ find ~/Videos -type f -size 0                       # 0-byte files fail to probe
   the **Folders** view, or pull-to-refresh / log out and in on the phone.
 - **"Folder not found" when adding a library** → you typed
   `/home/sid/Videos/...`; use `/srv/media/videos/...`.
+
+### 12.17 mov-cli (Jellyfin and YouTube in the terminal)
+
+```bash
+mov-cli <query>               # search Jellyfin (the default scraper)
+mov-cli -s youtube <query>    # search YouTube
+```
+
+Pick a result in fzf (with chafa thumbnails) and it plays in mpv.
+
+**How it's wired.** mov-cli is only a front end. Every source is a pip
+plugin, and the nixpkgs package ships just `mov-cli-test`. `pkgs/mov-cli.nix`
+builds `mov-cli-jellyplex` and `mov-cli-youtube` from their PyPI wheels and
+adds them to mov-cli's own Python environment, since mov-cli finds plugins
+by importing them. Installing them any other way (pip, a separate package)
+won't work. The config, `config/mov-cli/config.toml`, is linked read-only by
+`home/minimal.nix`: edit the repo copy, not `~/.config/mov-cli/config.toml`
+(`mov-cli -e` opens the read-only link). mov-cli always reads
+`~/.config/mov-cli`, ignoring `XDG_CONFIG_HOME`.
+
+**Jellyfin login** goes in `~/.config/mov-cli/.env`, which is deliberately
+not in the repo:
+
+```env
+JELLY_URL = "http://localhost:8096/"
+JELLY_USERNAME = "..."
+JELLY_PASSWORD = "..."
+```
+
+**Problems:**
+
+- **"Could not find a scraper by the id ..."** → the plugin isn't in
+  `[mov-cli.plugins]` or isn't in the package. The error lists the scrapers
+  that *are* loaded. The `films`/`anime` ones in mov-cli's own hints are
+  third-party plugins that aren't installed here.
+- **"You haven't set the 'JELLY_URL' env!"** → the `.env` above is missing.
+- **YouTube: "Requested format is not available"** → the plugin asked
+  yt-dlp for one stream with both video and audio, which YouTube no longer
+  serves for most videos. `pkgs/mov-cli.nix` patches that to
+  `bestvideo+bestaudio/best`. If it comes back after a plugin update, the
+  patch's `--replace-fail` will instead fail the build, pointing at the line
+  that changed.
+- **YouTube breaks in other ways** → usually yt-dlp is too old for a
+  YouTube change. Run `nix flake update nixpkgs` to get a newer one (see
+  [§9.14](#914-update-just-one-program-to-a-newer-version)).
+- **"An update is available! pip install ..."** → turned off with
+  `skip_update_checker`. pip doesn't apply on NixOS. Updates come from
+  bumping the versions in `pkgs/mov-cli.nix` or nixpkgs.
 
 ---
 

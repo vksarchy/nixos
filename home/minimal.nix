@@ -31,6 +31,10 @@
   # (intel-media-driver on potato) and falls back to software if it fails.
   xdg.configFile."mpv/mpv.conf".text = "hwdec=auto-safe\n";
 
+  # mov-cli's plugins and default scraper; the package with the plugins is
+  # pkgs/mov-cli.nix, installed by the potato device module.
+  xdg.configFile."mov-cli/config.toml".source = ../config/mov-cli/config.toml;
+
   # Same dark (recoloured) zathurarc home/common.nix links on the full
   # workstation. Zathura's mupdf plugin reads EPUB as well as PDF, so it
   # opens both by default instead of calibre's viewer/editor.

@@ -45,6 +45,8 @@
     # services.onedrive, whose launcher starts a --monitor sync at login.
     # OpenTTD is the open-source transport sim; it ships with the free
     # OpenGFX/OpenSFX/OpenMSX sets, so it needs no original game files.
+    # mov-cli browses Jellyfin and YouTube from the terminal; the package in
+    # pkgs/mov-cli.nix adds the plugins nixpkgs doesn't ship.
     environment.systemPackages = [
       pkgs.spotify
       pkgs.corsix-th
@@ -53,6 +55,7 @@
       pkgs.cliamp
       pkgs.onedrive
       pkgs.openttd
+      (pkgs.callPackage ../../../pkgs/mov-cli.nix { })
     ];
 
     # Break reminders; the module also starts it with the graphical session.

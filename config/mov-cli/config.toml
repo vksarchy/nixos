@@ -1,0 +1,32 @@
+# Managed by home/minimal.nix (read-only). Jellyfin credentials live in
+# ~/.config/mov-cli/.env, which stays unmanaged:
+#   JELLY_URL = "http://localhost:8096/"
+#   JELLY_USERNAME = "..."
+#   JELLY_PASSWORD = "..."
+# Wiki: https://github.com/mov-cli/mov-cli/wiki/Configuration
+
+[mov-cli]
+version = 1
+debug = false
+player = "mpv"
+quality = "auto"
+# Updates come through nixpkgs; the pip hint is no use here.
+skip_update_checker = true
+auto_try_next_scraper = false
+hide_ip = true
+
+[mov-cli.ui]
+preview = true
+watch_options = true
+display_quality = false
+
+[mov-cli.plugins]
+jelly = "mov-cli-jellyplex"
+youtube = "mov-cli-youtube"
+
+# `mov-cli <query>` searches Jellyfin; `mov-cli -s youtube <query>` for YouTube.
+[mov-cli.scrapers]
+default = "jelly"
+
+[mov-cli.http]
+timeout = 15
