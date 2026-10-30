@@ -39,7 +39,6 @@ let
     file
     dig
     oh-my-zsh
-    autojump
     screen
     speedtest
     parallel

@@ -901,7 +901,7 @@ service), intel-media-driver, jellyfin (server, as a service).
 **From `tools`** (`modules/packages.nix`): agenix, nixard, herdr, rsync,
 lazygit, claude-code, zip/unzip/7zip, fzf, jq, wget, curl, git, gh, htop,
 tree, eza, ghostty, fastfetch, starship, lazyssh, nixfmt, whois, parted,
-usbutils, smartmontools, pciutils, file, dig, oh-my-zsh, autojump, screen,
+usbutils, smartmontools, pciutils, file, dig, oh-my-zsh, screen,
 speedtest, parallel, ani-cli, yt-dlp, pomodoro, dysk, hledger, cmatrix, bat,
 rclone, lsof, psmisc, **comma**, **nh**, direnv, snixembed, appimage-run,
 typer, trashy, the future-cyan cursor.

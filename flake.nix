@@ -86,6 +86,7 @@
       # Home Manager modules shared across all workstations
       baseHmImports = [
         ./home/common.nix
+        ./home/ssh.nix
         ./home/zsh.nix
         ./home/niri.nix
         ./home/steam.nix
@@ -162,6 +163,7 @@
           deviceModule = ./devices/laptop/potato/default.nix;
           hmImports = [
             ./home/minimal.nix
+            ./home/ssh.nix
             ./home/zsh.nix
             ./home/niri.nix
             ./home/image-viewer.nix

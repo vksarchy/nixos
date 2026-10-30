@@ -11,6 +11,12 @@
     nix-direnv.enable = true; # This handles the fast caching for Nix
   };
 
+  # Replaces autojump: `z <part>` jumps to the best-ranked match, `zi` picks with fzf.
+  programs.zoxide = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
   programs.zsh = {
     enable = true;
     enableCompletion = true;
@@ -156,7 +162,16 @@
       enable = true;
       package = pkgs.oh-my-zsh;
       plugins = [
-        "autojump"
+        "git"
+        "sudo" # Esc Esc prefixes sudo
+        "extract"
+        "colored-man-pages"
+        "copypath"
+        "copyfile"
+        "copybuffer" # Ctrl-O copies the command line
+        "history"
+        "systemd"
+        "gh"
         "terraform"
       ];
     };

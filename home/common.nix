@@ -59,32 +59,6 @@
     };
   };
 
-  programs.ssh = {
-    enable = true;
-    # settings, not matchBlocks: the latter is deprecated. Note the keys are
-    # upstream ssh_config(5) directive names now (HostName, not hostname), and
-    # a bare attribute name becomes a `Host <name>` header on its own.
-    settings = {
-      "op" = {
-        HostName = "192.168.1.9";
-        Port = 8022;
-        User = "u0_a511";
-        IdentityFile = "~/.ssh/id_ed25519";
-      };
-      "gp" = {
-        HostName = "192.168.1.34";
-        Port = 8022;
-        User = "u0_a231";
-        IdentityFile = "~/.ssh/id_ed25519";
-      };
-      "prometheus" = {
-        HostName = "192.168.1.23";
-        User = "sid";
-        IdentityFile = "~/.ssh/id_ed25519";
-      };
-    };
-  };
-
   xdg.configFile = {
     "starship.toml".source = ../config/starship/starship.main.toml;
     "eza/theme.yml".source = ../config/eza/eza.main.yml;
