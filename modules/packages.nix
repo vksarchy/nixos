@@ -47,7 +47,7 @@ let
     yt-dlp
     pomodoro
     dysk
-    haskellPackages.hledger
+    hledger
     cmatrix
     bat
     rclone
