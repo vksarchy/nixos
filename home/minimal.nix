@@ -34,6 +34,16 @@
   # (intel-media-driver on potato) and falls back to software if it fails.
   xdg.configFile."mpv/mpv.conf".text = "hwdec=auto-safe\n";
 
+  # The shared config, plus a codec preference for potato: its Broadwell GPU
+  # only hardware-decodes H.264 (not VP9, HEVC or AV1), and software-decoding
+  # 1440p60 AV1 pins both CPU cores. A later -S is prepended to earlier ones,
+  # so proto:m3u8 is repeated to keep the HLS preference ahead of the codec.
+  xdg.configFile."yt-dlp/config".text = builtins.readFile ../config/yt-dlp/config + ''
+
+    # potato: prefer H.264 (the only codec its GPU decodes), up to 1080p30.
+    -S proto:m3u8,vcodec:h264,res:1080,fps:30
+  '';
+
   # mov-cli's plugins and default scraper; the package with the plugins is
   # pkgs/mov-cli.nix, installed by the potato device module.
   xdg.configFile."mov-cli/config.toml".source = ../config/mov-cli/config.toml;
