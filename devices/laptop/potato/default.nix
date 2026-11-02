@@ -137,7 +137,8 @@
       };
 
       # Trim the common set further -- device file beats profile's mkDefault:
-      niri.enable = true; # niri + noctalia shell, ly login
+      niri.enable = true; # niri + ly login
+      niri.shell = "dms"; # trying Dux Shell; "noctalia" to go back
       universalClipboard.enable = true;
       stt.enable = true; # whisper STT, same as prometheus: base model kept warm, Alt+T to toggle
       emacs.enable = false; # doom-emacs GUI/daemon wiring

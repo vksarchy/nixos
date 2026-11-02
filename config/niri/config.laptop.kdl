@@ -69,7 +69,7 @@ layout {
     }
 }
 
-spawn-at-startup "noctalia"
+spawn-at-startup "shellctl" "start"
 // spawn-at-startup "emacsclient" "-c" "-a" ""
 // spawn-at-startup "obsidian"
 spawn-at-startup "ghostty" "--class=com.mitchellh.ghostty.btop" "-e" "btop"
@@ -199,7 +199,7 @@ binds {
 
     Alt+Ctrl+Return hotkey-overlay-title="Open a Terminal: ghostty" { spawn "ghostty"; }
     Alt+Space hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
-    Alt+L hotkey-overlay-title="Lock the Screen: noctalia" { spawn-sh "noctalia msg session lock"; }
+    Alt+L hotkey-overlay-title="Lock the Screen" { spawn "shellctl" "lock"; }
 
     Alt+K { spawn-sh "echo -e 'cheapino\\ncolemak\\ncorne\\nqwerty' | fuzzel --dmenu --prompt 'layout: ' | xargs -r pkexec kanata-switch"; }
 
@@ -209,7 +209,7 @@ binds {
     Mod+N { spawn-sh "ghostty -e nvim"; }
     Alt+D hotkey-overlay-title="Emacs frame" { spawn-sh "emacsclient -c -a ''"; }
     // Mod+M { spawn "/run/current-system/sw/bin/feishin"; }
-       Mod+Space { spawn-sh "noctalia msg settings-toggle"; }
+       Mod+Space { spawn "shellctl" "settings"; }
     Mod+Shift+B { spawn-sh "ghostty --class=com.mitchellh.ghostty.btop -e btop"; }
     Alt+Q {spawn "/home/sid/.local/bin/webapp" "whatsapp" "https://web.whatsapp.com";}
     Ctrl+Alt+C {spawn "/home/sid/.local/bin/webapp" "calendar" "https://calendar.google.com/calendar/u/0/r";}
@@ -230,17 +230,17 @@ binds {
     Alt+V repeat=false hotkey-overlay-title="Paste (any window)" { spawn "universal-clip" "paste"; }
 
     // Noctalia Media Controls
-    Ctrl+Alt+Space { spawn-sh "noctalia msg media toggle"; }
+    Ctrl+Alt+Space { spawn "shellctl" "media-toggle"; }
     // Ctrl+Alt+Left { spawn-sh "noctalia msg media previous"; }
     // Ctrl+Alt+Right { spawn-sh "noctalia msg media next"; }
     // Mod+Shift+M { spawn-sh "noctalia msg plugin --help"; } # mediaMini plugin removed in v5.0.0
 
 
-    // Route volume through Noctalia so bar icons + OSD track the default sink
+    // Route volume through the shell (shellctl) so bar icons + OSD track the default sink
     // (raw wpctl works for level, but leaves Noctalia "no default output" after BT switches).
-    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "noctalia msg volume-up || wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "noctalia msg volume-down || wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
-    XF86AudioMute        allow-when-locked=true { spawn-sh "noctalia msg volume-mute || wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "shellctl volume-up || wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "shellctl volume-down || wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "shellctl volume-mute || wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
     XF86AudioMicMute     allow-when-locked=true { spawn-sh "noctalia msg mic-mute || wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
 
     XF86MonBrightnessUp allow-when-locked=true { spawn-sh "noctalia msg brightness-up"; }

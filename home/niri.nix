@@ -33,9 +33,9 @@ let
       builtins.readFile niriConfigSrc;
 
   # Absolute path required: swayidle's systemd unit only puts bash on PATH,
-  # so bare `noctalia` fails with "command not found" (see journal).
-  noctaliaBin = lib.getExe inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
-  lockCmd = "${noctaliaBin} msg session lock";
+  # so a bare command fails with "command not found" (see journal).
+  # shellctl (modules/niri.nix) locks with whichever shell the host runs.
+  lockCmd = "/run/current-system/sw/bin/shellctl lock";
 in
 {
   xdg.configFile = {
