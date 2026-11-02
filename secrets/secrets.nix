@@ -65,8 +65,11 @@ in
 
   # Raw DeepSeek key for howcopy, read via HOWCOPY_DEEPSEEK_API_KEY_FILE
   # (home/zsh.nix exports the path when /run/agenix/deepseek-key exists).
-  "deepseek-key.age".publicKeys = allHosts ++ allUsers ++ [
-    potato
-    sidPotato
-  ];
+  "deepseek-key.age".publicKeys =
+    allHosts
+    ++ allUsers
+    ++ [
+      potato
+      sidPotato
+    ];
 }

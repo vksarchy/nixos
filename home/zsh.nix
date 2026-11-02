@@ -35,6 +35,8 @@
       pm = "phone-mount";
       pu = "phone-umount";
       pp = "phone-pull";
+      cdn = "cd ~/nixos";
+      hr = "herdr";
       psphone = "phone-status";
       lg = "lazygit";
       nf = "nvim $(fzf --preview 'cat {}')";
@@ -80,12 +82,13 @@
 
     };
     initContent = lib.mkMerge [
-      (lib.mkOrder 100 ''
-        if [ -z "$TMUX" ]; then
-          ws=$(niri msg focused-window 2>/dev/null | grep "Workspace ID:" | awk '{print $NF}')
-          [ -z "$ws" ] && ws="tty"
-          exec tmux new-session -A -s "ws-$ws"
-        fi                '')
+      # Auto-tmux per niri workspace — disabled in favour of herdr.
+      # (lib.mkOrder 100 ''
+      #   if [ -z "$TMUX" ]; then
+      #     ws=$(niri msg focused-window 2>/dev/null | grep "Workspace ID:" | awk '{print $NF}')
+      #     [ -z "$ws" ] && ws="tty"
+      #     exec tmux new-session -A -s "ws-$ws"
+      #   fi                '')
 
       (lib.mkOrder 500 ''
         # fzf keybindings: Ctrl-T (files), Ctrl-R (history), Alt-C (cd)

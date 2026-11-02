@@ -93,7 +93,6 @@ let
     feh
     drawy
     blanket
-    ventoy
     vial
     via
     cbonsai
@@ -137,8 +136,6 @@ in
   };
 
   config = {
-    nixpkgs.config.permittedInsecurePackages = [ "ventoy-1.1.17" ];
-
     environment.systemPackages =
       (lib.optionals cfg.tools toolsPackages)
       ++ (lib.optionals cfg.toolsExtra toolsExtraPackages)

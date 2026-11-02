@@ -9,6 +9,18 @@
   # So `nh os switch` finds this repo instead of /etc/nixos/flake.nix.
   home.sessionVariables.NH_FLAKE = "/home/sid/nixos";
 
+  # Python for the `py` alias (zsh.nix), with the speed reader's deps
+  # (py-playground/reading/read.py). The user profile comes before
+  # /run/current-system/sw in PATH, so this shadows the bare python3 that
+  # stt.nix/packages.nix put in systemPackages.
+  home.packages = [
+    (pkgs.python3.withPackages (ps: [
+      ps.rich
+      ps.pypdf
+      ps.ebooklib
+    ]))
+  ];
+
   programs.home-manager.enable = true;
 
   programs.git = {
@@ -26,6 +38,14 @@
   # here) installs it on the full workstation.
   home.file.".local/bin/toggle-monitor-tv" = {
     source = ../scripts/toggle-monitor-tv;
+    executable = true;
+  };
+
+  # potato runs the Jellyfin server, so it needs the same library sorter
+  # home/common.nix links on the full workstation (see modules/jellyfin.nix).
+  # Dry run by default; --apply journals every move so --undo can revert.
+  home.file.".local/bin/videos-tidy" = {
+    source = ../scripts/videos-tidy;
     executable = true;
   };
 
@@ -51,7 +71,12 @@
   # Same dark (recoloured) zathurarc home/common.nix links on the full
   # workstation. Zathura's mupdf plugin reads EPUB as well as PDF, so it
   # opens both by default instead of calibre's viewer/editor.
-  xdg.configFile."zathura/zathurarc".source = ../config/zathura/zathurarc;
+  xdg.configFile."zathura/zathurarc".text =
+    builtins.readFile ../config/zathura/zathurarc
+      + import ../theme/zathura.nix (import ../theme)
+      + ''
+        set font "${(import ../font).mono.name} 12"
+      '';
   xdg.mimeApps.defaultApplications = {
     "application/pdf" = "org.pwmt.zathura-pdf-mupdf.desktop";
     "application/epub+zip" = "org.pwmt.zathura-pdf-mupdf.desktop";
@@ -67,7 +92,7 @@
   programs.btop = {
     enable = true;
     settings = {
-      color_theme = "tokyo-night";
+      color_theme = (import ../theme).btop;
       theme_background = true;
       truecolor = true;
     };

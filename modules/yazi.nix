@@ -9,6 +9,8 @@
 }:
 let
   cfg = config.workstation.yazi;
+  # Desktop colours: see theme/default.nix for the switch.
+  c = (import ../theme).colors;
 in
 {
   options.workstation.yazi.enable = lib.mkEnableOption "Yazi configuration";
@@ -31,7 +33,7 @@ in
             sort_reverse = false;
             sort_dir_first = true;
             linemode = "none";
-            show_hidden = true;
+            show_hidden = false;
             show_symlink = true;
           };
 
@@ -109,6 +111,50 @@ in
                 "onlyoffice"
                 "reveal"
               ];
+            }
+          ];
+        };
+
+        # yazi's builtin theme gives folder icons hardcoded hex colours
+        # (#03a9f4 blue, #00bcd4 cyan for Documents/Downloads/...) rather than
+        # terminal palette names, so they ignore the ghostty theme.  Re-colour
+        # them from theme/ instead.  `dirs` replaces the builtin list outright
+        # (same names, same glyphs); `prepend_conds` wins over the builtin
+        # generic-folder fallback because rules are matched first to last.
+        theme.icon = {
+          dirs =
+            let
+              # folder name -> glyph, copied from the builtin list
+              withColour = fg: glyphs: lib.mapAttrsToList (name: text: { inherit name text fg; }) glyphs;
+            in
+            withColour c.accent {
+              "Desktop" = "";
+              "Development" = "";
+              "Documents" = "";
+              "Downloads" = "";
+              "Library" = "";
+              "Movies" = "";
+              "Music" = "";
+              "Pictures" = "";
+              "Public" = "";
+              "Videos" = "";
+              ".github" = "";
+              ".npm" = "";
+            }
+            ++ withColour c.orange {
+              ".config" = "";
+              ".git" = "";
+            };
+          prepend_conds = [
+            {
+              "if" = "dir & hovered";
+              text = "";
+              fg = c.accent;
+            }
+            {
+              "if" = "dir";
+              text = "";
+              fg = c.accent;
             }
           ];
         };

@@ -1,0 +1,15 @@
+onboarding = false
+
+[ui.sound]
+enabled = true
+
+# Mirrors the tmux bindings in modules/tmux.nix: Alt+s prefix, y/u for
+# next/previous tab (window), shifted for workspaces. Pane cycling keeps
+# herdr's defaults (prefix+tab / prefix+shift+tab).
+[keys]
+prefix = "alt+s"
+next_tab = "prefix+y"
+previous_tab = "prefix+u"
+next_workspace = "prefix+shift+y"
+previous_workspace = "prefix+shift+u"
+new_workspace = "prefix+shift+n"

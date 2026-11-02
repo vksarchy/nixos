@@ -217,6 +217,7 @@ binds {
     Alt+Y {spawn "/home/sid/.local/bin/webapp" "Youtube-Music" "https://music.youtube.com/";}
     Ctrl+Alt+P {spawn "/home/sid/.local/bin/webapp" "Google Photos" "https://photos.google.com/";}
     Alt+U { spawn-sh "ghostty -e yazi"; }
+    Ctrl+Alt+F { spawn "nemo"; }
     Alt+T { spawn "stt-record"; }
     Alt+Ctrl+O {spawn "/home/sid/.local/bin/webapp" "OneDrive" "https://onedrive.live.com/";}
   

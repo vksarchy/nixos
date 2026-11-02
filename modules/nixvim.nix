@@ -7,6 +7,11 @@
 }:
 let
   cfg = config.workstation.nixvim;
+
+  # nixd evaluates this flake to learn which options exist, so completion and
+  # hover in a module show the real NixOS/home-manager options of this host.
+  flake = ''(builtins.getFlake "/home/sid/nixos")'';
+  host = config.networking.hostName;
 in
 {
   imports = [
@@ -81,7 +86,8 @@ in
           };
         };
       };
-      colorschemes.tokyonight.enable = true;
+      # Follows the desktop theme switch in theme/default.nix.
+      colorschemes.${(import ../theme).nvim}.enable = true;
       plugins = {
         nix.enable = true;
         nvim-autopairs.enable = true;
@@ -121,6 +127,8 @@ in
           settings = {
             ensure_installed = [
               "bash"
+              "go"
+              "gomod"
               "html"
               "javascript"
               "json"
@@ -173,13 +181,137 @@ in
           enable = true;
           settings.use_diagnostic_signs = true;
         };
-        which-key.enable = true;
+        which-key = {
+          enable = true;
+          settings.spec = [
+            {
+              __unkeyed-1 = "<leader>f";
+              group = "find";
+            }
+            {
+              __unkeyed-1 = "<leader>l";
+              group = "lsp / nix";
+            }
+            {
+              __unkeyed-1 = "<leader>g";
+              group = "git";
+            }
+            {
+              __unkeyed-1 = "<leader>n";
+              group = "notes (neorg)";
+            }
+          ];
+        };
+
+        # ------------------------------------------------------------
+        #  NIX
+        # ------------------------------------------------------------
+
+        # Completion popup: LSP (nixd option names), paths, snippets and words
+        # in the buffer.  Tab accepts, C-n/C-p move, C-space opens it by hand.
+        blink-cmp = {
+          enable = true;
+          settings = {
+            keymap.preset = "super-tab";
+            completion.documentation.auto_show = true;
+            signature.enabled = true;
+          };
+        };
+        friendly-snippets.enable = true;
+
+        # Format on save: nixfmt is what `nix fmt` and CI check against
+        # (flake.nix formatter), so saved files never fail that check.
+        conform-nvim = {
+          enable = true;
+          settings = {
+            formatters_by_ft.nix = [ "nixfmt" ];
+            format_on_save = {
+              timeout_ms = 1000;
+              lsp_format = "fallback";
+            };
+          };
+        };
+
+        # statix flags Nix anti-patterns (`with` abuse, `if x then true else
+        # false`, `a = a;` instead of `inherit a;`, ...) and says why, which is
+        # most of the learning.  Unused bindings come from nixd itself, so no
+        # deadnix: it only repeated those warnings.
+        lint = {
+          enable = true;
+          lintersByFt.nix = [
+            "statix"
+          ];
+        };
+
+        # Highlights the Lua/bash/etc. inside Nix strings, e.g. extraConfigLua
+        # below or shell in home.activation scripts.
+        # hmts 1.3.0 still asks for `all = false`, which nvim 0.12 dropped:
+        # match[id] is now always a list of nodes, so `:parent()` on it threw
+        # "attempt to call method 'parent'" in a flash at startup.  Take the
+        # first node of the list.  Drop this override once nixpkgs ships a
+        # release that handles lists itself.
+        hmts = {
+          enable = true;
+          package = pkgs.vimPlugins.hmts-nvim.overrideAttrs (old: {
+            postPatch = (old.postPatch or "") + ''
+              substituteInPlace plugin/hmts.lua \
+                --replace-fail 'match[predicate[2]]:parent()' 'first_node(match[predicate[2]]):parent()' \
+                --replace-fail 'local path_node = match[predicate[2]]' 'local path_node = first_node(match[predicate[2]])'
+              sed -i '1i local function first_node(n) if type(n) == "table" then return n[1] end return n end' plugin/hmts.lua
+            '';
+          });
+        };
+
+        # Changed lines in the sign column; ]h/[h jump between hunks.
+        gitsigns.enable = true;
         lsp = {
           enable = true;
+          keymaps = {
+            silent = true;
+            lspBuf = {
+              # K is taken by the Colemak WORD-end mapping, so hover lives on gh.
+              gh = {
+                action = "hover";
+                desc = "Hover docs";
+              };
+              gd = {
+                action = "definition";
+                desc = "Go to definition";
+              };
+              "<leader>lr" = {
+                action = "rename";
+                desc = "Rename";
+              };
+              "<leader>la" = {
+                action = "code_action";
+                desc = "Code action";
+              };
+            };
+            diagnostic = {
+              "<leader>le" = {
+                action = "open_float";
+                desc = "Line diagnostics";
+              };
+            };
+          };
           servers = {
+            # Unlike nil, nixd evaluates the flake: `services.<Tab>` completes
+            # real options and gh on an option shows its type and description.
+            nixd = {
+              enable = true;
+              settings = {
+                nixpkgs.expr = "import ${flake}.inputs.nixpkgs-unstable { }";
+                formatting.command = [ "nixfmt" ];
+                options = {
+                  nixos.expr = "${flake}.nixosConfigurations.${host}.options";
+                  home-manager.expr = "${flake}.nixosConfigurations.${host}.options.home-manager.users.type.getSubOptions [ ]";
+                };
+              };
+            };
             pyright.enable = true;
             ts_ls.enable = true;
             jsonls.enable = true;
+            gopls.enable = true;
             # Header/link completion, go-to-definition on [links](...) and
             # broken-link diagnostics.  Vimwiki buffers get filetype
             # "vimwiki", so it has to be told to attach there too.
@@ -192,7 +324,16 @@ in
             };
           };
         };
-        telescope.enable = true;
+        telescope = {
+          enable = true;
+          # manix searches nixpkgs lib functions and NixOS/home-manager option
+          # docs offline: <leader>fm, type e.g. "mkIf" or "services.openssh".
+          extensions.manix.enable = true;
+          keymaps."<leader>fm" = {
+            action = "manix";
+            options.desc = "Search Nix docs (manix)";
+          };
+        };
         vimwiki = {
           enable = true;
           settings = {
@@ -248,7 +389,38 @@ in
             ];
           };
         };
+
+        # ------------------------------------------------------------
+        #  NEORG
+        # ------------------------------------------------------------
+
+        # Structured notes in .norg files: headings, tasks, links between
+        # notes.  The norg treesitter grammars come with the nixpkgs package,
+        # so nothing is added to treesitter above.  core.defaults brings the
+        # task actions (<localleader>t…, C-space cycles a task), following
+        # links with <CR>, and looking-glass (<localleader>cm opens the code
+        # block under the cursor in its own buffer with that language's
+        # filetype, so LSP and formatters work there; edits sync back).
+        # <localleader> is \ since maplocalleader is unset.
+        neorg = {
+          enable = true;
+          settings.load = {
+            "core.defaults".__empty = null;
+            # Draws heading bullets and task icons; <leader>nr toggles it to
+            # see the raw text.  The file itself never changes.
+            "core.concealer".__empty = null;
+            "core.dirman".config = {
+              workspaces.notes = "~/notes";
+              default_workspace = "notes";
+            };
+          };
+        };
       };
+      # On nvim's PATH only: the formatter conform calls and the statix linter.
+      extraPackages = with pkgs; [
+        nixfmt
+        statix
+      ];
       extraPlugins = with pkgs.vimPlugins; [
         flash-nvim
         nui-nvim
@@ -313,13 +485,17 @@ in
                 vim.keymap.set('v', 'p', '"_dP', { noremap = true })
 
                 -- buffer navigation: Ctrl+h/l (terminal-safe, works everywhere)
-                -- NOTE: <C-Tab> / <C-S-Tab> are unreliable in terminals — they send
-                -- the same escape sequences as <Tab> / <S-Tab> on most terminal emulators
                 vim.keymap.set('n', '<C-l>', ':bnext<CR>',    { noremap = true, silent = true, desc = 'Next buffer' })
                 vim.keymap.set('n', '<C-h>', ':bprevious<CR>', { noremap = true, silent = true, desc = 'Prev buffer' })
 
                 -- new tab with Ctrl+t
                 vim.keymap.set('n', '<C-t>', ':tabnew<CR>', { noremap = true, silent = true, desc = 'New tab' })
+
+                -- tab navigation: Ctrl+Tab / Ctrl+Shift+Tab.  Only reaches nvim
+                -- because the ghostty config unbinds them from ghostty's own tabs;
+                -- gt / gT are the built-in fallback in any terminal.
+                vim.keymap.set('n', '<C-Tab>',   'gt', { noremap = true, desc = 'Next tab' })
+                vim.keymap.set('n', '<C-S-Tab>', 'gT', { noremap = true, desc = 'Prev tab' })
 
                 -- clear search highlight
                 vim.keymap.set('n', '<Esc>', ':nohlsearch<CR>', { noremap = true, silent = true })
@@ -332,7 +508,54 @@ in
                 vim.keymap.set("n", "<leader>ff", function() Snacks.picker.files() end, { desc = "Find files" })
                 vim.keymap.set("n", "<leader>fr", function() Snacks.picker.recent() end, { desc = "Recent files" })
                 vim.keymap.set("n", "<leader>fs", ":w<CR>", { desc = "Save file" })
+                vim.keymap.set("n", "<leader>fg", function() Snacks.picker.grep() end, { desc = "Grep" })
+                vim.keymap.set("n", "<leader>lR", function() Snacks.picker.lsp_references() end, { desc = "References" })
+                vim.keymap.set("n", "<leader>ls", function() Snacks.picker.lsp_symbols() end, { desc = "Symbols in file" })
+                vim.keymap.set("n", "<leader>ld", "<cmd>Trouble diagnostics toggle<CR>", { desc = "All diagnostics" })
+                -- Evaluate Nix and show the value as a notification: the whole
+                -- buffer (unsaved edits included) or, in visual mode, just the
+                -- selected expression.  Runs in the file's directory so
+                -- ./relative paths resolve.  `:w !cmd` was not used because
+                -- noice swallows its output and leaves an empty "Press any key".
+                local function nix_eval(text)
+                  local dir = vim.fn.expand("%:p:h")
+                  local res = vim.system(
+                    { "nix-instantiate", "--eval", "--strict", "-" },
+                    { stdin = text, text = true, cwd = vim.fn.isdirectory(dir) == 1 and dir or nil }
+                  ):wait()
+                  if res.code == 0 then
+                    vim.notify(vim.trim(res.stdout), vim.log.levels.INFO, { title = "nix eval" })
+                  else
+                    vim.notify(vim.trim(res.stderr), vim.log.levels.ERROR, { title = "nix eval" })
+                  end
+                end
+                vim.keymap.set("n", "<leader>lx", function()
+                  nix_eval(table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n"))
+                end, { desc = "Eval Nix buffer" })
+                vim.keymap.set("x", "<leader>lx", function()
+                  local lines = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = vim.fn.mode() })
+                  vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+                  nix_eval(table.concat(lines, "\n"))
+                end, { desc = "Eval Nix selection" })
+
+                -- gitsigns
+                vim.keymap.set("n", "]h", function() require("gitsigns").nav_hunk("next") end, { desc = "Next hunk" })
+                vim.keymap.set("n", "[h", function() require("gitsigns").nav_hunk("prev") end, { desc = "Prev hunk" })
+                vim.keymap.set("n", "<leader>gp", function() require("gitsigns").preview_hunk() end, { desc = "Preview hunk" })
+                vim.keymap.set("n", "<leader>gb", function() require("gitsigns").blame_line() end, { desc = "Blame line" })
+                vim.keymap.set("n", "<leader>gr", function() require("gitsigns").reset_hunk() end, { desc = "Reset hunk" })
                 vim.keymap.set("n", "<leader>r", [[:%s/(\d\+\(:\d\+\)\{1,2})\s*//g]], { desc = "Strip timestamps" })
+
+                -- neorg: <leader>r stays "Strip timestamps", so its keys live under <leader>n
+                vim.keymap.set("n", "<leader>ni", "<cmd>Neorg index<CR>", { desc = "Notes index" })
+                vim.keymap.set("n", "<leader>nj", "<cmd>Neorg journal today<CR>", { desc = "Journal today" })
+                vim.api.nvim_create_autocmd("FileType", {
+                  pattern = "norg",
+                  callback = function(ev)
+                    vim.keymap.set("n", "<leader>nr", "<cmd>Neorg toggle-concealer<CR>", { buffer = ev.buf, desc = "Toggle rendering" })
+                    vim.keymap.set("n", "<leader>nb", "<cmd>Neorg return<CR>", { buffer = ev.buf, desc = "Close notes" })
+                  end,
+                })
 
                 -- move selected lines down in visual mode
                 vim.keymap.set('v', 'J', ":m '>+1<CR>gv=gv", { noremap = true })
@@ -377,6 +600,7 @@ in
                         { icon = " ", key = "r", desc = "Recent Files",    action = ":lua Snacks.dashboard.pick('oldfiles')" },
                         { icon = " ", key = "s", desc = "Restore Session", section = "session" },
                         { icon = " ", key = "w", desc = "Vimwiki",        action = ":VimwikiIndex" },
+                        { icon = " ", key = "o", desc = "Neorg Notes",    action = ":Neorg index" },
                         { icon = "󰒲 ", key = "L", desc = "Lazy",           action = ":Lazy", enabled = package.loaded.lazy ~= nil },
                         { icon = " ", key = "q", desc = "Quit",            action = ":qa" },
                       },

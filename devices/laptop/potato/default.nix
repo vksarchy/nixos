@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 {
   imports = [
     ./hardware-configuration.nix
@@ -73,7 +78,11 @@
       pkgs.gnome-maps
       pkgs.youtube-tui
       pkgs.opencode
+      pkgs.net-tools
+      pkgs.fdupes
+      pkgs.obsidian
       (pkgs.callPackage ../../../pkgs/mov-cli.nix { })
+      inputs.howcopy.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
 
     # Break reminders; the module also starts it with the graphical session.
@@ -129,6 +138,11 @@
 
       baseline.webcam = false; # see the uvcvideo note above
 
+      diagnostics = {
+        enable = true;
+        smartmontools = true;
+      };
+
       baseline.packages = {
         tools = true; # everyday CLI set (ani-cli included)
         toolsExtra = false; # no blueman tray, ffmpeg, llama-cpp, spicetify, youtube-tui, gdrive fuse
@@ -138,7 +152,6 @@
 
       # Trim the common set further -- device file beats profile's mkDefault:
       niri.enable = true; # niri + ly login
-      niri.shell = "dms"; # trying Dux Shell; "noctalia" to go back
       universalClipboard.enable = true;
       stt.enable = true; # whisper STT, same as prometheus: base model kept warm, Alt+T to toggle
       emacs.enable = false; # doom-emacs GUI/daemon wiring

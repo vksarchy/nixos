@@ -115,6 +115,9 @@
 
       books.enable = true;
 
+      diagnostics.enable = true;
+
+
       # ── Jellyfin: watch the video library on the phone ──
       # Not in the profile: only this host has the library on it, and an open
       # media server is not something every workstation should run.

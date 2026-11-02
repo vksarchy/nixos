@@ -21,6 +21,8 @@ in
     ../niri.nix
     ../kanata/kanata.nix
     ../clipboard.nix
+    # Diagnostics
+    ../diagnostics.nix
     # Tools & Productivity
     ../nixvim.nix
     ../yazi.nix
@@ -84,7 +86,7 @@ in
 
       nixvim.enable = lib.mkDefault true;
       yazi.enable = lib.mkDefault true;
-      tmux.enable = lib.mkDefault true;
+      tmux.enable = lib.mkDefault false;
       zennotes.enable = lib.mkDefault true;
       emacs.enable = lib.mkDefault true;
       localsend.enable = lib.mkDefault true;

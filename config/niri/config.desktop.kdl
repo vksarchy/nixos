@@ -174,6 +174,7 @@ binds {
     // Mod+M { spawn "/run/current-system/sw/bin/feishin"; }
        Mod+Space { spawn-sh "noctalia msg settings-toggle"; }
     Alt+U { spawn-sh "ghostty -e yazi"; }
+    Ctrl+Alt+F { spawn "nemo"; }
     Mod+Shift+B { spawn-sh "ghostty --class=com.mitchellh.ghostty.btop -e btop"; }
     Alt+W {spawn "/home/sid/.local/bin/webapp" "whatsapp" "https://web.whatsapp.com";}
     Ctrl+Alt+C {spawn "/home/sid/.local/bin/webapp" "calendar" "https://www.linecal.com/";}

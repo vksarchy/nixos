@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+result
+.venv/
+
+# Local only
+.claude/settings.local.json
+howcopy/grok-review-howcopy.md

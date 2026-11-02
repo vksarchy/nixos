@@ -7,6 +7,8 @@
 }:
 let
   cfg = config.workstation.baseline;
+  font = import ../font;
+  fontPkg = f: f.package pkgs;
 in
 {
   options.workstation.baseline = {
@@ -101,16 +103,20 @@ in
         nerd-fonts.geist-mono
         inter
         alegreya
+        # Whatever font/default.nix picks, even if it is not listed above.
+        (fontPkg font.mono)
+        (fontPkg font.sans)
+        (fontPkg font.serif)
       ];
       fontconfig = {
         enable = true;
         defaultFonts = {
           sansSerif = [
-            "Inter"
+            font.sans.name
             "Noto Sans"
           ];
-          serif = [ "Noto Serif" ];
-          monospace = [ "JetBrainsMono Nerd Font" ];
+          serif = [ font.serif.name ];
+          monospace = [ font.mono.name ];
         };
       };
       fontDir.enable = true;

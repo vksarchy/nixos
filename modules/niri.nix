@@ -7,63 +7,35 @@
 }:
 let
   cfg = config.workstation.niri;
+  theme = import ../theme;
+  font = import ../font;
+  stylixFont = f: {
+    inherit (f) name;
+    package = f.package pkgs;
+  };
   system = pkgs.stdenv.hostPlatform.system;
   noctalia = lib.getExe inputs.noctalia.packages.${system}.default;
-  dms = lib.getExe config.programs.dank-material-shell.package;
 
-  # One front door for the shell, so niri binds and swayidle don't care which
-  # shell runs. Absolute paths: swayidle's unit only has bash on PATH.
-  shellctl = pkgs.writeShellScriptBin "shellctl" (
-    if cfg.shell == "dms" then
-      ''
-        case "$1" in
-          start) ;; # dms.service (systemd user unit) starts it
-          lock) exec ${dms} ipc call lock lock ;;
-          settings) exec ${dms} ipc call settings toggle ;;
-          media-toggle) exec ${dms} ipc call mpris playPause ;;
-          volume-up) exec ${dms} ipc call audio increment 5 ;;
-          volume-down) exec ${dms} ipc call audio decrement 5 ;;
-          volume-mute) exec ${dms} ipc call audio mute ;;
-          *) echo "usage: shellctl start|lock|settings|media-toggle|volume-up|volume-down|volume-mute" >&2; exit 2 ;;
-        esac
-      ''
-    else
-      ''
-        case "$1" in
-          start) exec ${noctalia} ;;
-          lock) exec ${noctalia} msg session lock ;;
-          settings) exec ${noctalia} msg settings-toggle ;;
-          media-toggle) exec ${noctalia} msg media toggle ;;
-          volume-up | volume-down | volume-mute) exec ${noctalia} msg "$1" ;;
-          *) echo "usage: shellctl start|lock|settings|media-toggle|volume-up|volume-down|volume-mute" >&2; exit 2 ;;
-        esac
-      ''
-  );
+  # One front door for the shell, so niri binds and swayidle don't hardcode
+  # noctalia's IPC. Absolute paths: swayidle's unit only has bash on PATH.
+  shellctl = pkgs.writeShellScriptBin "shellctl" ''
+    case "$1" in
+      start) exec ${noctalia} ;;
+      lock) exec ${noctalia} msg session lock ;;
+      settings) exec ${noctalia} msg settings-toggle ;;
+      media-toggle) exec ${noctalia} msg media toggle ;;
+      volume-up | volume-down | volume-mute) exec ${noctalia} msg "$1" ;;
+      *) echo "usage: shellctl start|lock|settings|media-toggle|volume-up|volume-down|volume-mute" >&2; exit 2 ;;
+    esac
+  '';
 in
 {
   options.workstation.niri = {
     enable = lib.mkEnableOption "Niri-based workstation environment";
-    shell = lib.mkOption {
-      type = lib.types.enum [
-        "noctalia"
-        "dms"
-      ];
-      default = "noctalia";
-      description = "Desktop shell (bar, launcher, lock screen): Noctalia or Dux Shell (DMS 2.0).";
-    };
   };
 
   config = lib.mkIf cfg.enable {
     programs.niri.enable = true;
-
-    programs.dank-material-shell = lib.mkIf (cfg.shell == "dms") {
-      enable = true;
-      systemd.enable = true; # starts with graphical-session.target
-      # Built against dux-shell's own nixpkgs (see flake.nix), with the
-      # quickshell from the same set so the Qt versions match.
-      package = inputs.dux-shell.packages.${system}.dms-shell;
-      quickshell.package = inputs.dux-shell.inputs.nixpkgs.legacyPackages.${system}.quickshell;
-    };
 
     qt = {
       enable = true;
@@ -73,8 +45,14 @@ in
     stylix = {
       enable = true;
       autoEnable = true;
-      base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyo-night-dark.yaml";
+      base16Scheme = "${pkgs.base16-schemes}/share/themes/${theme.base16}.yaml";
       polarity = "dark";
+      # Without this stylix sets GTK/Qt fonts to its DejaVu defaults.
+      fonts = {
+        monospace = stylixFont font.mono;
+        sansSerif = stylixFont font.sans;
+        serif = stylixFont font.serif;
+      };
       cursor = {
         name = "BreezeX-RosePine-Linux";
         package = pkgs.rose-pine-cursor;
@@ -86,11 +64,7 @@ in
       with pkgs;
       [
         shellctl
-      ]
-      ++ lib.optionals (cfg.shell == "noctalia") [
         inputs.noctalia.packages.${system}.default
-      ]
-      ++ [
         # The ai-usagebar bar plugin runs this CLI; it must be on the shell's PATH.
         inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default
         xwayland-satellite

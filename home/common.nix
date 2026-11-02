@@ -12,6 +12,18 @@
 
   home.sessionPath = [ "$HOME/.local/bin" ];
 
+  # Python for the `py` alias (zsh.nix), with the speed reader's deps
+  # (py-playground/reading/read.py). The user profile comes before
+  # /run/current-system/sw in PATH, so this shadows the bare python3 that
+  # stt.nix/packages.nix put in systemPackages.
+  home.packages = [
+    (pkgs.python3.withPackages (ps: [
+      ps.rich
+      ps.pypdf
+      ps.ebooklib
+    ]))
+  ];
+
   home.sessionVariables = {
     EDITOR = "nvim";
     VISUAL = "nvim";
@@ -44,7 +56,7 @@
   programs.btop = {
     enable = true;
     settings = {
-      color_theme = "tokyo-night";
+      color_theme = (import ../theme).btop;
       theme_background = true;
       truecolor = true;
     };
@@ -53,7 +65,7 @@
   programs.kitty = {
     enable = true;
     settings = {
-      font_family = "SauceCodePro Nerd Font";
+      font_family = (import ../font).mono.name;
       font_size = 14;
       cursor_trail = 3;
       cursor_trail_decay = "0.1 0.4";
@@ -75,7 +87,12 @@
     # Zathura has no dark mode of its own: the page canvas is always painted in
     # the document's colours.  The recolor settings in this file are what makes
     # the paper dark.
-    "zathura/zathurarc".source = ../config/zathura/zathurarc;
+    "zathura/zathurarc".text =
+      builtins.readFile ../config/zathura/zathurarc
+      + import ../theme/zathura.nix (import ../theme)
+      + ''
+        set font "${(import ../font).mono.name} 12"
+      '';
   };
 
   # home/common.nix or home/niri.nix

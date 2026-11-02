@@ -14,18 +14,18 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
-    # Dux Shell (DankMaterialShell 2.0): candidate replacement for noctalia,
-    # picked per host with workstation.niri.shell. nixpkgs only has 1.6.x
-    # (programs.dms-shell); this flake's module is programs.dank-material-shell.
-    # No nixpkgs follows: 2.0 needs go >= 1.27.3, newer than our pin, so it
-    # keeps its own nixpkgs (see modules/niri.nix). Add the follows back once
-    # nixpkgs-unstable is bumped past that.
-    dux-shell.url = "github:duxlabs-dev/dux-shell";
-
     # Backing CLI for the noctalia ai-usagebar plugin, which shells out to
     # `ai-usagebar usage --json` and declares the binary as a dependency.
     ai-usagebar = {
       url = "github:akitaonrails/ai-usagebar";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
+    # Vendored: howcopy lives in a private repo, so a github:/git+file: input
+    # would break CI and fresh installs (no access to this local checkout).
+    # Keep this copy in sync with ~/Documents/Dev-Projects/howcopy.
+    howcopy = {
+      url = "path:./vendor/howcopy";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
@@ -100,6 +100,7 @@
         ./home/steam.nix
         ./home/greyline.nix
         ./home/image-viewer.nix
+        ./home/herdr.nix
         ./modules/emacs/hm.nix
       ];
 
@@ -122,7 +123,6 @@
             agenix.nixosModules.default
             stylix.nixosModules.stylix
             inputs.hermes-agent.nixosModules.default
-            inputs.dux-shell.nixosModules.default
             {
               home-manager = {
                 useGlobalPkgs = true;
@@ -176,6 +176,7 @@
             ./home/zsh.nix
             ./home/niri.nix
             ./home/image-viewer.nix
+            ./home/herdr.nix
           ];
         };
       };

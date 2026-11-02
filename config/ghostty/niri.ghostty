@@ -1,5 +1,4 @@
-font-family = SauceCodePro Nerd Font
-font-size = 17
+font-size = 15
 window-decoration = false
 #cursor-style = underline
 mouse-hide-while-typing = true
@@ -18,27 +17,10 @@ keybind = ctrl+shift+arrow_right=goto_split:next
 keybind = ctrl+shift+arrow_left=goto_split:previous
 keybind = ctrl+shift+r=reset
 keybind = ctrl+shift+c=copy_to_clipboard
+# Ghostty's defaults use these for its own tabs, so programs never saw them.
+# Hand them to the app instead (nvim maps them to next/prev tab); Ghostty
+# tabs still switch with ctrl+page_down / ctrl+page_up.
+keybind = ctrl+tab=unbind
+keybind = ctrl+shift+tab=unbind
 
-# Theme
-palette = 0=#15161e
-palette = 1=#f7768e
-palette = 2=#9ece6a
-palette = 3=#e0af68
-palette = 4=#7aa2f7
-palette = 5=#bb9af7
-palette = 6=#7dcfff
-palette = 7=#a9b1d6
-palette = 8=#414868
-palette = 9=#f7768e
-palette = 10=#9ece6a
-palette = 11=#e0af68
-palette = 12=#7aa2f7
-palette = 13=#bb9af7
-palette = 14=#7dcfff
-palette = 15=#c0caf5
-background = #1a1b26
-foreground = #c0caf5
-cursor-color = #c0caf5
-cursor-text = #1a1b26
-selection-background = #283457
-selection-foreground = #c0caf5
+# Colours come from theme/: home/niri.nix appends `theme = <name>` here.

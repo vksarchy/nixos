@@ -15,7 +15,7 @@
     target = "graphical-session.target";
     settings = {
       # Was services.greyline.fontFamily; upstream moved it into config.toml.
-      font_family = "Inter";
+      font_family = (import ../font).sans.name;
       theme = "dark";
       format = "24h";
       twilight = {
