@@ -11,6 +11,7 @@ let
       builtins.elem hostName [
         "prometheus"
         "potato"
+        "tomato"
       ]
     then
       ../config/niri/config.laptop.kdl
@@ -134,8 +135,7 @@ in
 {
   # yazi ships its icon only as share/pixmaps/yazi.png, which fuzzel doesn't
   # search, so its launcher entry showed no icon.  Expose it via hicolor.
-  xdg.dataFile."icons/hicolor/256x256/apps/yazi.png".source =
-    "${pkgs.yazi}/share/pixmaps/yazi.png";
+  xdg.dataFile."icons/hicolor/256x256/apps/yazi.png".source = "${pkgs.yazi}/share/pixmaps/yazi.png";
 
   xdg.configFile = {
     "niri/config.kdl".text = niriConfig;

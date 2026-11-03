@@ -158,6 +158,12 @@
           deviceModule = ./devices/laptop/prometheus/default.nix;
         };
 
+        # Took over from prometheus while that laptop is out of reach; has no
+        # access to secrets/ yet (see its device file).
+        tomato = mkWorkstation {
+          deviceModule = ./devices/laptop/tomato/default.nix;
+        };
+
         karuppu = mkWorkstation {
           deviceModule = ./devices/desktop/karuppu/default.nix;
         };

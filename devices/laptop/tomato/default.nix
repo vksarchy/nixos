@@ -1,0 +1,76 @@
+{
+  pkgs,
+  inputs,
+  ...
+}:
+{
+  imports = [
+    ./hardware-configuration.nix
+    ../../../modules/profiles/workstation.nix
+  ];
+
+  config = {
+    networking.hostName = "tomato";
+
+    hardware.keyboard.qmk.enable = true;
+
+    # Same zram tuning as prometheus and potato: swap anon pages out early
+    # since zram has no seek cost, and no readahead since compressed pages
+    # are stored one by one. The disk swap partition is the overflow.
+    zramSwap = {
+      enable = true;
+      algorithm = "zstd";
+      memoryPercent = 40;
+      priority = 100;
+    };
+    boot.kernel.sysctl = {
+      "vm.swappiness" = 180;
+      "vm.page-cluster" = 0;
+    };
+
+    workstation = {
+      profile.enable = true;
+
+      stt = {
+        cleanup = false;
+        model = "base";
+        keepWarm = true;
+      };
+
+      books.enable = true;
+      diagnostics.enable = true;
+
+      # No secrets on this host yet: everything in secrets/ is encrypted to
+      # the old prometheus laptop's keys. Hermes and surfshark need them, so
+      # they stay off until tomato's host key is added to secrets/secrets.nix.
+      # Howcopy is installed but has no DeepSeek key until then.
+      hermes.enable = false;
+      surfshark.enable = false;
+
+      # Off while bandwidth is low: Zen and OnlyOffice would download gigabytes
+      # of flatpak runtimes at first login. Firefox and Chromium are installed.
+      flatpak.enable = false;
+    };
+
+    # Break reminders; the module also starts it with the graphical session.
+    services.safeeyes.enable = true;
+
+    services.logind.settings.Login = {
+      HandleLidSwitch = "suspend";
+      HandleLidSwitchExternalPower = "suspend";
+      HandleLidSwitchDocked = "ignore";
+    };
+
+    environment.systemPackages = with pkgs; [
+      nix.doc
+      corsix-th
+      onedrive
+      openttd
+      net-tools
+      fdupes
+      pychess
+      (callPackage ../../../pkgs/mov-cli.nix { })
+      inputs.howcopy.packages.${stdenv.hostPlatform.system}.default
+    ];
+  };
+}
