@@ -222,6 +222,14 @@
       mode = "0400";
     };
 
+    # Raw DeepSeek key for howcopy; home/zsh.nix points
+    # HOWCOPY_DEEPSEEK_API_KEY_FILE here when it exists.
+    age.secrets.deepseek-key = {
+      file = ../../../secrets/deepseek-key.age;
+      owner = "sid";
+      mode = "0400";
+    };
+
     # surfshark-key was regenerated on 2026-10-13 with a fresh Surfshark
     # WireGuard key, so it decrypts on this host.
     age.secrets.surfshark-key.file = ../../../secrets/surfshark-key.age;
