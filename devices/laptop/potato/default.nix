@@ -81,6 +81,7 @@
       pkgs.net-tools
       pkgs.fdupes
       pkgs.obsidian
+      pkgs.pychess
       (pkgs.callPackage ../../../pkgs/mov-cli.nix { })
       inputs.howcopy.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
@@ -122,11 +123,16 @@
 
     # baseline.nix defaults trimmed for this 8 GB, no-turbo box:
     # - tailscale: not used to reach potato (~43 MB resident).
-    # - bluetooth stays available but off until switched on from noctalia.
     # - webcam: the MacBookPro12,1 FaceTime HD camera is a PCIe device
     #   (facetimehd, not in-tree), so uvcvideo has nothing to drive.
     services.tailscale.enable = lib.mkForce false;
-    hardware.bluetooth.powerOnBoot = lib.mkForce false;
+
+    # The MacBookPro12,1 Broadcom Bluetooth chip (05ac:8290) can time out
+    # during its reset at boot ("hci0: BCM: Reset failed (-110)"), leaving
+    # BlueZ with no controller. Keeping btusb out of USB autosuspend avoids it.
+    boot.extraModprobeConfig = ''
+      options btusb enable_autosuspend=0
+    '';
 
     workstation = {
       profile = {
