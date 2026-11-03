@@ -1,4 +1,4 @@
-# Managed by home/minimal.nix (read-only). Jellyfin credentials live in
+# Managed by home/minimal.nix and home/common.nix (read-only). Jellyfin credentials live in
 # ~/.config/mov-cli/.env, which stays unmanaged:
 #   JELLY_URL = "http://localhost:8096/"
 #   JELLY_USERNAME = "..."

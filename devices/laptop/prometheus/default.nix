@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 {
@@ -116,7 +117,6 @@
       books.enable = true;
 
       diagnostics.enable = true;
-
 
       # ── Jellyfin: watch the video library on the phone ──
       # Not in the profile: only this host has the library on it, and an open
@@ -260,9 +260,22 @@
     };
 
     # ── Extra system packages ──
+    # Carried over from potato: the bits not already in the profile's
+    # package sets (see devices/laptop/potato/default.nix for the notes).
     environment.systemPackages = with pkgs; [
       nix.doc
       system-config-printer
+      corsix-th
+      onedrive
+      openttd
+      net-tools
+      fdupes
+      pychess
+      (callPackage ../../../pkgs/mov-cli.nix { })
+      inputs.howcopy.packages.${stdenv.hostPlatform.system}.default
     ];
+
+    # Break reminders; the module also starts it with the graphical session.
+    services.safeeyes.enable = true;
   };
 }

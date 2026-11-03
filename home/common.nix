@@ -79,6 +79,11 @@
     "fastfetch/config.jsonc".source = ../config/fastfetch/main.fastfetch;
     "fastfetch/violet.png".source = ../config/icons/violet.png;
     "mpv/input.conf".source = ../config/mpv/input.conf;
+    # mpv leaves hardware decoding off by default; auto-safe uses VA-API and
+    # falls back to software if it fails.
+    "mpv/mpv.conf".text = "hwdec=auto-safe\n";
+    # mov-cli's plugins and default scraper (package: pkgs/mov-cli.nix).
+    "mov-cli/config.toml".source = ../config/mov-cli/config.toml;
     "yt-dlp/config".source = ../config/yt-dlp/config;
     # Marshall Woburn II: only register A2DP Source (send audio). Both roles
     # cause reverse AVDTP and "a2dp-sink … Device or resource busy".
@@ -93,6 +98,13 @@
       + ''
         set font "${(import ../font).mono.name} 12"
       '';
+  };
+
+  # Zathura's mupdf plugin reads EPUB as well as PDF, so it opens both by
+  # default instead of calibre's viewer/editor.
+  xdg.mimeApps.defaultApplications = {
+    "application/pdf" = "org.pwmt.zathura-pdf-mupdf.desktop";
+    "application/epub+zip" = "org.pwmt.zathura-pdf-mupdf.desktop";
   };
 
   # home/common.nix or home/niri.nix
