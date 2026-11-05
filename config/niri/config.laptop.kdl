@@ -207,6 +207,13 @@ binds {
 
     Alt+K { spawn-sh "echo -e 'cheapino\\ncolemak\\ncorne\\nqwerty' | fuzzel --dmenu --prompt 'layout: ' | xargs -r pkexec kanata-switch"; }
 
+    // Software replug for the Corne (corne-reset, modules/kanata/kanata.nix):
+    // de-authorizes and re-authorizes the USB device, which clears the state
+    // where it is still enumerated but sends no keys. Passwordless via the
+    // sudo rule in that module, so -n never prompts. Usable from the laptop
+    // keyboard when the Corne itself is the dead one.
+    Alt+R hotkey-overlay-title="Reset the Corne (software replug)" { spawn-sh "/run/wrappers/bin/sudo -n /run/current-system/sw/bin/corne-reset && notify-send 'Corne reset' 'USB device re-authorized'"; }
+
     // Mod+X { spawn "codium"; }
     // Mod+S { spawn "/run/current-system/sw/bin/signal-desktop"; }
     Alt+B { spawn-sh "/run/current-system/sw/bin/calibre"; }
