@@ -102,6 +102,15 @@ jobs:
         # tree can never fail CI.
         run: nix fmt -- --check $(git ls-files '*.nix')
 
+      - name: doom config.el is tangled from config.org
+        # config.org is the literate source, but config.el is committed too and
+        # is only regenerated when someone opens and saves config.org in Emacs.
+        # Edit config.org on a machine that never opens it and config.el lags,
+        # so Doom loads something the commits no longer describe -- the
+        # doom-font switch to "monospace" sat untangled for exactly that
+        # reason. Pure python3, no Emacs: the tangle is reproduced directly.
+        run: python3 scripts/ci/check-doom-tangle.py dotfiles/doom
+
   drift:
     # The eval job above is pinned, so re-running it on a timer proves nothing.
     # This one updates every input first: it answers "has nixos-unstable moved
