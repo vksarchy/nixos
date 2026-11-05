@@ -1,8 +1,26 @@
 {
   pkgs,
   lib,
+  hostName,
   ...
 }:
+let
+  # yt-dlp leaves the codec choice to the site's own order, which on YouTube
+  # means AV1 (webm) for anything above 1080p. tomato's Picasso iGPU (VCN 1.0)
+  # hardware-decodes H.264 and VP9 but not AV1, so those downloads land on
+  # dav1d: measured here, 1440p60 AV1 needs ~330% CPU of the four cores just
+  # to keep up with the decode and stutters as soon as the compositor wants
+  # its share, while the same frames as VP9 decode in hardware at ~44%.
+  # 1080p60 AV1 is fine (~123%), so this is a codec preference, not a
+  # resolution cap; res:1440 only keeps 4K off a 1080p panel and a 1440p
+  # external monitor. A later -S is prepended to earlier ones, so proto:m3u8
+  # is repeated to keep the shared HLS preference ahead of the codec.
+  ytDlpHostSort = lib.optionalString (hostName == "tomato") ''
+
+    # tomato: VP9 (the best codec this GPU decodes) over AV1, up to 1440p.
+    -S proto:m3u8,vcodec:vp9,res:1440
+  '';
+in
 {
   home = {
     username = "sid";
@@ -84,7 +102,7 @@
     "mpv/mpv.conf".text = "hwdec=auto-safe\n";
     # mov-cli's plugins and default scraper (package: pkgs/mov-cli.nix).
     "mov-cli/config.toml".source = ../config/mov-cli/config.toml;
-    "yt-dlp/config".source = ../config/yt-dlp/config;
+    "yt-dlp/config".text = builtins.readFile ../config/yt-dlp/config + ytDlpHostSort;
     # Marshall Woburn II: only register A2DP Source (send audio). Both roles
     # cause reverse AVDTP and "a2dp-sink … Device or resource busy".
     "wireplumber/wireplumber.conf.d/51-woburn-a2dp.conf".source =
