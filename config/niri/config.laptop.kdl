@@ -7,6 +7,10 @@ input {
           accel-speed 0.2
           accel-profile "adaptive"
           scroll-method "two-finger"
+          // Mute the touchpad for a moment after each keystroke, so a palm or
+          // thumb brushing it mid-sentence can't jump the cursor or click.
+          // libinput's disable-while-typing; dwtp is the trackpoint equivalent.
+          dwt
           // disabled-on-external-mouse  -- falsely triggered by internal BT HID controller (kernel 7.0.10 regression)
     }
 

@@ -160,7 +160,18 @@
         eval "$(${lib.getExe pkgs.starship} init zsh)"
       '')
     ];
-    history.size = 10000;
+    history = {
+      size = 10000;
+
+      # APPEND_HISTORY.  Off by default in home-manager, which means every
+      # exiting shell truncates ~/.zsh_history and rewrites it whole.  A power
+      # cut inside that window leaves ext4 with the extended file size but
+      # unwritten blocks -- a NUL-padded tail that zsh rejects with "corrupt
+      # history file" (hit on 2026-11-04, after a `shutdown now`).  Appending
+      # removes the rewrite entirely.  SHARE_HISTORY and HIST_FCNTL_LOCK are
+      # already on and handle the incremental writes and cross-session locking.
+      append = true;
+    };
     oh-my-zsh = {
       enable = true;
       package = pkgs.oh-my-zsh;
