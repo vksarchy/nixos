@@ -585,7 +585,7 @@ We set the visual line wrapping and relative line numbers (then we can just go u
 #+end_src
 
 ** Calendar
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
 (use-package! calfw
   :commands (cfw:open-calendar-buffer)
   :init
@@ -615,7 +615,7 @@ We set the visual line wrapping and relative line numbers (then we can just go u
 #+end_src
 
 ** Org-contacts
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
 (after! org
   (defvar my/contacts-file "~/org/roam/contacts.org")
   
@@ -991,7 +991,7 @@ This function is designed to be called via `emacsclient -e`."
 #+end_src
 
 ** Markdown Tables
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
 ;; === Beautiful Markdown tables (Google Sheets vibe) ===
 (use-package! valign
   :hook (markdown-mode . valign-mode)
