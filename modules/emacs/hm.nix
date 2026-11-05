@@ -147,6 +147,26 @@ lib.mkIf cfg.enable {
       # activation has no tty to answer.  -U keeps this deterministic: rebuild
       # against the new Emacs, but never silently update packages on a switch.
       if PATH="${doomSyncPath}:$PATH" "$DOOM_DIR/bin/doom" sync --force -U; then
+        # `doom sync` byte-compiles vterm.el but never builds its native
+        # module; emacs-libvterm defers that to the first `require`, which asks
+        # "compile it now?".  That is answerable in a frame but an unanswerable
+        # hang in the daemon, and the build dir is keyed to the Emacs version,
+        # so every bump drops the .so and re-arms the trap.  Build it here
+        # instead, headless, with the toolchain the sync just used.  The cmake
+        # flag mirrors vterm-module-cmake-args in dotfiles/doom/config.el
+        # (vendored libvterm -- the system one has transitive deps that break
+        # the build); keep the two in step.
+        VTERM_DIR="$DOOM_DIR/.local/straight/build-${pkgs.emacs-pgtk.version}/vterm"
+        if [ -d "$VTERM_DIR" ] && [ ! -f "$VTERM_DIR/vterm-module.so" ]; then
+          echo "Doom: building vterm native module ..."
+          if ! PATH="${doomSyncPath}:$PATH" ${emacsWrapped}/bin/emacs --batch --eval \
+            "(progn (add-to-list 'load-path \"$VTERM_DIR\") (setq vterm-always-compile-module t vterm-module-cmake-args \"-DUSE_SYSTEM_LIBVTERM=Off\") (require 'vterm))"
+          then
+            # Not fatal: the interactive prompt is still there as a fallback.
+            echo "WARNING: vterm module build failed; 'M-x vterm' will offer to compile it."
+          fi
+        fi
+
         mkdir -p "$(dirname "$STAMP")"
         echo "$WANT" > "$STAMP"
         # The running daemon still holds the pre-sync state.  Only restarts it
