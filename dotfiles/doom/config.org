@@ -1021,8 +1021,14 @@ This function is designed to be called via `emacsclient -e`."
 ;; Spelling
 (setq ispell-program-name "aspell")
 (setq ispell-extra-args '("--sug-mode=ultra" "--lang=en_US"))
-(setq spell-fu-directory "~/+STORE/dictionary") ;; Please create this directory manually.
-(setq ispell-personal-dictionary "~/+STORE/dictionary/.pws")
+(setq spell-fu-directory "~/+STORE/dictionary")
+;; Create it rather than requiring it by hand.  When this directory is missing,
+;; spell-fu and ispell signal file-missing from a major-mode hook, which aborts
+;; mode setup partway: font-lock, org-modern and org-appear never turn on, so
+;; org buffers render as plain unfontified text and nix-ts-mode's lsp! hook
+;; dies too.  A fresh host hit exactly this on first launch.
+(make-directory spell-fu-directory t)
+(setq ispell-personal-dictionary (expand-file-name ".pws" spell-fu-directory))
 
 ;; Dictionary
 (setq +lookup-dictionary-provider 'define-word)

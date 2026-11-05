@@ -127,6 +127,21 @@ lib.mkIf cfg.enable {
     fi
 
     if [ "$HAVE" != "$WANT" ]; then
+      # A sync that dies partway (dropped network, interrupted switch) can
+      # leave straight.el as a bare stub: `git init` ran and some objects were
+      # fetched, but no worktree was ever checked out.  Doom's bootstrap only
+      # tests whether that directory exists before deciding to clone, so the
+      # stub makes every later sync fail with
+      #   Cannot open load file ... /straight/repos/straight.el/straight.el
+      # and because a failed sync writes no stamp, the switch retries forever
+      # without ever clearing it.  Drop the checkout whenever its entry point
+      # is missing, so the bootstrap clones again from scratch.
+      STRAIGHT_REPO="$DOOM_DIR/.local/straight/repos/straight.el"
+      if [ -d "$STRAIGHT_REPO" ] && [ ! -f "$STRAIGHT_REPO/straight.el" ]; then
+        echo "Doom: clearing incomplete straight.el checkout to re-bootstrap ..."
+        rm -rf "$STRAIGHT_REPO"
+      fi
+
       echo "Doom: syncing for [$WANT] (was: [''${HAVE:-none}]) ..."
       # --force auto-accepts the "Emacs version changed, rebuild?" prompt, which
       # activation has no tty to answer.  -U keeps this deterministic: rebuild
