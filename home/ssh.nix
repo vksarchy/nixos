@@ -4,10 +4,25 @@
 {
   programs.ssh = {
     enable = true;
+
+    # home-manager injects its own `Host *` block of ten directives unless this
+    # is off, and warns that they will be removed upstream.  Eight of the ten
+    # only restated OpenSSH's own built-in defaults -- verified by diffing
+    # `ssh -G` with and without the block -- so they are dropped rather than
+    # copied into settings."*" below, which keeps the two that did differ.
+    enableDefaultConfig = false;
+
     # settings, not matchBlocks: the latter is deprecated. Note the keys are
     # upstream ssh_config(5) directive names now (HostName, not hostname), and
     # a bare attribute name becomes a `Host <name>` header on its own.
     settings = {
+      "*" = {
+        # Without this OpenSSH also consults the legacy ~/.ssh/known_hosts2.
+        UserKnownHostsFile = "~/.ssh/known_hosts";
+        # Inert while ControlMaster is off (it is), but kept so that turning
+        # multiplexing on later doesn't need a socket path picked as well.
+        ControlPath = "~/.ssh/master-%r@%n:%p";
+      };
       "op" = {
         HostName = "192.168.1.5";
         Port = 8022;
