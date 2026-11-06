@@ -221,11 +221,11 @@ binds {
     Alt+D hotkey-overlay-title="Emacs frame" { spawn-sh "emacsclient -c -a ''"; }
     // Mod+M { spawn "/run/current-system/sw/bin/feishin"; }
        Mod+Space { spawn "shellctl" "settings"; }
-    Mod+Shift+B { spawn-sh "ghostty --class=com.mitchellh.ghostty.btop -e btop"; }
+    // Mod+Shift+B { spawn-sh "ghostty --class=com.mitchellh.ghostty.btop -e btop"; }
     Alt+Q {spawn "/home/sid/.local/bin/webapp" "whatsapp" "https://web.whatsapp.com";}
     Ctrl+Alt+C {spawn "/home/sid/.local/bin/webapp" "calendar" "https://calendar.google.com/calendar/u/0/r";}
     Alt+H {spawn "/home/sid/.local/bin/webapp" "maps" "https://www.google.com/maps/@13.0587952,80.2349081,17z?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D";}
-    Alt+Y {spawn "/home/sid/.local/bin/webapp" "Youtube-Music" "https://music.youtube.com/";}
+    // Alt+Y {spawn "/home/sid/.local/bin/webapp" "Youtube-Music" "https://music.youtube.com/";}
     Ctrl+Alt+P {spawn "/home/sid/.local/bin/webapp" "Google Photos" "https://photos.google.com/";}
     Alt+U { spawn-sh "ghostty -e yazi"; }
     Ctrl+Alt+F { spawn "nemo"; }
