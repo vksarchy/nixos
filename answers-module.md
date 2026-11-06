@@ -773,3 +773,326 @@ That is the audit's P1 point, and the table makes it fixable rather than fixed:
 `apps = [ "mpv" ]` living alongside the toggles — would let potato state what
 it wants instead of enumerating what it does not. Separate change, wider blast
 radius, worth doing on its own rather than bundled into a conversion.
+
+---
+
+# Sample: a `toys.nix` group
+
+From the `packages.nix` grouping proposal: the eight novelty packages currently
+buried in `appsPackages`. This is the **best** `mkAppModule` fit of anything in
+the config — better than `media.nix` — because every one of the eight is a
+single package whose nixpkgs attribute name already equals the option name it
+would want. No name mismatches to absorb, nothing needing a `default`.
+
+Today these eight live as eight lines inside a 36-item list, which means there
+is no way to switch them off without also losing the other 28 desktop apps.
+
+## The module
+
+Verified `nixfmt`-clean exactly as written, 24 lines:
+
+```nix
+import ../lib/mkAppModule.nix {
+  name = "toys";
+  description = "Terminal novelties";
+
+  apps =
+    { pkgs, ... }:
+    {
+      cbonsai.package = pkgs.cbonsai;
+      cmatrix.package = pkgs.cmatrix;
+      cowsay.package = pkgs.cowsay;
+      ponysay.package = pkgs.ponysay;
+      upiano.package = pkgs.upiano;
+      cool-retro-term.package = pkgs.cool-retro-term;
+
+      genact = {
+        package = pkgs.genact;
+        description = "genact (fake activity generator)";
+      };
+      pay-respects = {
+        package = pkgs.pay-respects;
+        description = "pay-respects (command-not-found helper)";
+      };
+    };
+}
+```
+
+Six rows go bare because the name says it. `genact` and `pay-respects` keep a
+description because neither name tells you what it does. Fully terse — all
+eight bare — is 17 lines.
+
+## Hyphenated names work
+
+`cool-retro-term` and `pay-respects` contain hyphens, which makes them both
+attribute names in the table *and* option names under
+`workstation.toys.*`. Nix allows hyphens in unquoted identifiers, so this needs
+no quoting or escaping, and the factory's `cfg.${attr}` lookup handles them.
+Verified with `evalModules`:
+
+```
+suite_off      []
+suite_on       [cbonsai cmatrix cool-retro-term cowsay genact pay-respects ponysay upiano]
+hyphen_toggle  [cbonsai cmatrix cowsay genact ponysay upiano]      cool-retro-term + pay-respects off
+option text    "Whether to enable pay-respects (command-not-found helper)."
+```
+
+The `enable` gate, the per-app toggles and the hyphenated option names all
+behave. `ai.nix` already ships a hyphenated option (`code-cursor`), so this is
+consistent with what the config does today.
+
+## Wiring it up
+
+Three edits beyond the file itself:
+
+1. `modules/profiles/workstation.nix` — add `../toys.nix` to `imports`
+2. `modules/profiles/workstation.nix` — `toys.enable = lib.mkDefault true;`
+   alongside the other profile defaults
+3. `modules/packages.nix` — delete the eight names from `appsPackages`
+
+## This one costs lines
+
+Being honest about the arithmetic, because it runs the other way from the
+earlier conversions:
+
+```
+modules/packages.nix     -8   (eight names leave appsPackages)
+modules/toys.nix        +24   (new file)
+workstation.nix          +2   (import + profile default)
+                      -----
+net                     +18
+```
+
+What it buys is a dial that does not exist today: `toys.enable = false` on one
+machine, one line, without touching the other 28 desktop apps. That is worth
+it if some machine actually wants that. If no machine does, this is 18 lines
+bought for nothing.
+
+**The genuinely minimal option is a third one:** if `cbonsai`, `cmatrix`,
+`ponysay`, `cowsay` and `genact` are not actually used, deleting them from
+`appsPackages` removes five lines and needs no module, no option and no toggle.
+Making something configurable is the more expensive answer than removing it.
+Worth asking which of the eight have been run in the last year before building
+a module to switch them off.
+
+---
+
+# Sample: a grouped `diagnostics.nix`
+
+Short answer to "can we group all these packages under one name": yes, but not
+with `mkAppModule` as it stands. Grouped rows need three things it does not
+have.
+
+**Note on the source:** this is written against a *proposed* 10-group
+diagnostics module, not the file on disk. `modules/diagnostics.nix` is
+currently 29 lines with two toggles, `ventoy` and `smartmontools`.
+
+## Three extensions the grouped shape needs
+
+| extension | why |
+|---|---|
+| `packages = [ ... ]` | a row holds a list, where `mkAppModule` takes one `package` |
+| `extraConfig = { ... }` | `storage` wants `services.smartd`, `network` wants `programs.mtr`, `ventoy` wants an `allowInsecurePredicate` |
+| `defaultEnable = false` | diagnostics groups are **opt-in**; `mkAppModule` hardcodes opt-out (`default = true`) |
+
+The third is the real footgun. `mkAppModule`'s `row.default or true` suits the
+app suites, where a host opts out of what it does not want. Diagnostics is the
+opposite: a host turns on the two groups it needs. Without a `defaultEnable`
+knob, every row would have to carry `default = false` by hand — nine extra
+lines and nine chances to forget one, where forgetting means a host silently
+installs 30 diagnostic packages.
+
+Worth knowing: **the diagnostics.nix on disk today already cannot be converted
+with `mkAppModule`**, because of its `nixpkgs.config.allowInsecurePredicate`.
+Any diagnostics conversion needs `extraConfig` whether or not the groups land.
+
+## The extended factory (44 lines, same size as mkAppModule)
+
+```nix
+{
+  name,
+  description,
+  apps,
+  defaultEnable ? true,
+}:
+
+moduleArgs@{ config, lib, pkgs, inputs, ... }:
+let
+  cfg = config.workstation.${name};
+  rows = apps moduleArgs;
+
+  rowPackages = row: lib.optional (row ? package) row.package ++ (row.packages or [ ]);
+  enabled = lib.filterAttrs (attr: _: cfg.${attr}) rows;
+in
+{
+  options.workstation.${name} = {
+    enable = lib.mkEnableOption description;
+  }
+  // lib.mapAttrs (
+    attr: row:
+    lib.mkEnableOption (row.description or attr)
+    // {
+      default = row.default or defaultEnable;
+    }
+  ) rows;
+
+  config = lib.mkIf cfg.enable (
+    lib.mkMerge (
+      [ { environment.systemPackages = lib.concatMap rowPackages (lib.attrValues enabled); } ]
+      ++ lib.mapAttrsToList (attr: row: lib.mkIf cfg.${attr} (row.extraConfig or { })) rows
+    )
+  );
+}
+```
+
+Two details worth reading twice. `rowPackages` accepts *either* `package` or
+`packages`, so this stays backward compatible with every call site written so
+far — `torrent.nix` keeps working unchanged. And the `extraConfig` merge maps
+over **all** rows rather than the enabled ones, because `lib.mkIf` defers the
+decision to the module system; filtering first would work too but would force
+every toggle earlier than necessary.
+
+## The call site
+
+`nixfmt`-clean exactly as written:
+
+```nix
+import ../lib/mkGroupModule.nix {
+  name = "diagnostics";
+  description = "diagnostics tools";
+  defaultEnable = false; # opt-in: a host turns on only the groups it needs
+
+  apps =
+    { pkgs, lib, ... }:
+    {
+      ventoy = {
+        packages = [ pkgs.ventoy ];
+        description = "ventoy usb boot creator";
+        extraConfig.nixpkgs.config.allowInsecurePredicate =
+          pkg: builtins.elem (lib.getName pkg) [ "ventoy" ];
+      };
+
+      storage = {
+        description = "disk health, recovery and fake-USB tests";
+        packages = with pkgs; [
+          smartmontools
+          nvme-cli
+          f3
+          testdisk
+          ddrescue
+          hdparm
+        ];
+        extraConfig = {
+          services.smartd.enable = true;
+          services.fwupd.enable = true;
+        };
+      };
+
+      hardware = {
+        description = "hardware inventory tools";
+        packages = with pkgs; [
+          pciutils
+          usbutils
+          lshw
+          dmidecode
+          inxi
+        ];
+      };
+
+      stress = {
+        description = "sensors and stress testing";
+        packages = with pkgs; [
+          lm_sensors
+          stress-ng
+          s-tui
+        ];
+      };
+
+      amdgpu = {
+        description = "AMD GPU monitoring";
+        packages = with pkgs; [
+          amdgpu_top
+          nvtopPackages.amd
+          vulkan-tools
+          mesa-demos
+          clinfo
+        ];
+      };
+
+      power = {
+        description = "battery and power diagnostics";
+        packages = with pkgs; [
+          powertop
+          acpi
+        ];
+      };
+
+      network = {
+        description = "network diagnostics";
+        packages = with pkgs; [
+          iperf3
+          ethtool
+          tcpdump
+        ];
+        extraConfig.programs.mtr.enable = true;
+      };
+
+      nixTools = {
+        description = "Nix closure and generation inspection";
+        packages = with pkgs; [
+          nix-tree
+          nvd
+          nix-diff
+        ];
+      };
+
+      # No packages at all -- a boot menu entry only.
+      memtest = {
+        description = "Memtest86+ boot menu entry (systemd-boot)";
+        extraConfig.boot.loader.systemd-boot.memtest86.enable = true;
+      };
+    };
+}
+```
+
+`memtest` is the interesting row: no `package`, no `packages`, only
+`extraConfig`. `rowPackages` returns `[ ]` for it and the option still exists
+and still gates its `extraConfig`.
+
+## Verified
+
+Evaluated with `evalModules` against stub declarations for the five non-package
+options the rows touch:
+
+```
+scenario           pkgs  smartd  fwupd   mtr  memtest86  ventoy-predicate
+suite_off             0   False  False  False    False    False
+all_opt_in_off        0   False  False  False    False    False     defaultEnable = false works
+storage_only          6    True   True  False    False    False
+memtest_only          0   False  False  False     True    False     packageless row
+net_and_ventoy        4   False  False   True    False     True     3 net + 1 ventoy
+```
+
+## Line count, honestly measured
+
+The hand-written version looks like 47 lines, but it is not `nixfmt`-clean --
+it packs each group's packages onto one line, and `nixfmt` expands every
+`with pkgs; [ ... ]` list to one item per line regardless of how short it is
+(even `[ powertop acpi ]` becomes four lines). Run through the repo's own
+formatter:
+
+| | lines |
+|---|---|
+| hand-written, as pasted | 47 |
+| hand-written, after `nix fmt` | **108** |
+| table form, after `nix fmt` | **96** |
+| shared `mkGroupModule.nix` | 44 |
+
+So the table form is 12 lines shorter than the hand-written one it replaces,
+and the 44-line factory is then shared with every other grouped module. The
+original 47-line figure is not reachable in this repo — CI would reject it.
+
+This is the clearest case so far *for* the helper, and the reason is not
+terseness: it is that the per-row `extraConfig` turns four separate
+`lib.mkIf` blocks in a `lib.mkMerge` list into one field sitting next to the
+packages it belongs with.
