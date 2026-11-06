@@ -1096,3 +1096,14 @@ This is the clearest case so far *for* the helper, and the reason is not
 terseness: it is that the per-row `extraConfig` turns four separate
 `lib.mkIf` blocks in a `lib.mkMerge` list into one field sitting next to the
 packages it belongs with.
+
+
+=============
+
+Two pointers for writing it from scratch, and then I'll get out of the way:
+
+The error you'll hit first is almost certainly function 'apps' called without required argument 'pkgs'. When it comes, it's section 6 — name pkgs in the module's formals, because ... tolerates extra args but doesn't request them. Knowing that error is coming makes it a five-second fix instead of an hour.
+
+If it stops making sense, write the module you already know by hand first, then wrap it. Start from { config, lib, pkgs, ... }: { options = ...; config = ...; } for one specific suite, get it working, and only then pull name/description/apps out in front of it. That's the order the factory was actually built in, and it's easier than trying to write all three layers at once.
+
+The doc has the two tests worth copying when you get there — the sorted package-set diff and the extendModules negative test. The second one is what catches real mistakes.
