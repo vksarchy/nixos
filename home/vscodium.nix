@@ -132,6 +132,15 @@ in
           # the files this repo is made of.  Same server, flake expression and
           # formatter as programs.nixvim's nixd.
           jnoortheen.nix-ide
+
+          # Rust.  These must come from nixpkgs, not the VSCodium marketplace:
+          # the store's own builds ship prebuilt x86_64 binaries (the
+          # rust-analyzer server, codelldb's adapter) that are linked against
+          # /lib64/ld-linux-x86-64.so.2 and so refuse to start under stub-ld.
+          # nixpkgs strips the bundled server -- hence the explicit
+          # rust-analyzer.server.path below -- and patches codelldb's ELF.
+          rust-lang.rust-analyzer
+          vadimcn.vscode-lldb
         ]
         ++ [ themeExtension ];
 
@@ -182,6 +191,41 @@ in
           };
         };
         "[nix]"."editor.defaultFormatter" = "jnoortheen.nix-ide";
+
+        # Rust.  The extension from nixpkgs carries no server, so point it at
+        # the one devPackages installs -- otherwise it offers to download a
+        # release build that cannot run here.
+        "rust-analyzer.server.path" = lib.getExe pkgs.rust-analyzer;
+        # Same reason as common.nix's RUST_SRC_PATH: without it, hover and
+        # goto-definition stop at the edge of std.
+        "rust-analyzer.server.extraEnv".RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+
+        # Lint with clippy rather than plain `cargo check`.  Same compile, far
+        # more to learn from: clippy is where "this works but a Rust programmer
+        # would write it this way" actually gets said.
+        "rust-analyzer.check.command" = "clippy";
+        "rust-analyzer.check.extraArgs" = [
+          "--"
+          "-W"
+          "clippy::pedantic"
+        ];
+
+        # Inlay hints are the single biggest aid while the type system is still
+        # unfamiliar: every inferred binding, every elided lifetime and every
+        # `?`-propagated error type gets written back into the buffer, so what
+        # the compiler concluded is visible without asking it.
+        "editor.inlayHints.enabled" = "on";
+        "rust-analyzer.inlayHints.typeHints.enable" = true;
+        "rust-analyzer.inlayHints.parameterHints.enable" = true;
+        "rust-analyzer.inlayHints.chainingHints.enable" = true;
+        "rust-analyzer.inlayHints.closureReturnTypeHints.enable" = "always";
+        "rust-analyzer.inlayHints.lifetimeElisionHints.enable" = "skip_trivial";
+        "rust-analyzer.inlayHints.reborrowHints.enable" = "mutable";
+
+        "[rust]" = {
+          "editor.defaultFormatter" = "rust-lang.rust-analyzer";
+          "editor.formatOnSave" = true;
+        };
       };
 
       # Buffer and tab keys.  VS Code editors are the buffers, and these are

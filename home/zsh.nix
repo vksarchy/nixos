@@ -4,7 +4,12 @@
   hostName,
   ...
 }:
-
+let
+  # The offline Rust documentation set, installed by modules/packages.nix.
+  # "docs" rather than "rust" in the path is nixpkgs' own layout for this
+  # output, not a typo.
+  rustDocs = "${pkgs.rustPackages.rustc-unwrapped.doc}/share/doc/docs/html";
+in
 {
   programs.direnv = {
     enable = true;
@@ -39,6 +44,14 @@
       hr = "herdr";
       psphone = "phone-status";
       lg = "lazygit";
+
+      # Offline Rust docs.  Worth preferring over the website while learning:
+      # these match the installed rustc exactly, they work on a train, and
+      # `ruststd` is the page you should end up on several times an hour.
+      rustbook = "xdg-open ${rustDocs}/book/index.html";
+      ruststd = "xdg-open ${rustDocs}/std/index.html";
+      rustex = "xdg-open ${rustDocs}/rust-by-example/index.html";
+      rustdocs = "xdg-open ${rustDocs}/index.html";
       nf = "nvim $(fzf --preview 'cat {}')";
       port_forward = "while true ; do date ; natpmpc -a 1 0 udp 60 -g 10.2.0.1 && natpmpc -a 1 0 tcp 60 -g 10.2.0.1 || { echo -e 'ERROR with natpmpc command \a' ; break ; } ; sleep 45 ; done";
 
@@ -61,7 +74,16 @@
       # the ~/Videos root is both unserved until the next videos-tidy and at
       # risk of being misread as a TV episode, since a title like "Why
       # Severance S02E05 Broke Everyone" matches the SxxExx pattern.
-      ytv = "yt-dlp -P $HOME/Videos/Clips -o '%(uploader)s/%(title)s.%(ext)s'";
+      # -f rather than another -S: the host codec preference in common.nix
+      # (vcodec:vp9) sorts codec ahead of resolution, so a video whose only
+      # VP9 rendition is 360p -- YouTube publishes VP9 unevenly -- lands at
+      # 360p with 1080p60 H.264 sitting right there. Excluding AV1 by filter
+      # instead lets res lead while still never selecting the one codec this
+      # GPU cannot decode, with H.264 as the fallback where VP9 is missing at
+      # the top resolution. proto:m3u8 is repeated because a later -S is
+      # prepended to earlier ones: without it, res would outrank the shared
+      # HLS preference and reopen the 403 cutoff on direct https.
+      ytv = "yt-dlp -P $HOME/Videos/Clips -o '%(uploader)s/%(title)s.%(ext)s' -f 'bv*[vcodec!~=av01][height<=1440]+ba/b' -S proto:m3u8,res,fps";
 
       ha = "hledger add";
       py = "python3";
@@ -154,9 +176,54 @@
           systemctl --user try-restart emacs.service
         }
       '')
-      (lib.mkOrder 1500 ''
-        eval "$(${lib.getExe pkgs.starship} init zsh)"
+      # 1100, not 1000: home-manager emits its own history block (HISTFILE,
+      # HISTSIZE, the setopt loop) between orders 900 and 1000, and this needs
+      # $HISTFILE to already be set.  Still well before the first prompt, which
+      # is where zsh actually reads the file.
+      (lib.mkOrder 1100 ''
+        # This machine has no usable battery and runs straight off mains, so it
+        # dies hard whenever the power does.  zsh never fsyncs $HISTFILE, and
+        # ext4's delayed allocation can commit the inode's new size while the
+        # data blocks behind it are still unwritten -- so the file comes back
+        # with a run of NUL bytes where the last appends should have been.  zsh
+        # rejects the *whole* file for that ("corrupt history file"), and
+        # because SHARE_HISTORY re-reads it before every prompt, the message
+        # comes back on every line, in every terminal.
+        #
+        # APPEND_HISTORY (see history.append below) stopped the old failure
+        # where an exiting shell rewrote the file from scratch, but it cannot
+        # help here: appends land *past* the hole instead of overwriting it, so
+        # the damage is permanent until something removes it.  Hit on
+        # 2026-11-04 and again on 2026-11-06.
+        #
+        # NUL is never valid inside a history entry, so deleting the run is
+        # lossless for every line that did survive, and it rejoins the lines on
+        # either side of the hole.  The entries the hole ate are gone either
+        # way.  Rewrite-and-rename rather than truncate-in-place so a second
+        # power cut mid-repair leaves the original intact; that drops the inode
+        # out from under any shell already holding it, which is fine because
+        # the only shell that ever finds a hole is the first one after the boot
+        # that follows the crash.
+        () {
+          [[ -o interactive && -w $HISTFILE ]] || return 0
+          local -i size=$(wc -c < $HISTFILE) kept=$(tr -d '\000' < $HISTFILE | wc -c)
+          (( size > kept )) || return 0
+
+          local tmp=$HISTFILE.scrub.$$
+          if tr -d '\000' < $HISTFILE > $tmp && chmod 600 $tmp; then
+            mv -f $tmp $HISTFILE
+            print -ru2 -- "zsh: dropped $(( size - kept )) NUL bytes from $HISTFILE (unclean shutdown)"
+          else
+            rm -f $tmp
+          fi
+        }
       '')
+      # No starship init here: programs.starship.enableZshIntegration in
+      # home/common.nix and home/minimal.nix already emits one, and both of the
+      # HM import sets in flake.nix pair one of those with this file.  A second
+      # eval only re-registered the precmd hooks, and it was the unguarded one
+      # -- home-manager wraps its init in `[[ $TERM != "dumb" ]]`, which is
+      # what keeps the prompt escapes out of dumb terminals like TRAMP's.
     ];
     history = {
       size = 10000;

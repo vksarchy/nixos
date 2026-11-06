@@ -48,6 +48,13 @@ in
     SUDO_EDITOR = "nvim";
     # So `nh os switch` finds this repo instead of /etc/nixos/flake.nix.
     NH_FLAKE = "/home/sid/nixos";
+    # nixpkgs' rustc ships no lib/rustlib/src, so rust-analyzer cannot find the
+    # standard library by asking `rustc --print sysroot` the way it does on a
+    # rustup toolchain: goto-definition into Vec or Option lands nowhere and
+    # std docs on hover come up empty.  rustPlatform.rustLibSrc is that tree,
+    # packaged separately.  home/vscodium.nix passes the same path to the LSP
+    # directly; this one is for nvim and anything else started from a shell.
+    RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
   };
 
   programs.home-manager.enable = true;
