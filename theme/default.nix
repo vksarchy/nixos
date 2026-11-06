@@ -5,12 +5,13 @@
 #
 # Themes available (zathura.nix is a helper, not a theme):
 #   "gruvbox-material"  warm grey, cream text, green/yellow/orange accents
-#   "tokyo-night"       the previous dark blue theme
+#   "tokyo-night-storm" dark blue-grey, blue/cyan/purple accents
+#   "tokyo-night"       the same, a shade darker (the "night" variant)
 #
 # Noctalia keeps its palette choice in its own runtime state, so after a
 # rebuild that changes the theme, also run (with the theme's display name):
-#   noctalia msg color-scheme-set custom "Gruvbox Material"
+#   noctalia msg color-scheme-set custom "Tokyo Night Storm"
 let
-  active = "gruvbox-material";
+  active = "tokyo-night-storm";
 in
 import (./. + "/${active}.nix")

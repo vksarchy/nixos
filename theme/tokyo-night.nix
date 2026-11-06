@@ -5,6 +5,10 @@
   ghostty = "TokyoNight Night";
   btop = "tokyo-night";
   nvim = "tokyonight";
+  # As in tokyo-night-storm.nix: the style option defaults to "moon".
+  nvimSettings = {
+    style = "night";
+  };
   vscode = {
     extension = "enkia.tokyo-night";
     theme = "Tokyo Night"; # the night variant, as above; "Tokyo Night Storm" is the lighter one
