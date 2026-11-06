@@ -8,3 +8,6 @@ terra/terraform.tfstate
 
 # Local-only notes
 *.local.md
+
+# Editor-local settings
+.vscode/
