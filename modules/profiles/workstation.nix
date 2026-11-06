@@ -27,6 +27,7 @@ in
     ../yazi.nix
     ../tmux.nix
     ../zennotes.nix
+    ../inkdrop.nix
     ../emacs/system.nix
     ../localsend.nix
     ../android-transfer.nix
@@ -87,6 +88,7 @@ in
       yazi.enable = lib.mkDefault true;
       tmux.enable = lib.mkDefault false;
       zennotes.enable = lib.mkDefault false;
+      inkdrop.enable = lib.mkDefault false;
       emacs.enable = lib.mkDefault true;
       localsend.enable = lib.mkDefault true;
       androidTransfer.enable = lib.mkDefault true;
