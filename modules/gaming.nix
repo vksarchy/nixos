@@ -37,7 +37,7 @@ in
       default = true;
     };
     pokerth = lib.mkEnableOption "PokerTH" // {
-      default = true;
+      default = false;
     };
   };
 

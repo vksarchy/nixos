@@ -81,7 +81,7 @@ in
   };
 
   programs.kitty = {
-    enable = true;
+    enable = false;
     settings = {
       font_family = (import ../font).mono.name;
       font_size = 14;

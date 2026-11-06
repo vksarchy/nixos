@@ -87,7 +87,7 @@ in
       nixvim.enable = lib.mkDefault true;
       yazi.enable = lib.mkDefault true;
       tmux.enable = lib.mkDefault false;
-      zennotes.enable = lib.mkDefault true;
+      zennotes.enable = lib.mkDefault false;
       emacs.enable = lib.mkDefault true;
       localsend.enable = lib.mkDefault true;
       androidTransfer.enable = lib.mkDefault true;
