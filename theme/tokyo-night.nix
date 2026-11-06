@@ -5,6 +5,10 @@
   ghostty = "TokyoNight Night";
   btop = "tokyo-night";
   nvim = "tokyonight";
+  vscode = {
+    extension = "enkia.tokyo-night";
+    theme = "Tokyo Night"; # the night variant, as above; "Tokyo Night Storm" is the lighter one
+  };
   herdr = "tokyo-night";
 
   colors = {

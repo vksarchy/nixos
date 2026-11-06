@@ -5,6 +5,10 @@
   ghostty = "Gruvbox Material Dark"; # ghostty +list-themes
   btop = "gruvbox_material_dark"; # btop's bundled themes
   nvim = "gruvbox-material"; # nixvim colorschemes.<name>
+  vscode = {
+    extension = "sainnhe.gruvbox-material"; # pkgs.vscode-extensions.<publisher>.<name>
+    theme = "Gruvbox Material Dark"; # workbench.colorTheme; its default contrast is medium
+  };
   herdr = "gruvbox"; # herdr built-in base; colors below override it
 
   colors = {

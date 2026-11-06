@@ -101,6 +101,7 @@
         ./home/greyline.nix
         ./home/image-viewer.nix
         ./home/herdr.nix
+        ./home/vscodium.nix
         ./modules/emacs/hm.nix
       ];
 
