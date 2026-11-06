@@ -11,31 +11,29 @@ let
   c = theme.colors;
 in
 {
-  xdg.configFile."herdr/config.toml".text =
-    builtins.readFile ../config/herdr/config.toml
-    + ''
+  xdg.configFile."herdr/config.toml".text = builtins.readFile ../config/herdr/config.toml + ''
 
-      [theme]
-      name = "${theme.herdr}"
+    [theme]
+    name = "${theme.herdr}"
 
-      [theme.custom]
-      accent = "${c.accent}"
-      panel_bg = "${c.bg}"
-      active_row_bg = "${c.bg1}"
-      selection_bg = "${c.bg2}"
-      surface0 = "${c.bg1}"
-      surface1 = "${c.bg2}"
-      surface_dim = "${c.bg}"
-      overlay0 = "${c.grey}"
-      overlay1 = "${c.fgDim}"
-      text = "${c.fg}"
-      subtext0 = "${c.fgDim}"
-      mauve = "${c.purple}"
-      green = "${c.green}"
-      yellow = "${c.yellow}"
-      red = "${c.red}"
-      blue = "${c.blue}"
-      teal = "${c.aqua}"
-      peach = "${c.orange}"
-    '';
+    [theme.custom]
+    accent = "${c.accent}"
+    panel_bg = "${c.bg}"
+    active_row_bg = "${c.bg1}"
+    selection_bg = "${c.bg2}"
+    surface0 = "${c.bg1}"
+    surface1 = "${c.bg2}"
+    surface_dim = "${c.bg}"
+    overlay0 = "${c.grey}"
+    overlay1 = "${c.fgDim}"
+    text = "${c.fg}"
+    subtext0 = "${c.fgDim}"
+    mauve = "${c.purple}"
+    green = "${c.green}"
+    yellow = "${c.yellow}"
+    red = "${c.red}"
+    blue = "${c.blue}"
+    teal = "${c.aqua}"
+    peach = "${c.orange}"
+  '';
 }

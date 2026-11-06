@@ -62,22 +62,20 @@ in
       };
     };
 
-    environment.systemPackages =
-      with pkgs;
-      [
-        shellctl
-        inputs.noctalia.packages.${system}.default
-        # The ai-usagebar bar plugin runs this CLI; it must be on the shell's PATH.
-        inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default
-        xwayland-satellite
-        swayimg
-        nemo
-        fuzzel
-        gpu-screen-recorder
-        wl-clipboard
-        mpvpaper
-        swayidle
-      ];
+    environment.systemPackages = with pkgs; [
+      shellctl
+      inputs.noctalia.packages.${system}.default
+      # The ai-usagebar bar plugin runs this CLI; it must be on the shell's PATH.
+      inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default
+      xwayland-satellite
+      swayimg
+      nemo
+      fuzzel
+      gpu-screen-recorder
+      wl-clipboard
+      mpvpaper
+      swayidle
+    ];
 
     # Nemo lists and mounts USB drives through gvfs, which needs udisks2.
     services.udisks2.enable = true;

@@ -73,10 +73,10 @@
   # opens both by default instead of calibre's viewer/editor.
   xdg.configFile."zathura/zathurarc".text =
     builtins.readFile ../config/zathura/zathurarc
-      + import ../theme/zathura.nix (import ../theme)
-      + ''
-        set font "${(import ../font).mono.name} 12"
-      '';
+    + import ../theme/zathura.nix (import ../theme)
+    + ''
+      set font "${(import ../font).mono.name} 12"
+    '';
   xdg.mimeApps.defaultApplications = {
     "application/pdf" = "org.pwmt.zathura-pdf-mupdf.desktop";
     "application/epub+zip" = "org.pwmt.zathura-pdf-mupdf.desktop";
