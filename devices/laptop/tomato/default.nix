@@ -51,6 +51,11 @@
       # Off while bandwidth is low: Zen and OnlyOffice would download gigabytes
       # of flatpak runtimes at first login. Firefox and Chromium are installed.
       flatpak.enable = false;
+
+      # Off until the Doom setup here is rebuilt by hand. This also drops the
+      # home-manager side (modules/emacs/hm.nix is gated on this option), so
+      # the daemon, the doom-sync service and ~/.config/doom go with it.
+      emacs.enable = false;
     };
 
     # Break reminders; the module also starts it with the graphical session.
