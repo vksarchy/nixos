@@ -449,9 +449,11 @@ for h in prometheus tomato potato; do
 done
 ```
 
-The strongest version of this check compares the whole system derivation
-against the last commit, which also catches anything that changed outside
-`systemPackages`:
+A derivation comparison is the stronger check, but **expect it to differ for
+any module with more than one app** — see the ordering note in the media.nix
+sample below. It was identical for `torrent.nix` only because `torrent.nix`
+installs a single package. For `creative.nix` (three apps) the sorted sets
+above are the check that matters, and a changed `.drv` is expected:
 
 ```sh
 # commit your creative.nix change first, or compare against a stash
@@ -509,3 +511,182 @@ needs `default = false`, so it is where you confirm the `row.default or true`
 fallback behaves. `ai.nix` should be last, since its grok row is the one that
 reaches into `inputs` and will tell you whether the explicit formals in the
 factory are sufficient.
+
+---
+
+# Sample: `media.nix` before and after
+
+Six apps, all defaulting to `true`, and one name mismatch
+(`jellyfin` -> `jellyfin-desktop`). The biggest of the seven files, so it shows
+the shape at full size.
+
+## Before (43 lines)
+
+```nix
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  cfg = config.workstation.media;
+in
+{
+  options.workstation.media = {
+    enable = lib.mkEnableOption "Media consumption & management tools";
+
+    jellyfin = lib.mkEnableOption "Jellyfin desktop client" // {
+      default = true;
+    };
+    feishin = lib.mkEnableOption "Feishin (Subsonic client)" // {
+      default = true;
+    };
+    picard = lib.mkEnableOption "MusicBrainz Picard" // {
+      default = true;
+    };
+    termusic = lib.mkEnableOption "Termusic (terminal music player)" // {
+      default = true;
+    };
+    vlc = lib.mkEnableOption "VLC media player" // {
+      default = true;
+    };
+    mpv = lib.mkEnableOption "MPV media player" // {
+      default = true;
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    environment.systemPackages =
+      lib.optionals cfg.jellyfin [ pkgs.jellyfin-desktop ]
+      ++ lib.optionals cfg.feishin [ pkgs.feishin ]
+      ++ lib.optionals cfg.picard [ pkgs.picard ]
+      ++ lib.optionals cfg.termusic [ pkgs.termusic ]
+      ++ lib.optionals cfg.vlc [ pkgs.vlc ]
+      ++ lib.optionals cfg.mpv [ pkgs.mpv ];
+  };
+}
+```
+
+## After, mixed style (29 lines)
+
+Verified `nixfmt`-clean exactly as written, so this is what the file looks like
+after `nix fmt`, not before:
+
+```nix
+import ../lib/mkAppModule.nix {
+  name = "media";
+  description = "Media consumption & management tools";
+
+  apps =
+    { pkgs, ... }:
+    {
+      vlc.package = pkgs.vlc;
+      mpv.package = pkgs.mpv;
+
+      # Option is `jellyfin`, package is `jellyfin-desktop`.
+      jellyfin = {
+        package = pkgs.jellyfin-desktop;
+        description = "Jellyfin desktop client";
+      };
+      feishin = {
+        package = pkgs.feishin;
+        description = "Feishin (Subsonic client)";
+      };
+      picard = {
+        package = pkgs.picard;
+        description = "MusicBrainz Picard";
+      };
+      termusic = {
+        package = pkgs.termusic;
+        description = "Termusic (terminal music player)";
+      };
+    };
+}
+```
+
+`vlc` and `mpv` go bare because "Whether to enable vlc." loses nothing. The
+other four keep a `description` because the attribute name genuinely is less
+informative than the text: "feishin" does not say Subsonic client, and
+"picard" does not say MusicBrainz.
+
+## After, fully terse (15 lines)
+
+```nix
+import ../lib/mkAppModule.nix {
+  name = "media";
+  description = "Media consumption & management tools";
+
+  apps =
+    { pkgs, ... }:
+    {
+      vlc.package = pkgs.vlc;
+      mpv.package = pkgs.mpv;
+      feishin.package = pkgs.feishin;
+      picard.package = pkgs.picard;
+      termusic.package = pkgs.termusic;
+      jellyfin.package = pkgs.jellyfin-desktop;
+    };
+}
+```
+
+## Side by side
+
+| | lines | `nixos-option` text |
+|---|---|---|
+| before | 43 | `Whether to enable MusicBrainz Picard.` |
+| mixed | **29** | same for the four that keep a description |
+| terse | **15** | `Whether to enable picard.` |
+
+The 28-line saving quoted in the table earlier assumed the terse style. The
+mixed style saves 14 and keeps the option docs meaningful, which for this file
+is probably the better trade — `media.nix` is the one file where the
+descriptions carry real information.
+
+## The thing this sample uncovered: package order changes
+
+Testing the sample in a throwaway worktree turned up something the `torrent.nix`
+conversion could not have revealed. The package **set** is unchanged, but the
+**order** is not:
+
+```
+before:  jellyfin-desktop  picard  termusic  vlc  mpv-with-scripts
+after:   jellyfin-desktop  mpv-with-scripts  picard  termusic  vlc
+```
+
+`mapAttrsToList` walks an attrset in alphabetical key order, because Nix
+attrsets have no insertion order to preserve. The handwritten `++` chain
+emitted packages in whatever order they were written. So converting any module
+with more than one app reorders `environment.systemPackages`.
+
+Measured consequence, comparing two worktrees in the same dirty state so only
+`media.nix` differed:
+
+```
+potato      IDENTICAL   (only mpv enabled -- one package, nothing to reorder)
+prometheus  DIFFERS
+tomato      DIFFERS
+```
+
+What it does and does not mean:
+
+- **Does** mean a rebuild. The system `.drv` changes, so `nh os switch` has
+  real work to do after converting a multi-app file. The `torrent.nix` commit
+  was a genuine no-op; this will not be.
+- **Does** mean `environment.systemPackages` order is not purely cosmetic:
+  the list is handed to `buildEnv`, which uses order to resolve collisions when
+  two packages ship the same file path. None of these six collide, but that is
+  the reason the derivation is allowed to care.
+- **Does not** mean anything is broken. Same packages, same options, same
+  defaults.
+
+It cannot be avoided while rows live in an attrset — preserving author order
+would mean a list of rows, which costs the `gimp.package = ...` terseness and
+the attribute-name-as-option-name trick. Accepting one reordering rebuild per
+file is the better deal.
+
+**So adjust the expectation from Step 4:** for a multi-app file, compare the
+*sorted* package sets and require those to be identical. A changed `.drv` is
+the correct result, not a failure. The sorted-set check alone would have
+passed every variant above, including a buggy one, which is why Step 5's
+negative test is the part that actually catches mistakes.
