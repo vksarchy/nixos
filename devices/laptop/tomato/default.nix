@@ -40,6 +40,14 @@
       books.enable = true;
       comms.discord = false;
       diagnostics.enable = true;
+      inkdrop.enable = true;
+
+      # The rest of gaming.nix stays on (profile.full = true); it is only
+      # Bottles that is unwanted here, so turn off that one flag rather than
+      # the module.  Nothing else in the repo depends on it: gaming.nix adds
+      # pkgs.bottles and nothing more, and the Wine prefixes it manages live
+      # in ~/.local/share/bottles, which this does not touch.
+      gaming.bottles = false;
 
       # No secrets on this host yet: everything in secrets/ is encrypted to
       # the old prometheus laptop's keys. Hermes and surfshark need them, so
