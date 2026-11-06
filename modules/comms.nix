@@ -23,12 +23,16 @@ in
     kotatogram = lib.mkEnableOption "Kotatogram App" // {
       default = false;
     };
+    equibop = lib.mkEnableOption "Equibop App" // {
+      default = true;
+    };
   };
   config = lib.mkIf cfg.enable {
     environment.systemPackages =
       lib.optionals cfg.discord [ pkgs.discord ]
       ++ lib.optionals cfg.telegram [ pkgs.telegram-desktop ]
       ++ lib.optionals cfg.kotatogram [ pkgs.kotatogram-desktop ]
+      ++ lib.optionals cfg.equibop [ pkgs.equibop ]
       ++ lib.optionals cfg.element [ pkgs.element-desktop ];
   };
 }

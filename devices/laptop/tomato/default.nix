@@ -38,6 +38,7 @@
       };
 
       books.enable = true;
+      comms.discord = false;
       diagnostics.enable = true;
 
       # No secrets on this host yet: everything in secrets/ is encrypted to
