@@ -123,6 +123,7 @@ let
     inxi
     wiki-tui
     gnome-maps
+    pantheon.elementary-mail
     cliamp
   ];
 
