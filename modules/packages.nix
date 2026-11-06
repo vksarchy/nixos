@@ -17,6 +17,7 @@ let
     claude-code
     zip
     fzf
+    fd
     jq
     _7zip-zstd
     unzip
@@ -58,7 +59,6 @@ let
     nh
     direnv
     snixembed
-    appimage-run
     typer
     trashy
     gh
@@ -77,16 +77,55 @@ let
     youtube-tui
   ];
 
-  devPackages = with pkgs; [
-    rustup
-    nodejs
-    python3
+  # Rust from nixpkgs, not rustup.  rustup fetches prebuilt, dynamically
+  # linked toolchains that ask for /lib64/ld-linux-x86-64.so.2, which on this
+  # system is NixOS's stub-ld and only prints an error -- so nothing it
+  # downloads can execute without nix-ld.  It also kept the live toolchain
+  # outside the flake.  rustup and cargo were both in this list besides, which
+  # collides: rustup's cargo shim won the profile and shadowed the real one,
+  # leaving no working rustc at all.
+  #
+  # The cost is that `cargo +nightly` and `rustup component add miri` are gone.
+  # A project that needs either pins its own toolchain in a devShell (see
+  # ~/rust/flake.nix), which is the reproducible way to do it anyway.
+  rustToolchain = with pkgs; [
+    rustc
     cargo
-    gcc
+    clippy # cargo clippy -- the lint set that teaches idiom, not just errors
+    rustfmt
+    rust-analyzer # also the LSP binary VSCodium is pointed at, see home/vscodium.nix
     rustlings
-    terraform
-    distrobox
+    bacon # background cargo check/clippy/test pane; `bacon clippy` while editing
+
+    # The book tool itself.  NOT `cargo install mdbook`: that drops an
+    # unmanaged binary in ~/.cargo/bin, invisible to the flake and stale the
+    # moment rustc moves -- the same imperative-state problem rustup had.
+    mdbook
+
+    # Everything `rustup doc` would have served, prebuilt: The Book, Rust by
+    # Example, the std API docs, the Reference, the Nomicon, the Cargo and
+    # Clippy books.  Version-locked to the rustc above, so the std docs always
+    # describe the compiler actually installed -- which the website cannot
+    # promise.  home/zsh.nix puts `rustbook`/`rustdocs` in front of it.
+    #
+    # Qualified with `pkgs.`, and the binding above is not called
+    # `rustPackages`, for the same reason: a Nix `let` is recursive, so a
+    # binding of that name would beat `with pkgs` to this reference and
+    # resolve it to the list currently being defined -- which fails with
+    # "expected a set but found a list", naming rustc as its first element.
+    pkgs.rustPackages.rustc-unwrapped.doc
   ];
+
+  devPackages =
+    with pkgs;
+    [
+      nodejs
+      python3
+      gcc # cc is Rust's default linker; without it even `cargo new` + run fails
+      terraform
+      distrobox
+    ]
+    ++ rustToolchain;
 
   appsPackages = with pkgs; [
     safeeyes
@@ -125,6 +164,7 @@ let
     gnome-maps
     pantheon.elementary-mail
     cliamp
+    wordbook
   ];
 
 in
@@ -142,5 +182,17 @@ in
       ++ (lib.optionals cfg.toolsExtra toolsExtraPackages)
       ++ (lib.optionals cfg.dev devPackages)
       ++ (lib.optionals cfg.apps appsPackages);
+
+    # appimage-run used to sit in toolsPackages, which only put the wrapper on
+    # PATH -- every AppImage had to be launched as `appimage-run ./Foo`.  The
+    # module installs the same wrapper (programs.appimage.package) and, with
+    # binfmt, registers the kernel binfmt_misc handler, so a bare ./Foo or a
+    # double-click from a file manager works.  Gated on cfg.tools, the toggle
+    # that used to carry the package, so a host that opts out of the CLI set
+    # doesn't quietly pick up a kernel format handler.
+    programs.appimage = lib.mkIf cfg.tools {
+      enable = true;
+      binfmt = true;
+    };
   };
 }
