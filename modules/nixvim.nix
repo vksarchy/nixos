@@ -494,8 +494,24 @@ in
                 -- tab navigation: Ctrl+Tab / Ctrl+Shift+Tab.  Only reaches nvim
                 -- because the ghostty config unbinds them from ghostty's own tabs;
                 -- gt / gT are the built-in fallback in any terminal.
-                vim.keymap.set('n', '<C-Tab>',   'gt', { noremap = true, desc = 'Next tab' })
-                vim.keymap.set('n', '<C-S-Tab>', 'gT', { noremap = true, desc = 'Prev tab' })
+                --
+                -- Bare gt / gT only move between tab *pages*, and almost nothing
+                -- here opens one: the Snacks pickers, :e and the dashboard all load
+                -- files as buffers in a single tab page, so the keys looked dead
+                -- while bufferline showed a row of "tabs" across the top.  Those
+                -- are buffers, so with a single tab page these cycle buffers (the
+                -- bufferline's default order is buffer number, so this follows the
+                -- bar) and only switch to tab pages once Ctrl+t has made a second
+                -- one.  BufferLineCycleNext/Prev would track the bar's order
+                -- exactly but read bufferline's rendered component list, which is
+                -- empty until the tabline has drawn, so plain :bnext is used.
+                local function cycle_tab(tabcmd, bufcmd)
+                  return function()
+                    vim.cmd(#vim.api.nvim_list_tabpages() > 1 and tabcmd or bufcmd)
+                  end
+                end
+                vim.keymap.set('n', '<C-Tab>',   cycle_tab('tabnext',     'bnext'),     { desc = 'Next tab / buffer' })
+                vim.keymap.set('n', '<C-S-Tab>', cycle_tab('tabprevious', 'bprevious'), { desc = 'Prev tab / buffer' })
 
                 -- clear search highlight
                 vim.keymap.set('n', '<Esc>', ':nohlsearch<CR>', { noremap = true, silent = true })
