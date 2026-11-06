@@ -690,3 +690,86 @@ file is the better deal.
 the correct result, not a failure. The sorted-set check alone would have
 passed every variant above, including a buggy one, which is why Step 5's
 negative test is the part that actually catches mistakes.
+
+---
+
+# Where to disable an app
+
+`description` and `default` are independent row fields. The terse style drops
+only the *help text*, so it has no effect on what can be turned off or where.
+Three separate layers, and the refactor changes none of them:
+
+| scope | where | how |
+|---|---|---|
+| **fleet-wide** | `modules/media.nix`, in the row | `feishin.default = false;` |
+| **one machine** | `devices/laptop/*/default.nix` | `workstation.media.feishin = false;` |
+| **whole suite** | device file, or `profile.full` | `workstation.media.enable = false;` |
+
+Per-machine is exactly what the devices already do, and it keeps working
+untouched: `devices/laptop/potato/default.nix:182-191` sets six
+`workstation.media.*` values and the converted module still declares every one
+of those options under the same name.
+
+## Fleet-wide off without losing terseness
+
+Written as a block, an off-by-default row costs four lines after `nixfmt`:
+
+```nix
+feishin = {
+  package = pkgs.feishin;
+  default = false;
+};
+```
+
+Two separate one-line bindings are legal Nix and `nixfmt` leaves them exactly
+as written, so the same thing costs two:
+
+```nix
+# Off fleet-wide; two one-line bindings instead of a 4-line block.
+feishin.package = pkgs.feishin;
+feishin.default = false;
+```
+
+Both forms build the identical row — `feishin` is one attribute whose value is
+assembled from two paths.
+
+## Precedence
+
+Tested against the factory with `evalModules`, suite enabled in all three runs:
+
+```
+fleet_default    [jellyfin-desktop mpv picard termusic vlc]           feishin off everywhere
+machine_opt_in   [feishin jellyfin-desktop mpv picard termusic vlc]   one box turns it back on
+machine_opt_out  [jellyfin-desktop mpv termusic]                      vlc + picard off on one box
+```
+
+The device file wins over the row's `default`, in both directions: a machine can
+re-enable something the fleet has switched off. That is ordinary option merging
+-- the row's `default` is a default, not a constraint. Nothing special had to be
+built for it.
+
+## Which rows need this
+
+Three of the remaining files have a `default = false` row to carry over, so this
+is not a one-off:
+
+- `modules/books.nix:15` — `komga`
+- `modules/comms.nix:24` — `kotatogram`
+- `modules/ai.nix:22` — `lmstudio`
+
+`modules/office.nix:21` has a commented-out `libreoffice` row that would be a
+fourth if it were ever enabled.
+
+## The limit of this, and the P1 item
+
+Every row defaults to `true`, so "this machine wants only mpv" is expressed by
+opting *out* of everything else. That is why potato spends eight lines listing
+five `false` values to end up with one media player. Setting
+`default = false` fleet-wide only helps when *most* machines do not want the
+app; it does nothing for the machine that wants almost nothing.
+
+That is the audit's P1 point, and the table makes it fixable rather than fixed:
+`default` is data now, so an explicit allow-list option — something like
+`apps = [ "mpv" ]` living alongside the toggles — would let potato state what
+it wants instead of enumerating what it does not. Separate change, wider blast
+radius, worth doing on its own rather than bundled into a conversion.
