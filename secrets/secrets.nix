@@ -9,8 +9,8 @@
 # That is not a hypothetical: it already cost this repo three secrets. See the
 # note on allUsers below before adding another.
 #
-# secrets/archive/ holds secrets for retired servers (borg passphrases kept in
-# case old backup data is ever needed) — intentionally not listed here.
+# secrets/archive/ holds secrets for retired servers — intentionally not listed
+# here.
 let
   # prometheus reinstalled 2026-10-09; key below is the post-reinstall one.
   prometheus = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKEV3neuzTdeClOG8is0ttcIAqjeeg38iRPTqb9GSXYb root@prometheus";

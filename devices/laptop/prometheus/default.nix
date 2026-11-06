@@ -156,25 +156,6 @@
         guestToolsIsoPath = null;
       };
 
-      backup = {
-        # Still off, and now also without a passphrase to point at:
-        # secrets/borg.borgbase.age was encrypted to prometheus's
-        # pre-reinstall host key and to a user key that lived on karuppu, so
-        # with karuppu gone nothing can decrypt it and the file has been
-        # deleted. Re-enabling means generating a fresh BorgBase passphrase,
-        # `agenix -e borg.borgbase.age` against the current keys, and setting
-        # passFile here again. The module asserts on passFile when enabled, so
-        # a half-done job fails the build rather than the 12:00 timer.
-        enable = false;
-        # BorgBase repo — URL from borgbase.com repo page
-        repo = "ssh://q93e746c@q93e746c.repo.borgbase.com/./repo";
-        # Books only
-        paths = [ "/home/sid/Downloads/Epubs" ];
-        exclude = [ ];
-        # Midday + Persistent (module default) — better for a laptop than midnight
-        startAt = "*-*-* 12:00:00";
-      };
-
       surfshark = {
         enable = true;
         privateKeyFile = config.age.secrets.surfshark-key.path;

@@ -16,7 +16,6 @@ in
     ../packages.nix
     ../polkit.nix
     ../ssh.nix
-    ../backup.nix
     # Desktop
     ../niri.nix
     ../kanata/kanata.nix

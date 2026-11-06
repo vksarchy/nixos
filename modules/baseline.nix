@@ -73,7 +73,6 @@ in
         "input"
         "video"
         "libvirtd"
-        "borg"
       ];
     };
 
