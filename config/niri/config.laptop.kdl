@@ -247,6 +247,9 @@ binds {
     // Ctrl+Alt+Right { spawn-sh "noctalia msg media next"; }
     // Mod+Shift+M { spawn-sh "noctalia msg plugin --help"; } # mediaMini plugin removed in v5.0.0
 
+    // Noctalia pomodoro plugin (thepunkoff/pomodoro): start/pause the timer.
+    Mod+P repeat=false hotkey-overlay-title="Pomodoro: Start/Pause" { spawn "shellctl" "pomodoro-toggle"; }
+
 
     // Route volume through the shell (shellctl) so bar icons + OSD track the default sink
     // (raw wpctl works for level, but leaves Noctalia "no default output" after BT switches).
