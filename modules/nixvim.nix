@@ -87,7 +87,10 @@ in
         };
       };
       # Follows the desktop theme switch in theme/default.nix.
-      colorschemes.${(import ../theme).nvim}.enable = true;
+      colorschemes.${(import ../theme).nvim} = {
+        enable = true;
+        settings = (import ../theme).nvimSettings or { };
+      };
       plugins = {
         nix.enable = true;
         nvim-autopairs.enable = true;
@@ -140,6 +143,7 @@ in
               "query"
               "regex"
               "rust"
+              "toml"
               "tsx"
               "typescript"
               "vim"
@@ -200,6 +204,10 @@ in
               __unkeyed-1 = "<leader>n";
               group = "notes (neorg)";
             }
+            {
+              __unkeyed-1 = "<leader>c";
+              group = "rust / crates";
+            }
           ];
         };
 
@@ -224,7 +232,11 @@ in
         conform-nvim = {
           enable = true;
           settings = {
-            formatters_by_ft.nix = [ "nixfmt" ];
+            formatters_by_ft = {
+              nix = [ "nixfmt" ];
+              rust = [ "rustfmt" ];
+              toml = [ "taplo" ];
+            };
             format_on_save = {
               timeout_ms = 1000;
               lsp_format = "fallback";
@@ -391,6 +403,34 @@ in
         };
 
         # ------------------------------------------------------------
+        #  RUST
+        # ------------------------------------------------------------
+
+        # Starts rust-analyzer itself and adds the extras lspconfig can't
+        # (runnables, macro expansion, ...), so rust_analyzer must stay off in
+        # plugins.lsp.servers above or every buffer gets two servers.  The gh,
+        # gd and <leader>l keys still apply: nixvim binds them on LspAttach.
+        # Keys for the extras are under <leader>c in extraConfigLua.
+        rustaceanvim = {
+          enable = true;
+          # Clippy instead of plain `cargo check` for the on-save diagnostics.
+          settings.server.default_settings.rust-analyzer.check.command = "clippy";
+        };
+
+        # In Cargo.toml: latest versions as virtual text, crate name/version/
+        # feature completion through blink, and gh for a crate's details.  Its
+        # lookups need network access to crates.io.
+        crates = {
+          enable = true;
+          settings.lsp = {
+            enabled = true;
+            actions = true;
+            completion = true;
+            hover = true;
+          };
+        };
+
+        # ------------------------------------------------------------
         #  NEORG
         # ------------------------------------------------------------
 
@@ -416,10 +456,12 @@ in
           };
         };
       };
-      # On nvim's PATH only: the formatter conform calls and the statix linter.
+      # On nvim's PATH only: the formatters conform calls and the statix linter.
       extraPackages = with pkgs; [
         nixfmt
         statix
+        rustfmt
+        taplo
       ];
       extraPlugins = with pkgs.vimPlugins; [
         flash-nvim
@@ -554,6 +596,35 @@ in
                   callback = function(ev)
                     vim.keymap.set("n", "<leader>nr", "<cmd>Neorg toggle-concealer<CR>", { buffer = ev.buf, desc = "Toggle rendering" })
                     vim.keymap.set("n", "<leader>nb", "<cmd>Neorg return<CR>", { buffer = ev.buf, desc = "Close notes" })
+                  end,
+                })
+
+                -- rust: buffer-local, as these only mean something in a Rust buffer
+                vim.api.nvim_create_autocmd("FileType", {
+                  pattern = "rust",
+                  callback = function(ev)
+                    local function map(lhs, cmd, desc)
+                      vim.keymap.set("n", lhs, "<cmd>RustLsp " .. cmd .. "<CR>", { buffer = ev.buf, silent = true, desc = desc })
+                    end
+                    map("<leader>cr", "runnables", "Run target")
+                    map("<leader>ct", "testables", "Run test")
+                    map("<leader>cm", "expandMacro", "Expand macro")
+                    map("<leader>ce", "explainError", "Explain error")
+                    map("<leader>cd", "renderDiagnostic", "Render diagnostic")
+                    map("<leader>co", "openCargo", "Open Cargo.toml")
+                    map("<leader>cp", "parentModule", "Parent module")
+                  end,
+                })
+
+                -- crates.nvim: same idea, for Cargo.toml
+                vim.api.nvim_create_autocmd("BufRead", {
+                  pattern = "Cargo.toml",
+                  callback = function(ev)
+                    local crates = require("crates")
+                    vim.keymap.set("n", "<leader>cv", crates.show_versions_popup, { buffer = ev.buf, desc = "Crate versions" })
+                    vim.keymap.set("n", "<leader>cf", crates.show_features_popup, { buffer = ev.buf, desc = "Crate features" })
+                    vim.keymap.set("n", "<leader>cu", crates.upgrade_crate, { buffer = ev.buf, desc = "Upgrade crate" })
+                    vim.keymap.set("n", "<leader>cU", crates.upgrade_all_crates, { buffer = ev.buf, desc = "Upgrade all crates" })
                   end,
                 })
 

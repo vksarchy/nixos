@@ -154,6 +154,7 @@
         toolsExtra = false; # no blueman tray, ffmpeg, llama-cpp, spicetify, youtube-tui, gdrive fuse
         apps = false; # no GUI desktop apps (spotify, figma-linux, zoom-us, ...)
         dev = false; # no language toolchains until this host actually needs one
+        rust = true; # the exception to the line above
       };
 
       # Trim the common set further -- device file beats profile's mkDefault:

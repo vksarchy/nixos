@@ -78,14 +78,30 @@ let
   ];
 
   devPackages = with pkgs; [
-    rustup
     nodejs
     python3
-    cargo
     gcc
-    rustlings
     terraform
     distrobox
+  ];
+
+  # Stable toolchain from nixpkgs, updated by `nix flake update` like the rest
+  # of the system.  No rustup: it ships its own cargo/rustc wrappers that would
+  # collide with these, and a pinned toolchain or nightly for one project belongs
+  # in that project's flake devShell.
+  rustPackages = with pkgs; [
+    rustc
+    cargo
+    clippy
+    rustfmt
+    rust-analyzer
+    gcc # rustc calls cc as its linker
+    bacon # re-runs check/clippy/test as files change
+    cargo-edit # cargo upgrade
+    cargo-nextest # faster test runner
+    cargo-audit # checks Cargo.lock against the RustSec advisories
+    taplo # Cargo.toml formatter
+    rustlings
   ];
 
   appsPackages = with pkgs; [
@@ -132,6 +148,7 @@ in
     tools = lib.mkEnableOption "CLI tools and utilities";
     toolsExtra = lib.mkEnableOption "Heavier/niche extras on top of tools (blueman, ffmpeg, llama-cpp, ...)";
     dev = lib.mkEnableOption "Development tools";
+    rust = lib.mkEnableOption "Rust toolchain and cargo tools";
     apps = lib.mkEnableOption "Desktop applications";
   };
 
@@ -140,6 +157,7 @@ in
       (lib.optionals cfg.tools toolsPackages)
       ++ (lib.optionals cfg.toolsExtra toolsExtraPackages)
       ++ (lib.optionals cfg.dev devPackages)
+      ++ (lib.optionals cfg.rust rustPackages)
       ++ (lib.optionals cfg.apps appsPackages);
   };
 }

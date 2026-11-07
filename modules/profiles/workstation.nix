@@ -73,6 +73,7 @@ in
           tools = lib.mkDefault true;
           toolsExtra = lib.mkDefault true;
           dev = lib.mkDefault true;
+          rust = lib.mkDefault true;
           apps = lib.mkDefault true;
         };
       };
