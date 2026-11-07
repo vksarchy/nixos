@@ -184,6 +184,8 @@ in
 
   home.sessionVariables = {
     NIXOS_OZONE_WL = "1";
+    # Calibre ignores the system Qt theme (stylix/Kvantum) unless told otherwise.
+    CALIBRE_USE_SYSTEM_THEME = "1";
   };
 
   # Desktop-wide dark preference: GTK4/libadwaita apps, the xdg portal, and
