@@ -67,7 +67,6 @@
 
       ha = "hledger add";
       py = "python3";
-      rm = "trash";
 
       # PDF → Markdown (loads Documents/Dev-Projects/pdftomd env via direnv; works from any cwd)
       pdfmd = "direnv exec $HOME/Documents/Dev-Projects/pdftomd pdfmd";

@@ -168,18 +168,6 @@
       flatpak.enable = false; # flatpak GUI app installs
       hermes.enable = false; # AI agent gateway -- not needed on a base server
 
-      # profile.full = false turns gaming off; bring back Lutris for Wine
-      # games only (no Steam, Bottles or PokerTH on this 8 GB box).
-      gaming = {
-        enable = true; # also turns on 32-bit graphics libraries, which Wine needs
-        lutris = true;
-        steam = false; # turn on only if you buy native Linux copies there
-        bottles = false;
-        pokerth = false;
-        remotePlay = false;
-        dedicatedServer = false;
-      };
-
       # profile.full = false turns media off; bring back just the player.
       media = {
         enable = true;

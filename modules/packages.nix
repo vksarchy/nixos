@@ -17,6 +17,8 @@ let
     claude-code
     zip
     fzf
+    fd
+    nap
     jq
     _7zip-zstd
     unzip

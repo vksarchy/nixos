@@ -12,6 +12,17 @@ let
   # hover in a module show the real NixOS/home-manager options of this host.
   flake = ''(builtins.getFlake "/home/sid/nixos")'';
   host = config.networking.hostName;
+
+  # The debug adapter rustaceanvim drives for <leader>cd / <leader>ct.  This is
+  # the same CodeLLDB that home/vscodium.nix installs, reached through the
+  # extension rather than through pkgs.lldb directly: the adapter and the
+  # liblldb it loads have to be the matching pair, and the extension already
+  # ships them as one.  The marketplace build of this extension cannot be used
+  # -- its binaries are linked against /lib64/ld-linux-x86-64.so.2, which on
+  # NixOS is stub-ld; nixpkgs patches the ELF so these actually start.
+  codelldbExt = "${pkgs.vscode-extensions.vadimcn.vscode-lldb}/share/vscode/extensions/vadimcn.vscode-lldb";
+  codelldb = "${codelldbExt}/adapter/codelldb";
+  liblldb = "${codelldbExt}/lldb/lib/liblldb.so";
 in
 {
   imports = [
@@ -86,7 +97,9 @@ in
           };
         };
       };
-      # Follows the desktop theme switch in theme/default.nix.
+      # Follows the desktop theme switch in theme/default.nix.  A theme that
+      # ships several variants under one colorscheme (tokyonight) names the one
+      # it means in nvimSettings; the rest leave it unset.
       colorschemes.${(import ../theme).nvim} = {
         enable = true;
         settings = (import ../theme).nvimSettings or { };
@@ -143,6 +156,8 @@ in
               "query"
               "regex"
               "rust"
+              # Cargo.toml: crates.nvim below reads the dependency tables
+              # through treesitter, so without this it has nothing to attach to.
               "toml"
               "tsx"
               "typescript"
@@ -206,7 +221,15 @@ in
             }
             {
               __unkeyed-1 = "<leader>c";
-              group = "rust / crates";
+              group = "cargo / rust";
+            }
+            {
+              __unkeyed-1 = "<leader>d";
+              group = "debug";
+            }
+            {
+              __unkeyed-1 = "<leader>t";
+              group = "terminal";
             }
           ];
         };
@@ -278,6 +301,12 @@ in
         gitsigns.enable = true;
         lsp = {
           enable = true;
+          # The same reasoning as the VSCodium settings: while the type system
+          # is still unfamiliar, having every inferred binding and elided
+          # lifetime written into the buffer is the fastest way to learn what
+          # the compiler concluded.  Global rather than rust-only -- gopls and
+          # ts_ls produce useful ones too.
+          inlayHints = true;
           keymaps = {
             silent = true;
             lspBuf = {
@@ -336,6 +365,92 @@ in
             };
           };
         };
+
+        # ------------------------------------------------------------
+        #  RUST
+        # ------------------------------------------------------------
+
+        # rustaceanvim rather than lsp.servers.rust_analyzer.  It owns the
+        # client itself -- the module even asserts that both are not enabled,
+        # since two clients would attach to every buffer -- and in exchange
+        # gives the things plain lspconfig cannot: :RustLsp expandMacro,
+        # runnables/testables/debuggables that read the real Cargo targets,
+        # rebuildProcMacros, and `explainError` for a full E0xxx write-up.
+        rustaceanvim = {
+          enable = true;
+          settings = {
+            server.default_settings."rust-analyzer" = {
+              # Kept deliberately identical to home/vscodium.nix, so the same
+              # file does not lint differently depending on which editor is
+              # open.  clippy over `cargo check`: same compile, but clippy is
+              # where "a Rust programmer would write this differently" is said.
+              check = {
+                command = "clippy";
+                extraArgs = [
+                  "--"
+                  "-W"
+                  "clippy::pedantic"
+                ];
+              };
+              # Off by default, and both are needed before anything using a
+              # derive macro or a build script resolves properly -- without
+              # them serde/clap-heavy code is a sea of false errors.
+              cargo.buildScripts.enable = true;
+              procMacro.enable = true;
+              inlayHints = {
+                typeHints.enable = true;
+                parameterHints.enable = true;
+                chainingHints.enable = true;
+                closureReturnTypeHints.enable = "always";
+                lifetimeElisionHints.enable = "skip_trivial";
+                reborrowHints.enable = "mutable";
+              };
+            };
+
+            # What nvim-dap launches for <leader>cd / <leader>ct.  The literal
+            # \${port} is rustaceanvim's own placeholder, substituted when it
+            # picks a free port -- it must survive Nix, hence the escape.
+            dap.adapter = {
+              type = "server";
+              port = "\${port}";
+              executable = {
+                command = codelldb;
+                args = [
+                  "--liblldb"
+                  liblldb
+                  "--port"
+                  "\${port}"
+                ];
+              };
+            };
+          };
+        };
+
+        # Cargo.toml: version completion from crates.io, `K`-style hover with a
+        # crate's docs/homepage, and code actions to bump a dependency to its
+        # newest version.  Exposed as an LSP source so blink-cmp picks it up
+        # with no extra wiring.
+        crates = {
+          enable = true;
+          settings = {
+            completion.crates.enabled = true;
+            lsp = {
+              enabled = true;
+              actions = true;
+              completion = true;
+              hover = true;
+            };
+          };
+        };
+
+        # Debugging.  rustaceanvim builds the correct binary and hands dap the
+        # target, so there is no launch.json to maintain; dap-ui provides the
+        # scopes/stack/breakpoint panes and dap-virtual-text writes each live
+        # variable's value inline next to it.
+        dap.enable = true;
+        dap-ui.enable = true;
+        dap-virtual-text.enable = true;
+
         telescope = {
           enable = true;
           # manix searches nixpkgs lib functions and NixOS/home-manager option
@@ -399,34 +514,6 @@ in
               "markdown"
               "vimwiki"
             ];
-          };
-        };
-
-        # ------------------------------------------------------------
-        #  RUST
-        # ------------------------------------------------------------
-
-        # Starts rust-analyzer itself and adds the extras lspconfig can't
-        # (runnables, macro expansion, ...), so rust_analyzer must stay off in
-        # plugins.lsp.servers above or every buffer gets two servers.  The gh,
-        # gd and <leader>l keys still apply: nixvim binds them on LspAttach.
-        # Keys for the extras are under <leader>c in extraConfigLua.
-        rustaceanvim = {
-          enable = true;
-          # Clippy instead of plain `cargo check` for the on-save diagnostics.
-          settings.server.default_settings.rust-analyzer.check.command = "clippy";
-        };
-
-        # In Cargo.toml: latest versions as virtual text, crate name/version/
-        # feature completion through blink, and gh for a crate's details.  Its
-        # lookups need network access to crates.io.
-        crates = {
-          enable = true;
-          settings.lsp = {
-            enabled = true;
-            actions = true;
-            completion = true;
-            hover = true;
           };
         };
 
@@ -536,8 +623,24 @@ in
                 -- tab navigation: Ctrl+Tab / Ctrl+Shift+Tab.  Only reaches nvim
                 -- because the ghostty config unbinds them from ghostty's own tabs;
                 -- gt / gT are the built-in fallback in any terminal.
-                vim.keymap.set('n', '<C-Tab>',   'gt', { noremap = true, desc = 'Next tab' })
-                vim.keymap.set('n', '<C-S-Tab>', 'gT', { noremap = true, desc = 'Prev tab' })
+                --
+                -- Bare gt / gT only move between tab *pages*, and almost nothing
+                -- here opens one: the Snacks pickers, :e and the dashboard all load
+                -- files as buffers in a single tab page, so the keys looked dead
+                -- while bufferline showed a row of "tabs" across the top.  Those
+                -- are buffers, so with a single tab page these cycle buffers (the
+                -- bufferline's default order is buffer number, so this follows the
+                -- bar) and only switch to tab pages once Ctrl+t has made a second
+                -- one.  BufferLineCycleNext/Prev would track the bar's order
+                -- exactly but read bufferline's rendered component list, which is
+                -- empty until the tabline has drawn, so plain :bnext is used.
+                local function cycle_tab(tabcmd, bufcmd)
+                  return function()
+                    vim.cmd(#vim.api.nvim_list_tabpages() > 1 and tabcmd or bufcmd)
+                  end
+                end
+                vim.keymap.set('n', '<C-Tab>',   cycle_tab('tabnext',     'bnext'),     { desc = 'Next tab / buffer' })
+                vim.keymap.set('n', '<C-S-Tab>', cycle_tab('tabprevious', 'bprevious'), { desc = 'Prev tab / buffer' })
 
                 -- clear search highlight
                 vim.keymap.set('n', '<Esc>', ':nohlsearch<CR>', { noremap = true, silent = true })
@@ -554,6 +657,133 @@ in
                 vim.keymap.set("n", "<leader>lR", function() Snacks.picker.lsp_references() end, { desc = "References" })
                 vim.keymap.set("n", "<leader>ls", function() Snacks.picker.lsp_symbols() end, { desc = "Symbols in file" })
                 vim.keymap.set("n", "<leader>ld", "<cmd>Trouble diagnostics toggle<CR>", { desc = "All diagnostics" })
+                -- Toggle: Snacks.picker.pick closes an open picker of the
+                -- same source, so <leader>e both opens and dismisses the tree.
+                vim.keymap.set("n", "<leader>e", function() Snacks.explorer() end, { desc = "File explorer" })
+
+                -- Terminal, the nvim counterpart of the Doom vterm setup in
+                -- dotfiles/doom/config.el.  The behaviour worth carrying over
+                -- is the +vterm-use-current-directory advice: a terminal opens
+                -- in the directory of the *buffer*, not the cwd nvim started
+                -- in.  Snacks.terminal keys each terminal on cmd + cwd + count
+                -- and reuses the match, so that lands one persistent shell per
+                -- directory, like the `vterm %s` buffers there.  $SHELL is zsh,
+                -- so these are interactive zsh with the home/zsh.nix aliases;
+                -- nvim sets TERM=xterm-256color in a terminal buffer itself.
+                local function buf_dir()
+                  -- Only a real file buffer has a meaningful directory; for a
+                  -- picker, the dashboard or a help buffer, nil means "cwd".
+                  local name = vim.api.nvim_buf_get_name(0)
+                  if name == "" or vim.bo.buftype ~= "" then
+                    return nil
+                  end
+                  return vim.fn.fnamemodify(name, ":p:h")
+                end
+
+                -- Pressing the same key inside a terminal has to shut *that*
+                -- terminal.  Toggling by buf_dir() there would key off the
+                -- terminal buffer's own (empty) name and open a second one, so
+                -- re-toggle the identity snacks recorded on the buffer instead.
+                local function toggle_term(opts)
+                  local info = vim.b.snacks_terminal
+                  if info then
+                    return Snacks.terminal.toggle(info.cmd, {
+                      cwd = info.cwd,
+                      env = info.env,
+                      count = info.id,
+                    })
+                  end
+                  return Snacks.terminal.toggle(nil, opts)
+                end
+
+                -- A count opens a further independent shell in the same place:
+                -- 2<leader>tt is a second terminal for this directory.
+                vim.keymap.set("n", "<leader>tt", function()
+                  toggle_term({ cwd = buf_dir() })
+                end, { desc = "Terminal (buffer's dir)" })
+
+                vim.keymap.set("n", "<leader>tr", function()
+                  toggle_term({ cwd = vim.fn.getcwd() })
+                end, { desc = "Terminal (cwd)" })
+
+                -- count = 3 keeps the split terminal a separate instance from
+                -- the floats above; without it the same cwd would resolve to
+                -- the same terminal and this would just toggle the float.
+                vim.keymap.set("n", "<leader>ts", function()
+                  toggle_term({
+                    cwd = buf_dir(),
+                    count = 3,
+                    win = { position = "bottom", height = 0.35 },
+                  })
+                end, { desc = "Terminal (split below)" })
+
+                -- Quick toggle without the leader, in both normal and terminal
+                -- mode.  Ghostty sends <C-_> for Ctrl-/, so bind both names.
+                for _, key in ipairs({ "<C-/>", "<C-_>" }) do
+                  vim.keymap.set({ "n", "t" }, key, function()
+                    toggle_term({ cwd = buf_dir() })
+                  end, { desc = "Toggle terminal" })
+                end
+
+                -- Rust.  Buffer-local, set from a FileType autocmd: :RustLsp
+                -- only exists where rustaceanvim has attached, so global maps
+                -- would just raise "Unknown command" in every other buffer.
+                -- <leader>c for "cargo"; <leader>l stays the generic LSP group
+                -- and <leader>r is already the timestamp-stripping map.
+                vim.api.nvim_create_autocmd("FileType", {
+                  pattern = "rust",
+                  callback = function(ev)
+                    local function map(lhs, cmd, desc)
+                      vim.keymap.set("n", lhs, cmd, { buffer = ev.buf, desc = desc })
+                    end
+                    -- Pick a bin/example/test target and run it.
+                    map("<leader>cr", "<cmd>RustLsp runnables<CR>", "Runnables")
+                    -- Same list, but started under CodeLLDB.
+                    map("<leader>cd", "<cmd>RustLsp debuggables<CR>", "Debuggables")
+                    -- Run only the test under the cursor.
+                    map("<leader>ct", "<cmd>RustLsp testables<CR>", "Testables")
+                    -- Show what a macro or #[derive] actually generated: the
+                    -- fastest way to stop treating macros as magic.
+                    map("<leader>ce", "<cmd>RustLsp expandMacro<CR>", "Expand macro")
+                    -- The full rustc write-up for the error under the cursor,
+                    -- i.e. `rustc --explain`, which is usually the part worth
+                    -- reading rather than the one-line diagnostic.
+                    map("<leader>cx", "<cmd>RustLsp explainError<CR>", "Explain error")
+                    -- Diagnostics rendered as rustc prints them, with the
+                    -- underlines and notes the LSP message drops.
+                    map("<leader>cD", "<cmd>RustLsp renderDiagnostic<CR>", "Render diagnostic")
+                    -- Walk up the type/trait chain under the cursor.
+                    map("<leader>cp", "<cmd>RustLsp parentModule<CR>", "Parent module")
+                    map("<leader>cc", "<cmd>RustLsp openCargo<CR>", "Open Cargo.toml")
+                    map("<leader>cm", "<cmd>RustLsp rebuildProcMacros<CR>", "Rebuild proc macros")
+                    -- rustaceanvim's own code-action picker, which offers the
+                    -- grouped/nested rust-analyzer actions that the generic
+                    -- vim.lsp.buf.code_action on <leader>la cannot show.
+                    map("<leader>ca", function() vim.cmd.RustLsp("codeAction") end, "Code action (rust)")
+                  end,
+                })
+
+                -- crates.nvim: same idea, for Cargo.toml
+                vim.api.nvim_create_autocmd("BufRead", {
+                  pattern = "Cargo.toml",
+                  callback = function(ev)
+                    local crates = require("crates")
+                    vim.keymap.set("n", "<leader>cv", crates.show_versions_popup, { buffer = ev.buf, desc = "Crate versions" })
+                    vim.keymap.set("n", "<leader>cf", crates.show_features_popup, { buffer = ev.buf, desc = "Crate features" })
+                    vim.keymap.set("n", "<leader>cu", crates.upgrade_crate, { buffer = ev.buf, desc = "Upgrade crate" })
+                    vim.keymap.set("n", "<leader>cU", crates.upgrade_all_crates, { buffer = ev.buf, desc = "Upgrade all crates" })
+                  end,
+                })
+
+                -- Debugger, not rust-specific: dap is driven the same way for
+                -- any adapter, so these stay global.
+                vim.keymap.set("n", "<leader>db", function() require("dap").toggle_breakpoint() end, { desc = "Toggle breakpoint" })
+                vim.keymap.set("n", "<leader>dc", function() require("dap").continue() end, { desc = "Continue / start" })
+                vim.keymap.set("n", "<leader>dn", function() require("dap").step_over() end, { desc = "Step over" })
+                vim.keymap.set("n", "<leader>di", function() require("dap").step_into() end, { desc = "Step into" })
+                vim.keymap.set("n", "<leader>do", function() require("dap").step_out() end, { desc = "Step out" })
+                vim.keymap.set("n", "<leader>dq", function() require("dap").terminate() end, { desc = "Terminate" })
+                vim.keymap.set("n", "<leader>du", function() require("dapui").toggle() end, { desc = "Toggle dap-ui" })
                 -- Evaluate Nix and show the value as a notification: the whole
                 -- buffer (unsaved edits included) or, in visual mode, just the
                 -- selected expression.  Runs in the file's directory so
@@ -599,35 +829,6 @@ in
                   end,
                 })
 
-                -- rust: buffer-local, as these only mean something in a Rust buffer
-                vim.api.nvim_create_autocmd("FileType", {
-                  pattern = "rust",
-                  callback = function(ev)
-                    local function map(lhs, cmd, desc)
-                      vim.keymap.set("n", lhs, "<cmd>RustLsp " .. cmd .. "<CR>", { buffer = ev.buf, silent = true, desc = desc })
-                    end
-                    map("<leader>cr", "runnables", "Run target")
-                    map("<leader>ct", "testables", "Run test")
-                    map("<leader>cm", "expandMacro", "Expand macro")
-                    map("<leader>ce", "explainError", "Explain error")
-                    map("<leader>cd", "renderDiagnostic", "Render diagnostic")
-                    map("<leader>co", "openCargo", "Open Cargo.toml")
-                    map("<leader>cp", "parentModule", "Parent module")
-                  end,
-                })
-
-                -- crates.nvim: same idea, for Cargo.toml
-                vim.api.nvim_create_autocmd("BufRead", {
-                  pattern = "Cargo.toml",
-                  callback = function(ev)
-                    local crates = require("crates")
-                    vim.keymap.set("n", "<leader>cv", crates.show_versions_popup, { buffer = ev.buf, desc = "Crate versions" })
-                    vim.keymap.set("n", "<leader>cf", crates.show_features_popup, { buffer = ev.buf, desc = "Crate features" })
-                    vim.keymap.set("n", "<leader>cu", crates.upgrade_crate, { buffer = ev.buf, desc = "Upgrade crate" })
-                    vim.keymap.set("n", "<leader>cU", crates.upgrade_all_crates, { buffer = ev.buf, desc = "Upgrade all crates" })
-                  end,
-                })
-
                 -- move selected lines down in visual mode
                 vim.keymap.set('v', 'J', ":m '>+1<CR>gv=gv", { noremap = true })
 
@@ -656,6 +857,30 @@ in
                 snacks.setup({
                   lazy = {
                     enabled = false,
+                  },
+                  -- File explorer on <leader>e.  It is a picker source in
+                  -- disguise, so it inherits the picker keys and layout below;
+                  -- its file operations delete through `trash` (trashy, from
+                  -- modules/packages.nix) instead of rm.  replace_netrw also
+                  -- hands `nvim <dir>` and `:e <dir>` to this tree.
+                  explorer = {
+                    enabled = true,
+                    replace_netrw = true,
+                  },
+                  -- Terminal window: a centered float, the counterpart of the
+                  -- popup vterm in dotfiles/doom/config.el.  Only the geometry
+                  -- is set here; Snacks.config.style deep-extends its own
+                  -- defaults underneath, so the built-in terminal keys survive
+                  -- -- q hides the window and double-<Esc> leaves insert mode
+                  -- (a single <Esc> still reaches the program in the terminal,
+                  -- which is what fzf, less and vim inside it need).
+                  styles = {
+                    terminal = {
+                      position = "float",
+                      border = "rounded",
+                      width = 0.85,
+                      height = 0.8,
+                    },
                   },
                   dashboard = {
                     enabled = true,
@@ -725,6 +950,23 @@ in
                         hidden = true,
                         ignored = false,
                         exclude = { "**/.local/**", "**/.cache/**", "**/.var/**", "**/.rustup/**", "**/.steam/**", "**/.mozilla/**", "**/.vscode/**", "**/.cargo/**", "**/vscode-oss/**" },
+                      },
+                      -- The tree is cwd-scoped, so no exclude list; H and I
+                      -- toggle hidden and ignored files from inside it.
+                      -- Colemak: the picker's own j/k/l keys would otherwise win
+                      -- inside the tree, and i would jump to the search box.
+                      explorer = {
+                        hidden = true,
+                        ignored = false,
+                        win = {
+                          list = {
+                            keys = {
+                              ["n"] = "list_down",
+                              ["e"] = "list_up",
+                              ["i"] = "confirm",
+                            },
+                          },
+                        },
                       },
                     },
                   },
