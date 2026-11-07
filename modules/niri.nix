@@ -27,7 +27,8 @@ let
       media-next) exec ${noctalia} msg media next ;;
       media-prev) exec ${noctalia} msg media previous ;;
       volume-up | volume-down | volume-mute) exec ${noctalia} msg "$1" ;;
-      *) echo "usage: shellctl start|lock|settings|media-toggle|media-next|media-prev|volume-up|volume-down|volume-mute" >&2; exit 2 ;;
+      pomodoro-toggle) exec ${noctalia} msg plugin thepunkoff/pomodoro:pomodoro all toggle ;;
+      *) echo "usage: shellctl start|lock|settings|media-toggle|media-next|media-prev|volume-up|volume-down|volume-mute|pomodoro-toggle" >&2; exit 2 ;;
     esac
   '';
 in
