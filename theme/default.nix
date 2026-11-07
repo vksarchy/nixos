@@ -7,11 +7,12 @@
 #   "gruvbox-material"  warm grey, cream text, green/yellow/orange accents
 #   "tokyo-night"       the previous dark blue theme
 #   "tokyo-night-storm" the same theme on a lighter slate-blue background
+#   "oxocarbon"         neutral near-black, bright blue/green/purple accents
 #
 # Noctalia keeps its palette choice in its own runtime state, so after a
 # rebuild that changes the theme, also run (with the theme's display name):
 #   noctalia msg color-scheme-set custom "Tokyo Night Storm"
 let
-  active = "tokyo-night-storm";
+  active = "oxocarbon";
 in
 import (./. + "/${active}.nix")

@@ -99,10 +99,12 @@ in
       };
       # Follows the desktop theme switch in theme/default.nix.  A theme that
       # ships several variants under one colorscheme (tokyonight) names the one
-      # it means in nvimSettings; the rest leave it unset.
+      # it means in nvimSettings; the rest leave it unset. Only passed when set:
+      # some colorschemes (oxocarbon) have no settings option at all.
       colorschemes.${(import ../theme).nvim} = {
         enable = true;
-        settings = (import ../theme).nvimSettings or { };
+      } // lib.optionalAttrs ((import ../theme) ? nvimSettings) {
+        settings = (import ../theme).nvimSettings;
       };
       plugins = {
         nix.enable = true;
