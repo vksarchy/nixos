@@ -14,6 +14,15 @@
     extension = "enkia.tokyo-night"; # pkgs.vscode-extensions.<publisher>.<name>
     theme = "Tokyo Night Storm"; # workbench.colorTheme
   };
+  # Zed. Tokyo Night is not one of Zed's built-in themes, so `extension` is the
+  # id in zed-industries/extensions (home/zed.nix feeds it to
+  # auto_install_extensions) and `theme` is the display name that extension
+  # gives this variant -- one of "Tokyo Night", "Tokyo Night Light",
+  # "Tokyo Night Storm", "Tokyo Night Moon".
+  zed = {
+    extension = "tokyo-night";
+    theme = "Tokyo Night Storm";
+  };
   herdr = "tokyo-night"; # herdr built-in base; colors below override it
 
   colors = {
@@ -37,6 +46,6 @@
     # Which of the above play the lead roles.
     accent = "#7aa2f7"; # blue: focus, active workspace
     accent2 = "#7dcfff"; # cyan: second stop of gradients
-    accent3 = "#bb9af7"; # purple: matches, hover
+    accent3 = "#9ece6a"; # green: matches, hover
   };
 }

@@ -13,6 +13,10 @@
     extension = "enkia.tokyo-night";
     theme = "Tokyo Night"; # the night variant, as above; "Tokyo Night Storm" is the lighter one
   };
+  zed = {
+    extension = "tokyo-night"; # the same extension carries both variants
+    theme = "Tokyo Night"; # the night variant, as above
+  };
   herdr = "tokyo-night";
 
   colors = {
