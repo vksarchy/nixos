@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   hostName,
@@ -9,6 +10,9 @@ let
   # "docs" rather than "rust" in the path is nixpkgs' own layout for this
   # output, not a typo.
   rustDocs = "${pkgs.rustPackages.rustc-unwrapped.doc}/share/doc/docs/html";
+
+  chattr = lib.getExe' pkgs.e2fsprogs "chattr";
+  histFile = config.programs.zsh.history.path;
 in
 {
   programs.direnv = {
@@ -41,6 +45,10 @@ in
       pu = "phone-umount";
       pp = "phone-pull";
       cdn = "cd ~/nixos";
+      # herdr is launched by hand, on purpose: there is no auto-attach in
+      # initContent any more.  Plain `hr` uses herdr's single default
+      # session, so two terminals running it mirror the same view -- for a
+      # session of its own per workspace, `herdr --session <name>`.
       hr = "herdr";
       psphone = "phone-status";
       lg = "lazygit";
@@ -102,14 +110,6 @@ in
 
     };
     initContent = lib.mkMerge [
-      # Auto-tmux per niri workspace — disabled in favour of herdr.
-      # (lib.mkOrder 100 ''
-      #   if [ -z "$TMUX" ]; then
-      #     ws=$(niri msg focused-window 2>/dev/null | grep "Workspace ID:" | awk '{print $NF}')
-      #     [ -z "$ws" ] && ws="tty"
-      #     exec tmux new-session -A -s "ws-$ws"
-      #   fi                '')
-
       (lib.mkOrder 500 ''
         # fzf keybindings: Ctrl-T (files), Ctrl-R (history), Alt-C (cd)
         source "${pkgs.fzf}/share/fzf/key-bindings.zsh"
@@ -194,7 +194,13 @@ in
         # where an exiting shell rewrote the file from scratch, but it cannot
         # help here: appends land *past* the hole instead of overwriting it, so
         # the damage is permanent until something removes it.  Hit on
-        # 2026-11-04 and again on 2026-11-06.
+        # 2026-11-04, 2026-11-06 and 2026-11-08.
+        #
+        # This block is now only the fallback: home.activation.syncZshHistory
+        # below stops the hole from forming in the first place.  Keep both --
+        # the attribute is per-inode and per-filesystem, so anything that
+        # replaces the file or moves it off ext4 silently drops it, and a
+        # history file that is already damaged still has to be repaired once.
         #
         # NUL is never valid inside a history entry, so deleting the run is
         # lossless for every line that did survive, and it rejoins the lines on
@@ -209,12 +215,20 @@ in
           local -i size=$(wc -c < $HISTFILE) kept=$(tr -d '\000' < $HISTFILE | wc -c)
           (( size > kept )) || return 0
 
+          # Create and mark the replacement before filling it.  S_SYNC (see
+          # home.activation.syncZshHistory below) is a property of the inode,
+          # not of the path, so the mv drops it -- and a repaired history file
+          # that has silently lost its protection is exactly the file the next
+          # power cut puts a fresh hole in.  command rm, because `rm` is
+          # aliased to trash and that alias happens to be defined after this
+          # block today only by accident of ordering.
           local tmp=$HISTFILE.scrub.$$
-          if tr -d '\000' < $HISTFILE > $tmp && chmod 600 $tmp; then
+          : > $tmp && chmod 600 $tmp && ${chattr} +S $tmp 2>/dev/null
+          if tr -d '\000' < $HISTFILE > $tmp; then
             mv -f $tmp $HISTFILE
             print -ru2 -- "zsh: dropped $(( size - kept )) NUL bytes from $HISTFILE (unclean shutdown)"
           else
-            rm -f $tmp
+            command rm -f $tmp
           fi
         }
       '')
@@ -255,4 +269,27 @@ in
       ];
     };
   };
+
+  # ── Why ~/.zsh_history stopped growing NUL holes ──────────────────────────
+  # The scrub in initContent above repairs the damage after a crash, and loses
+  # whatever the hole ate.  This is the other half: ext4's S_SYNC attribute
+  # ("chattr +S") makes every write to this one file synchronous, so a
+  # completed append is on disk before write() returns and a power cut can no
+  # longer leave an allocated-but-unwritten range behind it.
+  #
+  # Per-file rather than mounting /home with `sync`: history is a few dozen
+  # bytes per command, so this buys one flush per prompt on one inode instead
+  # of a synchronous filesystem.  ext2/3/4 only -- chattr fails on tmpfs, zfs
+  # and btrfs, which is why the failure is a warning and not an error; the
+  # scrub above is what keeps those hosts working.
+  home.activation.syncZshHistory = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    # touch, not just a test: on a fresh machine zsh has not written it yet,
+    # and the attribute has to be on the inode before the first append.
+    # chattr +S is idempotent, so there is nothing to check for first.
+    touch ${histFile}
+    chmod 600 ${histFile}
+    ${chattr} +S ${histFile} 2>/dev/null || echo \
+      "warning: could not set +S on ${histFile}; history survives a crash" \
+      "only via the NUL scrub in .zshrc" >&2
+  '';
 }
