@@ -149,8 +149,10 @@ in
       font-family = ${(import ../font).mono.name}
     '';
     # Lives here, next to the Alt+Space binding, so every niri host gets it;
-    # without it fuzzel falls back to its bright default colours.
+    # without it fuzzel falls back to its bright default colours.  font= has
+    # to stay above [colors], or fuzzel reads it as a colour key and errors.
     "fuzzel/fuzzel.ini".text = builtins.readFile ../config/fuzzel/fuzzel.ini + ''
+      font=${(import ../font).mono.name}:size=12
 
       [colors]
       background=${fz c.bg}
