@@ -1,5 +1,17 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  osConfig,
+  ...
+}:
 let
+  # Chromium is the default browser, but potato turns it off
+  # (modules/browser.nix: "heavy on a Broadwell laptop"), so point the web
+  # handlers at whichever browser the host actually installs.
+  browser = osConfig.workstation.browser;
+  browserDesktop =
+    if browser.enable && browser.chromium then "chromium-browser.desktop" else "firefox.desktop";
+
   imageTypes = [
     "image/jpeg"
     "image/png"
@@ -29,8 +41,9 @@ in
   };
 
   # Taking over mimeapps.list means home-manager now owns the whole file, so
-  # the associations Firefox and Claude Code had written into it by hand are
-  # restated here; otherwise they would only survive in mimeapps.list.backup.
+  # the associations the browser and Claude Code had written into it by hand
+  # are restated here; otherwise they would only survive in
+  # mimeapps.list.backup.
   xdg.mimeApps = {
     enable = true;
     defaultApplications =
@@ -46,7 +59,7 @@ in
         "application/xhtml+xml"
         "application/x-extension-xhtml"
         "application/x-extension-xht"
-      ] (_: "firefox.desktop")
+      ] (_: browserDesktop)
       // {
         "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
       };

@@ -46,6 +46,12 @@ in
     EDITOR = "nvim";
     VISUAL = "nvim";
     SUDO_EDITOR = "nvim";
+    # xdg-open falls back to $BROWSER when no .desktop file claims a type, and
+    # the default there is x-www-browser, which nothing on these hosts
+    # provides. home/image-viewer.nix sets the matching xdg-mime handler.
+    # Only the hosts that import this file get chromium; potato takes
+    # home/minimal.nix and turns chromium off.
+    BROWSER = "chromium";
     # So `nh os switch` finds this repo instead of /etc/nixos/flake.nix.
     NH_FLAKE = "/home/sid/nixos";
     # nixpkgs' rustc ships no lib/rustlib/src, so rust-analyzer cannot find the
