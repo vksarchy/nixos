@@ -220,7 +220,7 @@ Security tooling: `lynis`, `cryptomator`, `whois`, `dig` (`modules/packages.nix`
 | `programs.tmux` (vi mode, prefix `M-s`, 4 plugins, colemak panes, wl-copy) | `modules/tmux.nix:21` | ✅ true |
 | `workstation.tmux.accent` override (Nord) | `devices/laptop/mactheus/default.nix:22` | ✅ mactheus only |
 | `programs.yazi` (colemak `n/e/i/h`, mpv + OnlyOffice openers) | `modules/yazi.nix:16` | ✅ true |
-| HM `programs.zsh` (completion, autosuggestion, syntax highlighting, oh-my-zsh, ~35 aliases, fzf widgets, auto-tmux per niri workspace) | `home/zsh.nix:10` | ✅ true |
+| HM `programs.zsh` (completion, autosuggestion, syntax highlighting, oh-my-zsh, ~35 aliases, fzf widgets, the `~/.zsh_history` NUL scrub) | `home/zsh.nix:29` | ✅ true |
 | HM `programs.direnv` + `nix-direnv` | `home/zsh.nix:10` | ✅ true |
 | HM `programs.git` (+ `gh auth git-credential` helper) and `programs.starship` | `home/common.nix:23`, `:39` | ✅ true |
 | dev packages: `rustup nodejs python3 cargo gcc rustlings terraform distrobox` | `modules/packages.nix:74` | ✅ |
