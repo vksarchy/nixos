@@ -220,7 +220,9 @@ in
         "rust-analyzer.inlayHints.chainingHints.enable" = true;
         "rust-analyzer.inlayHints.closureReturnTypeHints.enable" = "always";
         "rust-analyzer.inlayHints.lifetimeElisionHints.enable" = "skip_trivial";
-        "rust-analyzer.inlayHints.reborrowHints.enable" = "mutable";
+        # Off for the same reason as in modules/nixvim.nix: adjustment hints show
+        # `(&*x)` where the source says `x`, which misreads as real syntax.
+        "rust-analyzer.inlayHints.reborrowHints.enable" = "never";
 
         "[rust]" = {
           "editor.defaultFormatter" = "rust-lang.rust-analyzer";

@@ -399,7 +399,10 @@ in
                 chainingHints.enable = true;
                 closureReturnTypeHints.enable = "always";
                 lifetimeElisionHints.enable = "skip_trivial";
-                reborrowHints.enable = "mutable";
+                # Off: adjustment hints rewrite the line itself -- `option.trim()` renders
+                # as `(&*option).trim()`, i.e. syntax that is not in the file.  Every
+                # other hint here annotates beside the code; this one replaces it.
+                reborrowHints.enable = "never";
               };
             };
 
