@@ -71,7 +71,7 @@ modules unconditionally and switches them on with `lib.mkDefault`, gating the he
 | `home-manager` | 2026-10-09 | ✅ `nixosModules.home-manager` | `flake.nix:112` |
 | `noctalia` | 2026-10-09 | package only | `modules/niri.nix:36`, lock cmd in `home/niri.nix:18` |
 | `ai-usagebar` | 2026-10-08 | package only | `modules/niri.nix:36` (backs the noctalia bar plugin) |
-| `herdr` | 2026-10-09 | package only | `modules/packages.nix:14` |
+| `herdr` | 2026-10-09 | package only | `modules/packages.nix:14`, config in `home/herdr.nix` |
 | `agenix` | 2026-09-30 | ✅ `nixosModules.default` | `flake.nix:114`; CLI in `modules/packages.nix:12` |
 | `llm-agents` | 2026-10-09 | package only | `modules/ai.nix:29` (`grok`) |
 | `nixvim` | 2026-10-08 | ✅ `nixosModules.nixvim` | imported inside `modules/nixvim.nix:13` |
@@ -221,7 +221,7 @@ Security tooling: `lynis`, `cryptomator`, `whois`, `dig` (`modules/packages.nix`
 | `workstation.tmux.accent` override (Nord) | `devices/laptop/mactheus/default.nix:22` | ✅ mactheus only |
 | `programs.yazi` (colemak `n/e/i/h`, mpv + OnlyOffice openers) | `modules/yazi.nix:16` | ✅ true |
 | HM `programs.zsh` (completion, autosuggestion, syntax highlighting, oh-my-zsh, ~35 aliases, fzf widgets, the `~/.zsh_history` NUL scrub) | `home/zsh.nix:29` | ✅ true |
-| HM `programs.direnv` + `nix-direnv` | `home/zsh.nix:10` | ✅ true |
+| HM `programs.direnv` + `nix-direnv` | `home/zsh.nix:18` | ✅ true |
 | HM `programs.git` (+ `gh auth git-credential` helper) and `programs.starship` | `home/common.nix:23`, `:39` | ✅ true |
 | dev packages: `rustup nodejs python3 cargo gcc rustlings terraform distrobox` | `modules/packages.nix:74` | ✅ |
 | `zennotes` local package (deb → autoPatchelf) | `pkgs/zennotes/default.nix` via `modules/zennotes.nix` | ✅ true |
