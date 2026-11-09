@@ -28,7 +28,7 @@
    e (tap-hold $tap-time $hold-time e lsft)
    i (tap-hold $tap-time $hold-time i lalt)
    o (tap-hold $tap-time $hold-time o lctl)
-   spc (tap-hold $tap-time $hold-time spc @lnum)
+   ret (tap-hold $tap-time $hold-time ret lalt)
 
 ) 
 
@@ -36,7 +36,7 @@
     q    w    f    p    b    j    l    u    y  ;
     a   r    @s  t   g    m   n   e    i    o
     x    c    d    v    z    k    h	  ,    .  /
-    @lnav  lalt  spc  ret   @lsym   @lnum 
+    @lnav  lalt  spc  @ret   @lsym   @lnum 
   )
   
 
@@ -49,7 +49,7 @@
 
 (deflayer sym
   S-1  S-2  S-3  S-4  S-5  S-6   S-7   S-8     S-9     S-0
-  esc   `      [     ]  S-\  S-'   =     -    +   '
+  tab  `      [     ]  S-\  S-'   =     -    +   '
   /    S-`    S-[   S-]  ;  \    S--   S-;  S-.  S-/   
   A-tab A-spc A-C-ret  XX  XX  XX
 ) 
