@@ -26,7 +26,7 @@ flake.nix
 
 Key facts:
 
-- **Three hosts.** They are defined at `flake.nix:157-181`. pro and kar take `baseHmImports` (`flake.nix:95-105`). pot overrides `hmImports` completely (`flake.nix:173-180`): it swaps `home/common.nix` for `home/minimal.nix` and drops steam, greyline and emacs.
+- **Three hosts.** They are defined at `flake.nix:157-181`. pro and kar take `baseHmImports` (`flake.nix:95-105`). pot overrides `hmImports` completely (`flake.nix:173-180`): it swaps `home/common.nix` for `home/minimal.nix` and drops steam and emacs.
 - **One profile.** `modules/profiles/workstation.nix` imports every feature module (`:13-55`) and turns them on with `lib.mkDefault`. Two switches control it: `profile.enable` and `profile.full` (`:57-65`). Device files override what they need.
 - **Option namespace.** Almost everything lives under `workstation.<feature>`. The exceptions are `mount.storagebox` (`modules/storagebox.nix:12`) and the package buckets under `workstation.baseline.packages.*`, which are declared in `modules/packages.nix:131-136` and not in `baseline.nix`.
 - **Two module shapes are in use:**
@@ -223,7 +223,7 @@ These install packages *implicitly*. Do not move them into package lists.
   - `virtualisation.libvirtd`, `hardware.bluetooth`, `hardware.keyboard.qmk` (pro)
 - **Home Manager:**
   - `programs.{home-manager, git, starship, btop, kitty, direnv (+nix-direnv), zoxide, zsh (+oh-my-zsh), ssh}`
-  - `services.{swayidle, emacs, greyline (disabled)}`
+  - `services.{swayidle, emacs}`
   - stylix targets
 
 ### B.4 Dynamic or helper-built references (reported separately)
@@ -363,7 +363,7 @@ home/
 ├── base.nix          # NEW  ← shared part of common.nix + minimal.nix (identity, git, starship, btop,
 │                     #        mpv/zathura config, calibre keys, videos-tidy, toggle-monitor-tv)
 ├── desktop.nix       # ← rest of common.nix (kitty, webapps, woburn scripts), each gated on osConfig
-├── ssh.nix zsh.nix niri.nix image-viewer.nix herdr.nix greyline.nix
+├── ssh.nix zsh.nix niri.nix image-viewer.nix herdr.nix
 └── steam.nix         # changed: gated on osConfig.workstation.gaming.steam; identity lines removed
 ```
 

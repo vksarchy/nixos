@@ -208,7 +208,7 @@ holds all three machines, so not every file affects potato.
 │   ├── zsh.nix                Shell + aliases (SHARED with prometheus/karuppu)
 │   ├── niri.nix               Links niri/ghostty/fuzzel configs, swayidle (SHARED)
 │   ├── image-viewer.nix       feh + default apps (SHARED)
-│   └── common.nix, steam.nix, greyline.nix   NOT used by potato
+│   └── common.nix, steam.nix   NOT used by potato
 ├── config/                    Raw config files that HM symlinks into ~/.config
 │   ├── niri/config.laptop.kdl ★ Potato's niri config (SHARED with prometheus)
 │   ├── ghostty/, fuzzel/, mpv/, zathura/, noctalia/ ...
@@ -222,7 +222,7 @@ holds all three machines, so not every file affects potato.
 
 ### What potato does **not** use
 
-- `home/common.nix`, `home/steam.nix`, `home/greyline.nix`, `modules/emacs/hm.nix`
+- `home/common.nix`, `home/steam.nix`, `modules/emacs/hm.nix`
   (dropped by `hmImports` in `flake.nix`)
 - Every module whose `enable` is false (see [§10](#10-whats-on-potato-right-now)).
   Their files are still *imported*, but importing costs nothing. Only
@@ -259,7 +259,7 @@ From `flake.nix`:
 | `agenix` | Secret encryption | The `agenix` CLI only (no secrets on potato) |
 | `nixard`, `herdr` | Extra CLI tools from GitHub | Installed via `packages.nix` |
 | `ai-usagebar` | CLI for a Noctalia bar plugin | Desktop |
-| `hermes-agent`, `llm-agents`, `greyline`, `flatpaks` | Other machines' features | Imported but disabled on potato |
+| `hermes-agent`, `llm-agents`, `flatpaks` | Other machines' features | Imported but disabled on potato |
 
 ### 5.3 `follows`: why every input says `inputs.nixpkgs.follows`
 

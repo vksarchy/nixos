@@ -29,8 +29,8 @@ It's your only "full" host today, so it's the reference for everything below.
 The two Home Manager differences:
 
 - **No `hmImports` override** in `flake.nix`, so beast gets the full
-  `baseHmImports`: `common.nix`, `zsh.nix`, `niri.nix`, `steam.nix`,
-  `greyline.nix` and emacs.
+  `baseHmImports`: `common.nix`, `zsh.nix`, `niri.nix`, `steam.nix` and
+  emacs.
 - Potato and tomato use the small `minimal.nix` set instead.
 
 What the flake **doesn't** have yet is anything for a **discrete GPU**.
@@ -264,7 +264,7 @@ Create `devices/desktop/beast/default.nix`:
 ```nix
 beast = mkWorkstation {
   deviceModule = ./devices/desktop/beast/default.nix;
-  # no hmImports: full baseHmImports (steam.nix, greyline, emacs, ...)
+  # no hmImports: full baseHmImports (steam.nix, emacs, ...)
 };
 ```
 

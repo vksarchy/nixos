@@ -242,7 +242,7 @@ tomato = mkWorkstation {
 ```
 
 **Why `hmImports`:** without it, tomato gets `baseHmImports` (steam, kitty,
-emacs, greyline, ...). The NixOS-side toggles don't turn those Home Manager
+emacs, ...). The NixOS-side toggles don't turn those Home Manager
 modules off, so this list is what keeps the user environment small.
 
 ### 5b. `home/niri.nix`: laptop or desktop niri config

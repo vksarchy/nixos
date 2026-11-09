@@ -329,26 +329,6 @@
         "type": "gitlab"
       }
     },
-    "greyline": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ]
-      },
-      "locked": {
-        "lastModified": 1790321143,
-        "narHash": "sha256-5BVwhG/BlWc9WtvimZqdhPRYp/YM1snpVVinlEG8dcQ=",
-        "owner": "cothinking-dev",
-        "repo": "greyline",
-        "rev": "3953b1c4377db1672e15fd94d591f408bcf4c801",
-        "type": "github"
-      },
-      "original": {
-        "owner": "cothinking-dev",
-        "repo": "greyline",
-        "type": "github"
-      }
-    },
     "herdr": {
       "inputs": {
         "nixpkgs": [
@@ -639,7 +619,6 @@
         "agenix": "agenix",
         "ai-usagebar": "ai-usagebar",
         "flatpaks": "flatpaks",
-        "greyline": "greyline",
         "herdr": "herdr",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager",

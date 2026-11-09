@@ -24,7 +24,7 @@ flake.nix
     ├── hermes-agent.nixosModules.default
     └── home-manager.users.sid.imports = baseHmImports
         ├── home/common.nix   home/zsh.nix   home/niri.nix
-        ├── home/steam.nix    home/greyline.nix
+        ├── home/steam.nix
         └── modules/emacs/hm.nix
 ```
 
@@ -63,7 +63,7 @@ modules unconditionally and switches them on with `lib.mkDefault`, gating the he
 
 ## 2. Inventory
 
-### 2.0 Flake inputs — all 13 are genuinely used
+### 2.0 Flake inputs — all 12 are genuinely used
 
 | Input | Locked | Imported as a module? | Used where |
 |---|---|---|---|
@@ -78,7 +78,6 @@ modules unconditionally and switches them on with `lib.mkDefault`, gating the he
 | `hermes-agent` | 2026-10-09 | ✅ `nixosModules.default` | `flake.nix:116`; configured in `modules/hermes.nix` |
 | `nixard` | **2026-06-13** | package only | `modules/packages.nix:13` |
 | `stylix` | 2026-10-02 | ✅ `nixosModules.stylix` | `flake.nix:115`; configured `modules/niri.nix:22`, `home/niri.nix:47` |
-| `greyline` | 2026-09-25 | ✅ HM module | `home/greyline.nix:6` — **module imported, service `enable = false`** |
 | `flatpaks` | 2026-10-05 | ✅ `nixosModules.default` | `flake.nix:113`; configured `modules/flatpak.nix` |
 
 No unused inputs. `nixard` is the only stale pin (~4 months behind the rest).
@@ -182,7 +181,7 @@ Security tooling: `lynis`, `cryptomator`, `whois`, `dig` (`modules/packages.nix`
 | Marshall Woburn II A2DP-source-only wireplumber rule | `home/common.nix:96` → `config/wireplumber/51-woburn-a2dp.conf` | ✅ |
 | `connect-woburn` / `disconnect-woburn` / `toggle-audio-sink` scripts | `home/common.nix:130-141` | ✅ |
 
-### 2.6 Desktop & theming — 22 items
+### 2.6 Desktop & theming — 21 items
 
 | Item | File | Evaluated |
 |---|---|---|
@@ -205,7 +204,6 @@ Security tooling: `lynis`, `cryptomator`, `whois`, `dig` (`modules/packages.nix`
 | HM `xdg.configFile` × 9 (starship, eza, fuzzel, fastfetch, mpv, yt-dlp, wireplumber, zathura, icon) | `home/common.nix:86` | ✅ |
 | HM `xdg.configFile` × 4 (niri config + noctalia.kdl + ghostty + bar script) | `home/niri.nix:22` | ✅ |
 | HM `xdg.desktopEntries` (WhatsApp, YouTube web apps) | `home/common.nix:105` | ✅ |
-| HM `services.greyline` (world-map wallpaper) | `home/greyline.nix:12` | ❌ **`enable = false` on all hosts** |
 | `future-cursors` local package | `pkgs/future-cursor.nix` via `modules/packages.nix:10` | ✅ |
 | `services.libinput`, `services.upower`, `services.power-profiles-daemon` | `modules/baseline.nix:110-112` | ✅ true |
 | `services.pipewire` (+`pulse`, +`alsa`) | `modules/baseline.nix:113` | ✅ true |
@@ -365,21 +363,18 @@ Ordered by how misleading each one is:
    zsh, so the bash login path is not used. It also redundantly re-declares `home.username`,
    `home.homeDirectory`, `home.stateVersion` and `programs.home-manager.enable`, all already set in
    `home/common.nix`.
-7. **greyline is fetched and imported but disabled.** `home/greyline.nix:12` has `enable = false`
-   on every host; evaluated `services.greyline.enable` → **false**. The input, its lock entry and
-   its HM module are all carried for nothing until you flip it.
-8. **Ollama runs on prometheus for no consumer.** `services.ollama` is on with `qwen2.5:3b`
+7. **Ollama runs on prometheus for no consumer.** `services.ollama` is on with `qwen2.5:3b`
    preloaded (`devices/laptop/prometheus/default.nix:53`), but its only declared consumer is
    `workstation.stt.cleanup`, which is **false** (`:152`). This is the 14 GiB host with documented
    OOM kills and 79 % disk use; the model is ~2 GB on disk plus a resident service.
-9. **Zathura config deployed where zathura is not installed.** `home/common.nix:101` writes
+8. **Zathura config deployed where zathura is not installed.** `home/common.nix:101` writes
    `~/.config/zathura/zathurarc` on all three hosts, but `workstation.books.enable` is true only on
    prometheus — the profile never defaults `books` on, so karuppu and mactheus get the config and no
    binary.
-10. **`modules/retroshare.nix` is not RetroShare.** It configures Syncthing; its option description
-    reads `"Syncthing RetroArch share & Vault sync"` (RetroArch, in a module named retroshare, for
-    an Obsidian vault). Pure naming debt, but it is the one module whose name tells you nothing
-    true about it.
+9. **`modules/retroshare.nix` is not RetroShare.** It configures Syncthing; its option description
+   reads `"Syncthing RetroArch share & Vault sync"` (RetroArch, in a module named retroshare, for
+   an Obsidian vault). Pure naming debt, but it is the one module whose name tells you nothing
+   true about it.
 
 ### P4 — Duplicated config that could be consolidated
 

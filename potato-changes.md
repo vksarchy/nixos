@@ -54,8 +54,8 @@ Total for tracked files: 7 files, +188 / −18 lines.
 **What:** a host can now **replace** the Home Manager module list. Before this,
 it could only **add** to it.
 
-**Why:** `baseHmImports` always pulls in `common.nix`, `steam.nix`,
-`greyline.nix` and the emacs HM module. Turning off `gaming` or `emacs` on the
+**Why:** `baseHmImports` always pulls in `common.nix`, `steam.nix` and the
+emacs HM module. Turning off `gaming` or `emacs` on the
 NixOS side doesn't remove those Home Manager modules. They'd still install
 Steam's gamescope autostart, kitty, wireplumber tweaks and so on. Replacing the
 list is the only way to keep a light host's user environment light.
@@ -77,7 +77,7 @@ potato = mkWorkstation {
 ```
 
 **What:** potato gets a minimal Home Manager set: a small base, your zsh setup,
-and niri + noctalia. It doesn't get steam, greyline or emacs.
+and niri + noctalia. It doesn't get steam or emacs.
 
 The comment above `nixosConfigurations` was also reworded. It used to say
 "Only prometheus now".
