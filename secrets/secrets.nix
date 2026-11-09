@@ -28,6 +28,17 @@ let
   # sid's user key on potato, so `agenix -e deepseek-key.age` works from here.
   sidPotato = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOWwmLQ7ams6qLx2SLF1NkWPKI7/rRZb4hYt/iOsiAqA sid@nixos";
 
+  # tomato took over as the daily driver while prometheus is out of reach.
+  # Deliberately NOT in allHosts/allUsers below: every existing .age file is
+  # encrypted to prometheus only, and with that laptop unreachable there is no
+  # identity left that can `agenix --rekey` them. Listing tomato as a recipient
+  # of a file nobody can re-encrypt would be a claim the .age bytes do not
+  # back. So tomato gets its own secrets, encrypted from here, instead.
+  tomato = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM6OTmbfqkCNaxfb2bX0rDPEQ6vYGdAsa/60ZC/Y28Go root@tomato";
+
+  # sid's user key on tomato, so `agenix -e` works from this machine.
+  sidTomato = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII8eaazhPoY34HVW5kRjpkXPiz267oRcBVkyJ0OFdRL5 sid@tomato";
+
   # karuppu (desktop/gaming) is installed from this repo but is NOT a
   # recipient yet, which is deliberate: its host key does not exist until
   # `nixos-install` has generated one, so it cannot be listed before the
@@ -62,6 +73,15 @@ in
   # Env-format secret (DEEPSEEK_API_KEY=... per line) for Hermes, which has no
   # *_API_KEY_FILE support and merges environmentFiles into its .env.
   "hermes-env.age".publicKeys = allHosts ++ allUsers;
+
+  # tomato's own copy of the Hermes env file. A separate secret rather than
+  # another recipient on hermes-env.age above, because that one cannot be
+  # rekeyed any more (see the note on `tomato`). Same content, encrypted to
+  # tomato -- so prometheus keeps decrypting hermes-env.age untouched.
+  "hermes-env-tomato.age".publicKeys = [
+    tomato
+    sidTomato
+  ];
 
   # Raw DeepSeek key for howcopy, read via HOWCOPY_DEEPSEEK_API_KEY_FILE
   # (home/zsh.nix exports the path when /run/agenix/deepseek-key exists).
