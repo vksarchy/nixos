@@ -69,8 +69,14 @@ let
 in
 mov-cli.overridePythonAttrs (old: {
   # chafa draws the thumbnails in the fzf menu (`preview = true` in the config).
+  # One list element per argv word: makeWrapperArgs is passed to wrapProgram as
+  # a quoted bash array, so "--prefix PATH : <path>" as a single string arrives
+  # as one argument and makeWrapper dies on it.
   makeWrapperArgs = old.makeWrapperArgs ++ [
-    "--prefix PATH : ${chafa}/bin"
+    "--prefix"
+    "PATH"
+    ":"
+    "${chafa}/bin"
   ];
   propagatedBuildInputs = old.propagatedBuildInputs ++ [
     jellyplex
