@@ -147,6 +147,7 @@
       diagnostics = {
         enable = true;
         smartmontools = true;
+        wireshark = false; # Qt GUI; this host had it off via apps = false
       };
 
       baseline.packages = {

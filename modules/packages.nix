@@ -174,7 +174,6 @@ let
     cliamp
     wordbook
     antigravity-fhs
-    wireshark
   ];
 
 in
