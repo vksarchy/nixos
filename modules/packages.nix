@@ -15,10 +15,6 @@ let
     rsync
     lazygit
     claude-code
-    # Alongside claude-code rather than in appsPackages with opencode: this is
-    # part of the everyday CLI set, so it lands on light hosts too (potato has
-    # apps off and has to cherry-pick opencode by hand).
-    codex
     zip
     fzf
     fd
