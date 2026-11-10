@@ -157,7 +157,6 @@ let
     opencode
     upiano
     zoom-us
-    reddit-tui
     figma-linux
     superfile
     speedread
@@ -174,8 +173,8 @@ let
     pantheon.elementary-mail
     cliamp
     wordbook
-    julius
     antigravity-fhs
+    wireshark
   ];
 
 in
