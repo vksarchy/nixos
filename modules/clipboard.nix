@@ -80,7 +80,6 @@ in
         "footclient"
         "Alacritty"
         "kitty"
-        "org.wezfurlong.wezterm"
         "org.kde.konsole"
         "xterm"
         # Emacs: Ctrl+C is the prefix key.  C-S-c / C-S-v are bound to
