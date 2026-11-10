@@ -93,17 +93,6 @@ in
     };
   };
 
-  programs.kitty = {
-    enable = false;
-    settings = {
-      font_family = (import ../font).mono.name;
-      font_size = 14;
-      cursor_trail = 3;
-      cursor_trail_decay = "0.1 0.4";
-      cursor_trail_start_threshold = 2;
-    };
-  };
-
   xdg.configFile = {
     "starship.toml".source = ../config/starship/starship.main.toml;
     "eza/theme.yml".source = ../config/eza/eza.main.yml;

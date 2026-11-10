@@ -199,7 +199,6 @@ Security tooling: `lynis`, `cryptomator`, `whois`, `dig` (`modules/packages.nix`
 | `hardware.keyboard.qmk` | `devices/laptop/prometheus/default.nix:39` | ✅ prometheus only |
 | `hardware.graphics` + `enable32Bit` + `[vulkan-tools rocmPackages.clr]` | `devices/{laptop/prometheus,desktop/karuppu}/default.nix` | ✅ |
 | HM `services.swayidle` — 180 s lock + before-sleep lock | `home/niri.nix:33` | ✅ true |
-| HM `programs.kitty` (SauceCodePro NF 14, cursor trail) | `home/common.nix:52` | ✅ true |
 | HM `programs.btop` (tokyo-night) | `home/common.nix:43` | ✅ true |
 | HM `xdg.configFile` × 9 (starship, eza, fuzzel, fastfetch, mpv, yt-dlp, wireplumber, zathura, icon) | `home/common.nix:86` | ✅ |
 | HM `xdg.configFile` × 4 (niri config + noctalia.kdl + ghostty + bar script) | `home/niri.nix:22` | ✅ |
