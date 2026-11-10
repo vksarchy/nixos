@@ -95,6 +95,7 @@
         ./home/steam.nix
         ./home/image-viewer.nix
         ./home/herdr.nix
+        ./home/zellij.nix
         ./home/vscodium.nix
         ./home/zed.nix
         ./modules/emacs/hm.nix
@@ -179,6 +180,7 @@
             ./home/niri.nix
             ./home/image-viewer.nix
             ./home/herdr.nix
+            ./home/zellij.nix
           ];
         };
       };
