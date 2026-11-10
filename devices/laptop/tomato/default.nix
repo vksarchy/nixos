@@ -29,6 +29,33 @@
       "vm.page-cluster" = 0;
     };
 
+    # No battery here either, so the charger alone covers load spikes and the
+    # machine hard-cuts when it can't -- it did so at 08:24:51 on 2026-11-10,
+    # mid `nh os switch`, with no shutdown sequence in the journal at all.
+    # Same failure potato has, same remedy: builds one at a time at idle
+    # priority, so a switch can never put all four cores under load.
+    #
+    # Unlike potato, the RAPL half of that fix does NOT transfer. Zen exposes
+    # /sys/class/powercap/intel-rapl:0 with energy_uj only -- there are no
+    # constraint_*_power_limit_uw files to write, so the package cannot be
+    # capped from sysfs on this chip. Boost is the one power lever it has:
+    # the acpi-cpufreq table tops out at 2.1 GHz (2100/1700/1400 MHz) and
+    # everything above it, up to 3.7 GHz, is the boost range -- cores were
+    # observed at 2.77 GHz under build load. Turning boost off holds the
+    # package near its base draw without touching the governor.
+    nix = {
+      settings = {
+        max-jobs = 1;
+        cores = 2;
+        max-substitution-jobs = 2;
+      };
+      daemonCPUSchedPolicy = "idle";
+      daemonIOSchedClass = "idle";
+    };
+    systemd.tmpfiles.rules = [
+      "w /sys/devices/system/cpu/cpufreq/boost - - - - 0"
+    ];
+
     workstation = {
       profile.enable = true;
 
