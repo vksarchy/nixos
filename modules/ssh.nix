@@ -21,6 +21,8 @@ in
     };
     users.users."sid".openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFCDegudlss7m+Xuw8ejEjpvjkZ+Xo8lO6qWGS3sBTrY vks@tutamail.com"
+      # omarchy -> tomato, added 2026-11-10
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINbKZqqHlIkwaLAzr0TjI1zN96N4QzPJKZpUy0Vz5e2d omarchy->tomato"
     ];
     networking.firewall.allowedTCPPorts = [ 22 ];
   };
