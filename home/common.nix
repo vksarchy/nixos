@@ -159,6 +159,17 @@ in
     };
   };
 
+  # Rust links through cc -> GNU ld by default.  clang driving lld is the
+  # faster pair (packages in modules/packages.nix -> rustToolchain/dev).
+  # Cargo reads $CARGO_HOME/config.toml, not XDG_CONFIG_HOME, so this is
+  # home.file rather than xdg.configFile.  A project-local .cargo/config.toml
+  # wins over this one, and `nix build` never reads either (HOME is
+  # /homeless-shelter in the sandbox), so derivation hashes are untouched.
+  home.file.".cargo/config.toml".text = ''
+    [target.x86_64-unknown-linux-gnu]
+    rustflags = ["-C", "linker=clang", "-C", "link-arg=-fuse-ld=lld"]
+  '';
+
   home.file.".local/bin/webapp" = {
     source = ../scripts/webapp;
     executable = true;

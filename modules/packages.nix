@@ -126,6 +126,11 @@ let
       nodejs
       python3
       gcc # cc is Rust's default linker; without it even `cargo new` + run fails
+      # clang drives lld, which is much faster than the default GNU ld.  The
+      # global ~/.cargo/config.toml from home/common.nix selects the pair;
+      # gcc stays for everything whose build scripts assume it.
+      clang
+      lld
       terraform
       distrobox
     ]
