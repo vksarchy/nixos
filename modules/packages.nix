@@ -122,10 +122,15 @@ let
       nodejs
       python3
       gcc # cc is Rust's default linker; without it even `cargo new` + run fails
-      # clang drives lld, which is much faster than the default GNU ld.  The
-      # global ~/.cargo/config.toml from home/common.nix selects the pair;
+      # clang drives the linker; the global ~/.cargo/config.toml from
+      # home/common.nix picks which one.  Currently mold, which is faster
+      # again than lld on the link-heavy incremental rebuild that dominates
+      # `cargo run` -- it threads the whole link rather than just parts of it.
       # gcc stays for everything whose build scripts assume it.
       clang
+      mold
+      # Kept alongside mold: clang resolves -fuse-ld=<name> off PATH, so any
+      # project whose own .cargo/config.toml still asks for lld needs it here.
       lld
       terraform
       distrobox
