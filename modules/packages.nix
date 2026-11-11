@@ -8,6 +8,31 @@
 let
   cfg = config.workstation.baseline.packages;
   future-cursors = pkgs.callPackage ../pkgs/future-cursor.nix { };
+
+  # antigravity-ide 2.5.5 bundles its Go language server together with the
+  # self-signed localhost certificate the IDE uses to talk to it
+  # (extensions/antigravity/dist/languageServer/cert.pem), and that cert's
+  # notAfter is 2026-11-03.  Since that date every agent run dies on the
+  # first gRPC call -- "LS check error: [internal] certificate has expired"
+  # in the extension log, "Agent execution terminated due to error" in the
+  # agent panel -- for every model, because it never gets as far as the
+  # model.  The cert is baked into both the server binary and the client's
+  # CA file, so there is nothing to fix from the outside.  2.6.0 drops the
+  # Go language server altogether (the agent runs in-process out of
+  # resources/app/out/jetskiAgent) and ships no certificate at all, so pin
+  # its tarball -- x86_64-linux, the only platform this config builds for --
+  # until nixpkgs moves past 2.5.5, then drop this.  The FHS wrapper around
+  # it still carries the name antigravity-ide-2.5.5: vscode/generic.nix names
+  # that one from its own `version` argument rather than from finalAttrs, so
+  # the override cannot reach it.  Cosmetic -- the wrapper execs the 2.6.0
+  # store path.
+  antigravity-ide = pkgs.antigravity-ide.overrideAttrs {
+    version = "2.6.0";
+    src = pkgs.fetchurl {
+      url = "https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity/stable/2.6.0-5526304964083712/linux-x64/Antigravity%20IDE.tar.gz";
+      hash = "sha256-sGCnx2eRA7K2GXUvjuejCI3SQafSB9QxGXS1bqb5Q1Y=";
+    };
+  };
   toolsPackages = with pkgs; [
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.nixard.packages.${pkgs.stdenv.hostPlatform.system}.default
@@ -174,7 +199,8 @@ let
     pantheon.elementary-mail
     cliamp
     wordbook
-    antigravity-fhs
+    exercise-timer
+    antigravity-ide.fhs
   ];
 
 in
