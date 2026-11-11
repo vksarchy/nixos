@@ -16,6 +16,18 @@ let
   system = pkgs.stdenv.hostPlatform.system;
   noctalia = lib.getExe inputs.noctalia.packages.${system}.default;
 
+  # rusqlite 0.41 asks libsqlite3-sys for its vendored SQLite weakly
+  # (`libsqlite3-sys?/bundled`) while declaring that dependency optional only
+  # for wasm targets, so on x86_64 the feature never reaches it: the crate
+  # links the *system* libsqlite3 instead of the copy ai-usagebar's Cargo.toml
+  # thinks it bundles. Upstream's package.nix carries no sqlite (it never
+  # needed one), so both binaries die at link time with `cannot find
+  # -lsqlite3`. Hand it the library until upstream moves off that rusqlite.
+  ai-usagebar = inputs.ai-usagebar.packages.${system}.default.overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.pkg-config ];
+    buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.sqlite ];
+  });
+
   # One front door for the shell, so niri binds and swayidle don't hardcode
   # noctalia's IPC. Absolute paths: swayidle's unit only has bash on PATH.
   shellctl = pkgs.writeShellScriptBin "shellctl" ''
@@ -67,7 +79,7 @@ in
       shellctl
       inputs.noctalia.packages.${system}.default
       # The ai-usagebar bar plugin runs this CLI; it must be on the shell's PATH.
-      inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default
+      ai-usagebar
       xwayland-satellite
       swayimg
       nemo
