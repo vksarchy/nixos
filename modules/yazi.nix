@@ -204,6 +204,15 @@ in
               run = "noop";
               desc = "Disabled (o)";
             }
+            # Alt+U jumps to the videos library.  Under niri this key is
+            # grabbed compositor-side (config/niri/config.*.kdl spawns
+            # `ghostty -e yazi ~/Videos`), so the binding below only ever fires
+            # when yazi runs outside niri -- a tty or an SSH session.
+            {
+              on = "<A-u>";
+              run = "cd ~/Videos";
+              desc = "Go to Videos";
+            }
           ];
         };
       };

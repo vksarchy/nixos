@@ -180,7 +180,8 @@ binds {
     Alt+D hotkey-overlay-title="Emacs frame" { spawn-sh "emacsclient -c -a ''"; }
     // Mod+M { spawn "/run/current-system/sw/bin/feishin"; }
        Mod+Space { spawn-sh "noctalia msg settings-toggle"; }
-    Alt+U { spawn-sh "ghostty -e yazi"; }
+    // Alt+U opens yazi in ~/Videos (where `ytv` drops its rips).
+    Alt+U { spawn-sh "ghostty -e yazi ~/Videos"; }
     Ctrl+Alt+F { spawn "nemo"; }
     Mod+Shift+B { spawn-sh "ghostty --class=com.mitchellh.ghostty.btop -e btop"; }
     Alt+W {spawn "/home/sid/.local/bin/webapp" "whatsapp" "https://web.whatsapp.com";}

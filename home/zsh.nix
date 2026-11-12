@@ -34,17 +34,17 @@ in
     autocd = true;
     shellAliases = {
       ls = "eza";
-      tm = "tmux";
       nv = "nvim";
+      zz = "zellij";
+      mu = "termusic";
       whereami = "echo ${hostName}";
       battery-health = "upower -i /org/freedesktop/UPower/devices/battery_BAT0";
-      lh = "lazyssh";
-      ya = "yazi";
       # Android USB: mount MTP → yazi; bulk pull via ADB
       pm = "phone-mount";
       pu = "phone-umount";
       pp = "phone-pull";
       cdn = "cd ~/nixos";
+      cdr = "cd ~/rust";
       # herdr is launched by hand, on purpose: there is no auto-attach in
       # initContent any more.  Plain `hr` uses herdr's single default
       # session, so two terminals running it mirror the same view -- for a
@@ -52,7 +52,9 @@ in
       hr = "herdr";
       psphone = "phone-status";
       lg = "lazygit";
-
+      lh = "lazyssh";
+      ya = "yazi";
+      nf = "nvim $(fzf --preview 'cat {}')";
       # Offline Rust docs.  Worth preferring over the website while learning:
       # these match the installed rustc exactly, they work on a train, and
       # `ruststd` is the page you should end up on several times an hour.
@@ -60,12 +62,11 @@ in
       ruststd = "xdg-open ${rustDocs}/std/index.html";
       rustex = "xdg-open ${rustDocs}/rust-by-example/index.html";
       rustdocs = "xdg-open ${rustDocs}/index.html";
-      nf = "nvim $(fzf --preview 'cat {}')";
       port_forward = "while true ; do date ; natpmpc -a 1 0 udp 60 -g 10.2.0.1 && natpmpc -a 1 0 tcp 60 -g 10.2.0.1 || { echo -e 'ERROR with natpmpc command \a' ; break ; } ; sleep 45 ; done";
 
       # rebuild the machine you're currently on
       nre = "nh os switch .#${hostName}";
-      re = "sudo nixos-rebuild switch --flake .#${hostName}";
+      # re = "sudo nixos-rebuild switch --flake .#${hostName}";
 
       # Only one host left, so `nre`/`re` above already cover it. Named
       # per-host aliases come back if a second machine does.
@@ -95,7 +96,6 @@ in
 
       ha = "hledger add";
       py = "python3";
-      rm = "trash";
 
       # PDF → Markdown (loads Documents/Dev-Projects/pdftomd env via direnv; works from any cwd)
       pdfmd = "direnv exec $HOME/Documents/Dev-Projects/pdftomd pdfmd";

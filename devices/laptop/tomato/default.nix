@@ -98,6 +98,17 @@
       # in ~/.local/share/bottles, which this does not touch.
       gaming.bottles = false;
 
+      # Windows 11 guest, same declarative domain as prometheus (see
+      # windows-vm.md). 4G rather than the 6G default: this box has ~6.7G of
+      # RAM in total. Windows was installed unattended on 2026-11-12, so the
+      # install ISO is no longer attached.
+      virtualization.windowsVm = {
+        enable = true;
+        memoryMb = 4096;
+        isoPath = null;
+        guestToolsFromNixpkgs = true;
+      };
+
       # ── Hermes: AI agent gateway ──
       # Reads its DeepSeek key from tomato's own agenix secret, declared at the
       # bottom of this file. Not prometheus's hermes-env.age: that one is

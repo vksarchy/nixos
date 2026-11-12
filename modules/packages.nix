@@ -183,7 +183,6 @@ let
     opencode
     upiano
     zoom-us
-    figma-linux
     superfile
     speedread
     epy
@@ -192,7 +191,6 @@ let
     freetube
     spotify
     shellcheck
-    cryptomator
     inxi
     wiki-tui
     gnome-maps
@@ -200,7 +198,6 @@ let
     cliamp
     wordbook
     exercise-timer
-    antigravity-ide.fhs
   ];
 
 in

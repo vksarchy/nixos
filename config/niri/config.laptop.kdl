@@ -226,7 +226,8 @@ binds {
     Alt+H {spawn "/home/sid/.local/bin/webapp" "maps" "https://www.google.com/maps/@13.0587952,80.2349081,17z?entry=ttu&g_ep=EgoyMDI2MDYyNC4wIKXMDSoASAFQAw%3D%3D";}
     // Alt+Y {spawn "/home/sid/.local/bin/webapp" "Youtube-Music" "https://music.youtube.com/";}
     Ctrl+Alt+P {spawn "/home/sid/.local/bin/webapp" "Google Photos" "https://photos.google.com/";}
-    Alt+U { spawn-sh "ghostty -e yazi"; }
+    // Alt+U opens yazi in ~/Videos (where `ytv` drops its rips).
+    Alt+U { spawn-sh "ghostty -e yazi ~/Videos"; }
     Ctrl+Alt+F { spawn "nemo"; }
     Alt+T { spawn "stt-record"; }
     Alt+Ctrl+O {spawn "/home/sid/.local/bin/webapp" "OneDrive" "https://onedrive.live.com/";}
