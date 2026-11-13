@@ -23,6 +23,14 @@ let
         normal {
             bind "Alt s" { SwitchToMode "Tmux"; }
         }
+        // niri owns Alt+N (focus-column-left) and Alt+F (maximize-column), so
+        // zellij's stock new-pane / floating keys move to Super.  Super reaches
+        // zellij through the kitty keyboard protocol, which ghostty speaks.
+        shared_except "locked" {
+            unbind "Alt n" "Alt f"
+            bind "Super n" { NewPane; }
+            bind "Super f" { ToggleFloatingPanes; }
+        }
         tmux {
             bind "Alt s" { SwitchToMode "Normal"; }
 
