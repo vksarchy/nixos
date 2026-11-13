@@ -395,8 +395,15 @@ radeontop                 # GPU GO BRRR
 # STEAM. ALREADY INSTALLED BY modules/gaming.nix
 steam
 
-# PROTON-GE (NEWER THAN NIXPKGS)
+# PROTON-GE ALREADY THERE (proton-ge-bin). STEAM → GAME → PROPERTIES →
+# COMPATIBILITY → PICK "GE-Proton". NEED NEWER THAN NIXPKGS? THEN:
 protonup-qt
+
+# GPU FAN / POWER LIMIT / UNDERVOLT. CLICKY. DAEMON ALREADY RUNNING.
+lact
+
+# NTSYNC LOADED? PROTON 10+ USE IT FOR FREE FPS
+ls -l /dev/ntsync
 
 # FPS NUMBERS ON SCREEN
 mangohud steam            # OR SET LAUNCH OPTION: mangohud %command%
@@ -407,9 +414,9 @@ goverlay                  # CLICKY CONFIG FOR MANGOHUD
 #   OR BOTH:  gamemoderun mangohud %command%
 ```
 
-**BIG PICTURE ON TV / COUCH MODE:** `home/steam.nix` ALREADY DO THIS.
-LOG IN ON `tty1` AND IT EXEC GAMESCOPE + STEAM TENFOOT AT 1920x1080.
-WANT OTHER SIZE? EDIT `-W 1920 -H 1080` IN `home/steam.nix`.
+**BIG PICTURE ON TV / COUCH MODE:** AT `ly` LOGIN, PICK SESSION **Steam**
+(NOT niri). GAMESCOPE + BIG PICTURE, LIKE STEAM DECK. EXIT STEAM = BACK TO `ly`.
+(`home/steam.nix` HAVE OLD tty1 TRICK. IT NEVER FIRE — BASH HOOK, SHELL IS zsh.)
 
 **KEYBOARD:** QWERTY NOW. WANT COLEMAK FOR TYPING?
 
@@ -421,13 +428,13 @@ kanata-layout             # LIST ALL
 
 HATE KANATA ON GAME BOX? PUT `kanata.enable = false;` IN THE `workstation` BLOCK.
 
-**MONITOR / REFRESH RATE:** DESKTOP USE `config/niri/config.desktop.kdl`
-(AUTOMATIC — `home/niri.nix` GIVE LAPTOP FILE ONLY TO PROMETHEUS).
-FIX OUTPUT NAME AND Hz IN THERE:
+**MONITOR / REFRESH RATE:** KARUPPU USE SAME `config/niri/config.laptop.kdl`
+AS THE LAPTOPS (`config.desktop.kdl` IS OLD, NOT USED). IT ALREADY HAVE
+`DP-2` 1080p@144 AND `HDMI-A-1`. OTHER NAME? ADD `output` BLOCK THERE:
 
 ```bash
 niri msg outputs          # SEE REAL NAMES AND MODES
-vim config/niri/config.desktop.kdl
+vim config/niri/config.laptop.kdl
 re
 ```
 

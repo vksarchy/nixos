@@ -1,5 +1,6 @@
 {
   pkgs,
+  inputs,
   ...
 }:
 {
@@ -12,6 +13,17 @@
     networking.hostName = "karuppu";
 
     hardware.cpu.amd.updateMicrocode = true;
+
+    # The Corne travels with the user; same as tomato, so QMK/VIA can flash
+    # and configure it from here.
+    hardware.keyboard.qmk.enable = true;
+
+    # The graphical installer makes a 512M ESP, and nothing else in the repo
+    # caps how many kernels+initrds systemd-boot keeps there -- with
+    # linuxPackages_latest that fills /boot in a handful of rebuilds and the
+    # next switch fails half-way (INSTALL-KARUPPU.md appendix B). Ten keeps
+    # plenty to roll back to and fits either ESP size.
+    boot.loader.systemd-boot.configurationLimit = 10;
 
     # ── AMD GPU + Vulkan ──
     # enable32Bit is not optional on a gaming box: Steam's own runtime, every
@@ -27,6 +39,42 @@
         rocmPackages.clr
       ];
     };
+
+    # ── Gaming: the parts gaming.nix leaves generic ──
+    # amdgpu in the initrd: the GPU modesets at boot instead of after a
+    # flicker to simpledrm, and the console comes up at native resolution.
+    hardware.amdgpu.initrd.enable = true;
+
+    # overdrive sets amdgpu.ppfeaturemask so the power/clock tables are
+    # writable; LACT is the daemon + GUI that writes them (fan curve, power
+    # limit, undervolt, performance level). Nothing is changed until it is
+    # set in LACT, so this is safe to have on with stock clocks.
+    hardware.amdgpu.overdrive.enable = true;
+    services.lact.enable = true;
+
+    programs.steam = {
+      # Proton-GE straight from nixpkgs, picked from Steam's compatibility
+      # dropdown. protonup-qt (below) stays for builds newer than nixpkgs.
+      extraCompatPackages = [ pkgs.proton-ge-bin ];
+      protontricks.enable = true;
+      # Adds a "Steam" session to ly: big picture inside gamescope, like a
+      # Steam Deck. home/steam.nix's tty1 hook was meant to do this but is a
+      # bash hook and sid's login shell is zsh, so it never runs.
+      gamescopeSession.enable = true;
+    };
+    programs.gamescope.enable = true;
+
+    # renice raises a game's CPU priority while gamemoderun is wrapping it;
+    # gamemode refuses to renice for users outside its group.
+    programs.gamemode.settings.general = {
+      renice = 10;
+      softrealtime = "auto";
+    };
+    users.users.sid.extraGroups = [ "gamemode" ];
+
+    # ntsync: the in-kernel NT sync primitives Proton 10+/GE use instead of
+    # esync/fsync when /dev/ntsync exists. It is a module, not built in.
+    boot.kernelModules = [ "ntsync" ];
 
     # ── Swap: keep a big game from taking the session down with it ──
     # Learned on prometheus (see the long note in the laptop's default.nix):
@@ -64,6 +112,9 @@
       "vm.page-cluster" = 0;
       "vm.watermark_boost_factor" = 0;
       "vm.watermark_scale_factor" = 125;
+      # SteamOS's value. Some Proton titles (Hogwarts Legacy, DayZ, CS2 maps)
+      # map far more regions than the kernel default allows and crash on load.
+      "vm.max_map_count" = 2147483642;
     };
 
     workstation = {
@@ -75,6 +126,21 @@
       # `kanata-layout colemak` (see modules/kanata/kanata.nix) -- the choice
       # persists across reboots, so this option only sets the first one.
       kanata.layout = "qwerty";
+
+      # ── Same as tomato ──
+      stt = {
+        cleanup = false;
+        model = "base";
+        keepWarm = true;
+      };
+      books.enable = true;
+      diagnostics.enable = true;
+      inkdrop.enable = true;
+
+      # Off for the same reason as on tomato: the Doom setup is rebuilt by
+      # hand, and leaving this on runs doom-sync (a large git clone and
+      # native compile) during the very first activation.
+      emacs.enable = false;
 
       # Off here, exactly as it was before this host was repurposed: the
       # profile turns Hermes on for every machine, but the gateway needs a
@@ -115,6 +181,21 @@
       gamescope # also what home/steam.nix execs for the tty1 big-picture session
       protonup-qt # Proton-GE builds, outside nixpkgs' release cycle
       goverlay # GUI for MangoHud's config
+
+      # Carried over from tomato.
+      corsix-th
+      onedrive
+      openttd
+      net-tools
+      fdupes
+      pychess
+      (callPackage ../../../pkgs/mov-cli.nix { })
+      inputs.howcopy.packages.${stdenv.hostPlatform.system}.default
     ];
+
+    # Break reminders, as on tomato. If a break ever lands mid-game, check
+    # Safe Eyes' Do Not Disturb plugin (skips while a fullscreen window has
+    # focus) -- not yet verified under niri.
+    services.safeeyes.enable = true;
   };
 }

@@ -12,6 +12,11 @@ let
         "prometheus"
         "potato"
         "tomato"
+        # Not a laptop, but config.desktop.kdl stopped being maintained:
+        # it still starts noctalia directly instead of via shellctl and
+        # misses the binds added since. The laptop file's touchpad block is
+        # inert without a touchpad and its DP-2 output block is the same one.
+        "karuppu"
       ]
     then
       ../config/niri/config.laptop.kdl
