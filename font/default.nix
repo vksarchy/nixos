@@ -15,7 +15,7 @@ let
   catalog = import ./catalog.nix;
 in
 {
-  mono = catalog.sauce-code-pro;
-  sans = catalog.google-sans-flex;
-  serif = catalog.noto-serif;
+  mono = catalog.iosevka;
+  sans = catalog.iosevka-aile;
+  serif = catalog.iosevka-etoile;
 }

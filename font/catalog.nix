@@ -16,6 +16,10 @@
     name = "GeistMono Nerd Font";
     package = pkgs: pkgs.nerd-fonts.geist-mono;
   };
+  iosevka = {
+    name = "Iosevka Nerd Font";
+    package = pkgs: pkgs.nerd-fonts.iosevka;
+  };
 
   # Google Sans Code: the monospace member of the Google Sans family. Not a
   # Nerd Font, but ghostty and kitty bundle the Nerd Font icons themselves
@@ -38,6 +42,12 @@
     name = "Noto Sans";
     package = pkgs: pkgs.noto-fonts;
   };
+  # Iosevka's quasi-proportional cut: same letterforms as the mono, so UI
+  # text matches the terminal.
+  iosevka-aile = {
+    name = "Iosevka Aile";
+    package = pkgs: pkgs.iosevka-bin.override { variant = "Aile"; };
+  };
 
   # Serif.
   noto-serif = {
@@ -47,5 +57,10 @@
   alegreya = {
     name = "Alegreya";
     package = pkgs: pkgs.alegreya;
+  };
+  # Iosevka's slab-serif, quasi-proportional cut.
+  iosevka-etoile = {
+    name = "Iosevka Etoile";
+    package = pkgs: pkgs.iosevka-bin.override { variant = "Etoile"; };
   };
 }

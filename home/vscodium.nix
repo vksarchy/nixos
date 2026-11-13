@@ -1,6 +1,7 @@
 # VSCodium carrying over the keybindings from modules/nixvim.nix: the
 # Colemak-DHM movement layer, the <leader> maps and the quality-of-life keys,
-# through the VSCodeVim extension.
+# through the VSCodeVim extension, plus the theme and font switches in
+# theme/default.nix and font/default.nix.
 #
 # This is a home-manager module because programs.vscodium writes per-user files
 # (~/.config/VSCodium/User/{settings,keybindings}.json) and installs the editor
@@ -31,6 +32,11 @@ let
   # nothing else is colouring this editor.
   theme = import ../theme;
   themeExtension = lib.getAttrFromPath (lib.splitString "." theme.vscode.extension) pkgs.vscode-extensions;
+
+  # Follows the font switch in font/default.nix.  VS Code takes a CSS font
+  # stack, so the family is quoted and monospace stays as the fallback.
+  fonts = import ../font;
+  monoStack = "'${fonts.mono.name}', monospace";
 
   chars = lib.stringToCharacters;
   leader = s: [ "<leader>" ] ++ chars s;
@@ -146,6 +152,17 @@ in
 
       userSettings = {
         "workbench.colorTheme" = theme.vscode.theme;
+
+        # Without these VS Code asks for 'Droid Sans Mono', which only lands
+        # on the mono font through fontconfig's fallback.  The integrated
+        # terminal would follow the editor anyway; naming it keeps it on the
+        # same font as ghostty if the editor font is ever changed here.  The
+        # UI has no font setting: it asks for system-ui, which fontconfig
+        # resolves to the sans slot.
+        "editor.fontFamily" = monoStack;
+        "editor.fontSize" = 14;
+        "terminal.integrated.fontFamily" = monoStack;
+        "terminal.integrated.fontSize" = 14;
 
         "vim.leader" = " ";
         "vim.useSystemClipboard" = true; # clipboard = "unnamedplus"
