@@ -86,6 +86,9 @@ in
         # kill-ring-save / yank in dotfiles/doom/config.org.
         "emacs"
         "Emacs"
+        # Neovide: in nvim Ctrl+V is visual-block and Ctrl+C interrupts.
+        # C-S-c / C-S-v are mapped to the + register in modules/nixvim.nix.
+        "neovide"
       ];
       description = ''
         Focused-window app_ids (shell glob patterns, matched by `case`) that get

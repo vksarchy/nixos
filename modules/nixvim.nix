@@ -32,6 +32,10 @@ in
   config = lib.mkIf cfg.enable {
     environment.systemPackages = with pkgs; [
       ripgrep
+      # GUI front end for the same nvim: it spawns `nvim` from PATH, so it
+      # runs this very config.  GUI-only settings are in extraConfigLua under
+      # `if vim.g.neovide`.
+      neovide
     ];
     environment.sessionVariables = {
       EDITOR = "nvim";
@@ -554,6 +558,42 @@ in
         ts-comments-nvim
       ];
       extraConfigLua = ''
+                -- ============================================================
+                --  NEOVIDE (GUI only; terminal nvim never sees this block)
+                -- ============================================================
+                if vim.g.neovide then
+                  -- A terminal picks nvim's font; in Neovide guifont does.
+                  -- Same family and size as ghostty/foot (home/niri.nix).
+                  vim.o.guifont = "${(import ../font).mono.name}:h12"
+
+                  vim.g.neovide_padding_top = 8
+                  vim.g.neovide_padding_bottom = 8
+                  vim.g.neovide_padding_left = 8
+                  vim.g.neovide_padding_right = 8
+                  vim.g.neovide_hide_mouse_when_typing = true
+                  vim.g.neovide_cursor_animation_length = 0.08
+                  vim.g.neovide_cursor_trail_size = 0.4
+                  vim.g.neovide_scroll_animation_length = 0.2
+
+                  -- No terminal to copy/paste for us, so Ctrl+Shift+C/V hit
+                  -- the system clipboard.  These are also what Alt+C/Alt+V
+                  -- (universal-clip, modules/clipboard.nix) send to Neovide.
+                  vim.keymap.set("v", "<C-S-c>", '"+y', { desc = "Copy to clipboard" })
+                  vim.keymap.set({ "i", "c" }, "<C-S-v>", "<C-r>+", { desc = "Paste clipboard" })
+                  vim.keymap.set("t", "<C-S-v>", [[<C-\><C-n>"+pi]], { desc = "Paste clipboard" })
+                  vim.keymap.set({ "n", "v" }, "<C-S-v>", '"+p', { desc = "Paste clipboard" })
+
+                  -- Zoom.
+                  vim.g.neovide_scale_factor = 1.0
+                  local function zoom(delta)
+                    vim.g.neovide_scale_factor = delta == 0 and 1.0
+                      or vim.g.neovide_scale_factor * delta
+                  end
+                  vim.keymap.set("n", "<C-=>", function() zoom(1.1) end, { desc = "Zoom in" })
+                  vim.keymap.set("n", "<C-->", function() zoom(1 / 1.1) end, { desc = "Zoom out" })
+                  vim.keymap.set("n", "<C-0>", function() zoom(0) end, { desc = "Zoom reset" })
+                end
+
                 -- flash.nvim
                 require("flash").setup({})
                 -- ts-comments
