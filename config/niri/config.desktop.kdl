@@ -1,5 +1,9 @@
 // Desktop Niri Config
 input {
+    keyboard {
+        repeat-delay 200
+        repeat-rate 40
+    }
 
     mouse {
         // off
