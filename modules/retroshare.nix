@@ -14,38 +14,34 @@ in
       enable = true;
       user = "sid";
       group = "users";
-      dataDir = "/home/sid/sync";
+      # Keep the index DB where the running service already has it, so a
+      # rebuild doesn't trigger a full rescan of both folders.
+      dataDir = "/home/sid/.config/syncthing";
       configDir = "/home/sid/.config/syncthing";
       overrideDevices = false;
       overrideFolders = false;
       openDefaultPorts = true;
 
-      # Note both folders are now left with prometheus as their only device,
-      # so nothing actually syncs anywhere until a second device is added.
-      # They stay declared because overrideFolders = false means Syncthing
-      # keeps managing the existing folders either way, and re-adding a peer
-      # is then one line.
+      # prometheus is gone; karuppu is the peer. A Syncthing device ID is
+      # derived from that install's own key, so a reinstall yields a new ID and
+      # the old entry must be replaced, not renamed.
       settings = {
-        # karuppu's device entry is gone with the machine. A Syncthing device
-        # ID is derived from that install's own key, so the old ID is dead even
-        # if Syncthing is later installed on the same hardware under Windows --
-        # that would need a freshly generated ID added here.
         devices = {
-          "prometheus" = {
-            id = "MYRWYBM-CXQZM3X-3O3QQIW-WPEMPGD-PGRY27U-GPONXF6-WK4QGXK-W4674QM";
+          "karuppu" = {
+            id = "XLJ6C6N-ZLGPWGV-MERE4QP-FHZF7C5-LOMXRDM-PJLD6YG-2HVUJ2W-HU2NGAW";
           };
         };
         folders = {
           "vks-vault" = {
             id = "vks-vault";
             path = "/home/sid/Obsidian/VKS Vault";
-            devices = [ "prometheus" ];
+            devices = [ "karuppu" ];
             type = "sendreceive";
           };
           "vimwiki" = {
             id = "vimwiki";
             path = "/home/sid/vimwiki";
-            devices = [ "prometheus" ];
+            devices = [ "karuppu" ];
             type = "sendreceive";
           };
         };
