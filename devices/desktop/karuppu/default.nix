@@ -144,19 +144,20 @@
 
       # Off here, exactly as it was before this host was repurposed: the
       # profile turns Hermes on for every machine, but the gateway needs a
-      # provider key and secrets/hermes-env.age is encrypted only to
-      # prometheus. The module asserts on environmentFiles when enabled, so
+      # provider key and secrets/hermes-env-tomato.age is encrypted only to
+      # tomato. The module asserts on environmentFiles when enabled, so
       # leaving this true would fail the build rather than start a gateway
       # that silently serves nothing. Flip it on once this host's key is in
-      # secrets/secrets.nix and the secret has been rekeyed -- see
-      # INSTALL-KARUPPU.md §10.
+      # secrets/secrets.nix and the secret has been rekeyed from tomato --
+      # see INSTALL-KARUPPU.md §10.
       hermes.enable = false;
 
       # surfshark is deliberately absent rather than disabled-with-config:
-      # the module asserts on privateKeyFile, and secrets/surfshark-key.age
-      # cannot be decrypted here until this host is a recipient. The old
-      # karuppu's block is in git history (`git show e7a88bb~1:devices/desktop/karuppu/default.nix`)
-      # ready to paste back after the rekey.
+      # the module asserts on privateKeyFile, and the old surfshark-key.age
+      # (now secrets/archive/, encrypted to dropped hosts) cannot be
+      # decrypted by anything left. Needs a fresh WireGuard key as a new
+      # secret; the old karuppu's block is in git history
+      # (`git show e7a88bb~1:devices/desktop/karuppu/default.nix`).
 
       # Jellyfin *server* stays on prometheus -- the video library lives
       # there. The client is on via the profile's media.jellyfin.

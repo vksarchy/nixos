@@ -79,7 +79,7 @@ Potato already had a key, so its public half was added to tomato. Run on tomato:
 
 ```bash
 mkdir -p ~/.ssh && chmod 700 ~/.ssh
-echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOWwmLQ7ams6qLx2SLF1NkWPKI7/rRZb4hYt/iOsiAqA sid@nixos' >> ~/.ssh/authorized_keys
+echo '<potato public key>' >> ~/.ssh/authorized_keys   # potato retired 2026-11-27; key removed
 chmod 600 ~/.ssh/authorized_keys
 ```
 

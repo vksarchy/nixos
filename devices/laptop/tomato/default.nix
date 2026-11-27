@@ -112,9 +112,9 @@
 
       # ── Hermes: AI agent gateway ──
       # Reads its DeepSeek key from tomato's own agenix secret, declared at the
-      # bottom of this file. Not prometheus's hermes-env.age: that one is
-      # encrypted to a laptop that is out of reach, so it can neither be
-      # decrypted nor rekeyed from here.
+      # bottom of this file. Not the old hermes-env.age (now in
+      # secrets/archive/): that one is encrypted to dropped hosts, so it can
+      # neither be decrypted nor rekeyed from here.
       hermes = {
         enable = true;
         model = "deepseek/deepseek-v4-flash";
@@ -146,11 +146,11 @@
         ];
       };
 
-      # Still off: surfshark-key.age is encrypted to prometheus only and, with
-      # that laptop unreachable, cannot be rekeyed -- it needs a fresh
-      # WireGuard key generated for tomato, not a rekey. Howcopy is likewise
-      # installed but has no DeepSeek key here yet (deepseek-key.age, same
-      # problem; the key itself is in the Hermes env file above).
+      # Still off: the old surfshark-key.age (secrets/archive/) is encrypted
+      # to dropped hosts only and cannot be rekeyed -- it needs a fresh
+      # WireGuard key generated for tomato. Howcopy is likewise installed but
+      # has no DeepSeek key here yet (the archived deepseek-key.age has the
+      # same problem; the key itself is in the Hermes env file above).
       surfshark.enable = false;
 
       # Off while bandwidth is low: Zen and OnlyOffice would download gigabytes
