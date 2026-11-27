@@ -28,6 +28,23 @@
         User = "u0_a511";
         IdentityFile = "~/.ssh/id_ed25519";
       };
+
+      "gentoo" = {
+        HostName = "192.168.1.23";
+        Port = 8022;
+        User = "sid";
+        IdentityFile = "~/.ssh/id_ed25519";
+      };
+
+      # Fedora desktop that replaced karuppu, added 2026-11-26. Its NIC uses a
+      # randomized MAC, so this IP holds only while the lease (or a router
+      # reservation) does.
+      "fedoran" = {
+        HostName = "192.168.1.4";
+        User = "sid";
+        IdentityFile = "~/.ssh/id_ed25519";
+      };
+
       "gp" = {
         HostName = "192.168.1.20";
         Port = 8022;
