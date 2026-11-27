@@ -1,5 +1,4 @@
-# SSH client aliases (`ssh op`, `ssh gp`, ...), shared by every host --
-# including potato, whose HM import list skips common.nix.
+# SSH client aliases (`ssh op`, `ssh gp`, ...), shared by every host.
 { ... }:
 {
   programs.ssh = {
@@ -33,16 +32,6 @@
         HostName = "192.168.1.20";
         Port = 8022;
         User = "u0_a231";
-        IdentityFile = "~/.ssh/id_ed25519";
-      };
-      "potato" = {
-        HostName = "192.168.1.24";
-        User = "sid";
-        IdentityFile = "~/.ssh/id_ed25519";
-      };
-      "prometheus" = {
-        HostName = "192.168.1.23";
-        User = "sid";
         IdentityFile = "~/.ssh/id_ed25519";
       };
     };

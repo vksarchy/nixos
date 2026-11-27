@@ -151,42 +151,20 @@
         };
     in
     {
-      # prometheus (laptop, daily driver), karuppu (desktop, gaming box --
-      # reclaimed from the Windows install it had been repurposed to) and
-      # potato (light laptop on the old mactheus hardware). Adding a machine
-      # stays a three-line entry here plus a directory under ./devices.
+      # tomato (laptop, daily driver) and karuppu (desktop, gaming box --
+      # reclaimed from the Windows install it had been repurposed to).
+      # prometheus and potato were dropped 2026-11-27; see git history.
+      # Adding a machine stays a three-line entry here plus a directory
+      # under ./devices.
       nixosConfigurations = {
-        prometheus = mkWorkstation {
-          deviceModule = ./devices/laptop/prometheus/default.nix;
-        };
-
-        # Took over from prometheus while that laptop is out of reach; has no
-        # access to secrets/ yet (see its device file).
+        # Has no access to the older secrets/ files (see its device file and
+        # secrets/secrets.nix); it has its own instead.
         tomato = mkWorkstation {
           deviceModule = ./devices/laptop/tomato/default.nix;
         };
 
         karuppu = mkWorkstation {
           deviceModule = ./devices/desktop/karuppu/default.nix;
-        };
-
-        # Light machine on the old mactheus hardware, reinstalled under a
-        # new name. workstation.profile.full = false in the device module
-        # drops the desktop-class NixOS modules; hmImports below drops most
-        # of the desktop-class home-manager ones too (steam, kitty,
-        # wireplumber, ...) that baseHmImports would otherwise pull in
-        # regardless of those NixOS toggles. niri/noctalia is kept.
-        potato = mkWorkstation {
-          deviceModule = ./devices/laptop/potato/default.nix;
-          hmImports = [
-            ./home/minimal.nix
-            ./home/ssh.nix
-            ./home/zsh.nix
-            ./home/niri.nix
-            ./home/image-viewer.nix
-            ./home/herdr.nix
-            ./home/zellij.nix
-          ];
         };
       };
 

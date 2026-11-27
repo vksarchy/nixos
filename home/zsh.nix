@@ -68,10 +68,6 @@ in
       nre = "nh os switch .#${hostName}";
       # re = "sudo nixos-rebuild switch --flake .#${hostName}";
 
-      # Only one host left, so `nre`/`re` above already cover it. Named
-      # per-host aliases come back if a second machine does.
-      re-prometheus = "sudo nixos-rebuild switch --flake .#prometheus";
-
       # -S abr overrides the HLS protocol preference in config/yt-dlp/config,
       # which would otherwise pick the lower-quality HLS AAC track for rips.
       ytm = "yt-dlp -x -S abr";
@@ -233,8 +229,8 @@ in
         }
       '')
       # No starship init here: programs.starship.enableZshIntegration in
-      # home/common.nix and home/minimal.nix already emits one, and both of the
-      # HM import sets in flake.nix pair one of those with this file.  A second
+      # home/common.nix already emits one, and the HM import set in flake.nix
+      # pairs it with this file.  A second
       # eval only re-registered the precmd hooks, and it was the unguarded one
       # -- home-manager wraps its init in `[[ $TERM != "dumb" ]]`, which is
       # what keeps the prompt escapes out of dumb terminals like TRAMP's.

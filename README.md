@@ -28,28 +28,27 @@ Personal flake-based NixOS + Home Manager setup. Workstations only — modular, 
 
 ## Hosts
 
-Flake outputs are **hostname-only** (no `hostname-profile` combos like `prometheus-hypr`):
+Flake outputs are **hostname-only** (no `hostname-profile` combos like `tomato-hypr`):
 
 | Flake attr | Device | Notes |
 |------------|--------|--------|
-| `prometheus` | Laptop | Primary daily driver. Jellyfin server, Windows guest, Hermes, agenix secrets |
+| `tomato` | Laptop | Daily driver. Jellyfin server, Windows guest, Hermes (own agenix secret) |
 | `karuppu` | Desktop | Gaming box, AMD GPU. Full profile, no secrets yet — see [INSTALL-KARUPPU.md](INSTALL-KARUPPU.md) |
-| `potato` | Laptop | Light server with a minimal desktop (niri + Noctalia, Firefox, mpv, localsend; old mactheus hardware, reinstalled); `workstation.profile.full = false` and a trimmed Home Manager import set — see `future-potatoe.md` |
 
 Build shape:
 
 ```text
-.#prometheus
+.#tomato
 .#karuppu
-.#potato
 ```
 
-The old `mactheus` is retired. Each host is assembled via `mkWorkstation` in
+`prometheus`, `potato` and the old `mactheus` are retired (see git history).
+Each host is assembled via `mkWorkstation` in
 `flake.nix` (device module + Home Manager imports + optional extras), so
 adding a machine is an entry in `nixosConfigurations` plus a directory under
 `/devices`. `workstation.profile.full = false` trims the desktop-class NixOS
 modules for a lighter machine; pass `hmImports` to `mkWorkstation` to replace
-`baseHmImports` as well (`potato` does both).
+`baseHmImports` as well.
 
 Installing a new machine from this repo: `karuppu`'s
 `hardware-configuration.nix` is keyed off partition **labels** (`BOOT`, `nixos`)
@@ -75,20 +74,17 @@ disk it will live on has been formatted. Worth copying for the next machine.
 From the repo root:
 
 ```bash
-# Laptop (primary)
-sudo nixos-rebuild switch --flake .#prometheus
+# Laptop (daily driver)
+sudo nixos-rebuild switch --flake .#tomato
 
 # Desktop (gaming)
 sudo nixos-rebuild switch --flake .#karuppu
 
-# Light server (minimal desktop)
-sudo nixos-rebuild switch --flake .#potato
-
 # Activate now but do not touch the bootloader (safest when testing)
-sudo nixos-rebuild test --flake .#prometheus
+sudo nixos-rebuild test --flake .#tomato
 
 # Next-boot only
-sudo nixos-rebuild boot --flake .#prometheus
+sudo nixos-rebuild boot --flake .#tomato
 ```
 
 `home/zsh.nix` also defines `re` (`nixos-rebuild switch` for the current host)
@@ -98,8 +94,8 @@ same alias does the right thing on either machine.
 Dry-run / build without activating:
 
 ```bash
-nixos-rebuild build --flake .#prometheus
-nix build .#nixosConfigurations.prometheus.config.system.build.toplevel
+nixos-rebuild build --flake .#tomato
+nix build .#nixosConfigurations.tomato.config.system.build.toplevel
 ```
 
 ## Cloning / adapting

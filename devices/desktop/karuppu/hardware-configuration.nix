@@ -77,7 +77,7 @@
   # Do not add a by-uuid swap entry here "just in case": a swapDevices entry
   # for a device that never appears makes systemd block on the .device unit
   # and then drop to emergency mode. That exact mistake cost prometheus a
-  # boot; see the matching note in devices/laptop/prometheus.
+  # boot (its device file, now only in git history, had the full story).
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 }

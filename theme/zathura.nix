@@ -1,5 +1,5 @@
 # Colour block for config/zathura/zathurarc, built from a theme (theme/default.nix).
-# Used by home/common.nix and home/minimal.nix.
+# Used by home/common.nix.
 theme:
 let
   c = theme.colors;

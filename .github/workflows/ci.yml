@@ -3,7 +3,7 @@ name: ci
 # Why this exists: catch breakage that `nixos-rebuild` would hit before I run
 # it, and catch nixos-unstable moving under me (see the drift job). The matrix
 # is what makes adding a host a one-line change here rather than a rewrite of
-# this job -- karuppu and potato were added that way.
+# this job -- karuppu was added that way.
 #
 # Scope is deliberately *evaluation*, not a full build. A GitHub-hosted runner
 # has ~14 GB free, and these closures (gaming, virtualization, ollama, flatpak,
@@ -56,7 +56,7 @@ jobs:
       # One broken host should not hide the state of any other.
       fail-fast: false
       matrix:
-        host: [prometheus, karuppu, potato]
+        host: [karuppu]
     steps:
       - uses: actions/checkout@v5
 
@@ -134,7 +134,7 @@ jobs:
       - name: evaluate every host against the updated inputs
         run: |
           failed=0
-          for host in prometheus karuppu potato; do
+          for host in karuppu; do
             echo "::group::$host"
             if nix eval ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath"; then
               echo "$host ok"

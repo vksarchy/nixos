@@ -5,9 +5,9 @@
   ...
 }:
 let
-  # Chromium is the default browser, but potato turns it off
-  # (modules/browser.nix: "heavy on a Broadwell laptop"), so point the web
-  # handlers at whichever browser the host actually installs.
+  # Chromium is the default browser, but a host can turn it off
+  # (modules/browser.nix), so point the web handlers at whichever browser
+  # the host actually installs.
   browser = osConfig.workstation.browser;
   browserDesktop =
     if browser.enable && browser.chromium then "chromium-browser.desktop" else "firefox.desktop";

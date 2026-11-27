@@ -9,8 +9,6 @@ let
   niriConfigSrc =
     if
       builtins.elem hostName [
-        "prometheus"
-        "potato"
         "tomato"
         # Not a laptop, but config.desktop.kdl stopped being maintained:
         # it still starts noctalia directly instead of via shellctl and
@@ -23,20 +21,7 @@ let
     else
       ../config/niri/config.desktop.kdl;
 
-  # potato shares the laptop config but skips the btop window at login (~150 MB
-  # of ghostty + btop on an 8 GB box); Mod+Shift+B still opens it on demand.
-  btopAutostart = ''spawn-at-startup "ghostty" "--class=com.mitchellh.ghostty.btop" "-e" "btop"'';
-  laptopKdl = builtins.readFile ../config/niri/config.laptop.kdl;
-  niriConfig =
-    if hostName == "potato" then
-      assert lib.assertMsg (lib.hasInfix btopAutostart laptopKdl)
-        "home/niri.nix: btop spawn-at-startup line not found in config.laptop.kdl; update btopAutostart";
-      builtins.replaceStrings
-        [ btopAutostart ]
-        [ "// (btop autostart dropped on potato by home/niri.nix)" ]
-        laptopKdl
-    else
-      builtins.readFile niriConfigSrc;
+  niriConfig = builtins.readFile niriConfigSrc;
 
   # Absolute path required: swayidle's systemd unit only puts bash on PATH,
   # so a bare command fails with "command not found" (see journal).

@@ -84,7 +84,7 @@ in
           # (which yazi's builtin rules route to the "extract" opener instead).
           # NB: the field is `url`, not `name` — a rule with `name` makes yazi
           # refuse to start ("at least one of `url` or `mime` must be specified").
-          # Hosts with flatpak off (potato) install the nixpkgs build instead.
+          # Hosts with flatpak off install the nixpkgs build instead.
           opener.onlyoffice = [
             {
               run =
