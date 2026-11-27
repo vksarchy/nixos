@@ -22,26 +22,27 @@ in
       overrideFolders = false;
       openDefaultPorts = true;
 
-      # prometheus is gone; karuppu is the peer. A Syncthing device ID is
-      # derived from that install's own key, so a reinstall yields a new ID and
-      # the old entry must be replaced, not renamed.
+      # karuppu is gone; fedoran (Fedora desktop on that hardware) is the peer.
+      # A Syncthing device ID is derived from that install's own key, so a
+      # reinstall yields a new ID and the old entry must be replaced, not
+      # renamed.
       settings = {
         devices = {
-          "karuppu" = {
-            id = "XLJ6C6N-ZLGPWGV-MERE4QP-FHZF7C5-LOMXRDM-PJLD6YG-2HVUJ2W-HU2NGAW";
+          "fedoran" = {
+            id = "DJO6CSH-OGDPBRI-JPMQ4W4-LRY7RCL-Y7AGASV-6LDMZHP-BKGQZIE-SPFP2AV";
           };
         };
         folders = {
           "vks-vault" = {
             id = "vks-vault";
             path = "/home/sid/Obsidian/VKS Vault";
-            devices = [ "karuppu" ];
+            devices = [ "fedoran" ];
             type = "sendreceive";
           };
           "vimwiki" = {
             id = "vimwiki";
             path = "/home/sid/vimwiki";
-            devices = [ "karuppu" ];
+            devices = [ "fedoran" ];
             type = "sendreceive";
           };
         };
