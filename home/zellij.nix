@@ -100,6 +100,9 @@ in
   # set `enableZshIntegration = true` and `attachExistingSession = true`.
   programs.zellij = {
     enable = true;
+    # 0.46.1 ahead of nixpkgs via the tack pin; falls back to pkgs.zellij
+    # once nixpkgs catches up.  See ../zellij-latest.nix.
+    package = import ../zellij-latest.nix { inherit pkgs; };
 
     settings = {
       theme = "custom";
