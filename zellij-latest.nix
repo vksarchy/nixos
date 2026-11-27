@@ -31,6 +31,31 @@ let
     # AWS_LC_SYS_USE_SYSTEM=1, so a system aws-lc must be present (found via
     # pkg-config, already in nativeBuildInputs).  0.45.x had no aws-lc-sys.
     buildInputs = old.buildInputs ++ [ pkgs.aws-lc ];
+
+    # 0.46 adds `zellij terminal`, a built-in GUI window (winit + glutin/EGL).
+    # winit dlopen()s its windowing libraries by soname at runtime instead of
+    # linking them, so they never land in NEEDED/RPATH and on NixOS the window
+    # dies with "The wayland library could not be loaded". Append them to the
+    # RPATH after fixupPhase's --shrink-rpath, which would otherwise drop them
+    # again. EGL comes from libglvnd, which finds mesa via /run/opengl-driver.
+    postFixup = (old.postFixup or "") + ''
+      patchelf --add-rpath ${
+        lib.makeLibraryPath (
+          with pkgs;
+          [
+            wayland
+            libxkbcommon
+            libGL
+            fontconfig
+            libx11
+            libxcb
+            libxcursor
+            libxi
+            libxrender
+          ]
+        )
+      } $out/bin/zellij
+    '';
   });
 in
 if lib.versionAtLeast pkgs.zellij.version version then
