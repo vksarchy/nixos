@@ -69,6 +69,7 @@
       comms.discord = false;
       diagnostics.enable = true;
       inkdrop.enable = true;
+      oxwm.enable = true;
 
       # ── Jellyfin: stream ~/Videos to the phone and the TV over the LAN ──
       # Add the libraries in the web UI as /srv/media/videos/Movies (type
