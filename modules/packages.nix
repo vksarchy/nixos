@@ -37,6 +37,7 @@ let
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.nixard.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
     rsync
     lazygit
     claude-code

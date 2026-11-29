@@ -440,6 +440,26 @@
         "type": "github"
       }
     },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795835396,
+        "narHash": "sha256-0LcTteuriOwEYALRp6deyhDx0MdkoNzI3y2/5VK83Ws=",
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "rev": "e305c4ca8a9aac8718f00c09b1153292905f04de",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "type": "github"
+      }
+    },
     "nixard": {
       "inputs": {
         "flake-utils": "flake-utils_2",
@@ -625,6 +645,7 @@
         "home-manager": "home-manager",
         "howcopy": "howcopy",
         "llm-agents": "llm-agents",
+        "luciole": "luciole",
         "nixard": "nixard",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixvim": "nixvim",
