@@ -70,10 +70,10 @@
       inputs.home-manager.follows = "home-manager";
     };
 
-    nixard = {
-      url = "github:manelinux/nixard";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
+    # nixard = {
+    #   url = "github:manelinux/nixard";
+    #   inputs.nixpkgs.follows = "nixpkgs-unstable";
+    # };
 
     stylix = {
       url = "github:danth/stylix";
@@ -102,6 +102,7 @@
         ./home/ssh.nix
         ./home/zsh.nix
         ./home/niri.nix
+        ./home/oxwm.nix
         ./home/steam.nix
         ./home/image-viewer.nix
         ./home/herdr.nix

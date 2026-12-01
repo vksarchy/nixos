@@ -1,3 +1,5 @@
+;; 🌽 corne.kbd — so corny it types itself. you're welcome. 🌽
+
 (defsrc
    q    w    e    r    t       y    u    i    o    p       
    a    s    d    f    g       h    j    k    l    ;       
@@ -32,6 +34,7 @@
 
 ) 
 
+;; 🌽 base layer — where the corn does the typing
 (deflayer colemak
     q    w    f    p    b    j    l    u    y  ;
     a   r    @s  t   g    m   n   e    i    o
@@ -40,6 +43,7 @@
   )
   
 
+;; 🧭 nav layer — for when your fingers are lost but confident
 (deflayer nav 
   XX    C-S-tab    C-tab   XX     XX    brdown voldwn  up  volu  brup
   XX   prev  pp   next  XX  XX  left   down  right  XX
@@ -47,6 +51,7 @@
   XX    XX    XX   XX  A-tab  A-t
 )
 
+;; ✨ sym layer — a small sprinkle of punctuation magic
 (deflayer sym
   S-1  S-2  S-3  S-4  S-5  S-6   S-7   S-8     S-9     S-0
   tab  `      [     ]  S-\  S-'   =     -    +   '
@@ -54,6 +59,7 @@
   A-tab A-spc A-C-ret  XX  XX  XX
 ) 
 
+;; 🔢 num layer — count your blessings, then type them
 (deflayer num
   XX   XX    XX    XX    XX     XX    7  8   9     bspc
   XX   XX    XX    XX    XX     .     4  5   6     0

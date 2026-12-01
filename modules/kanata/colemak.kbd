@@ -1,3 +1,5 @@
+;; 🔥 colemak.kbd — home row mods, home row cozy 🔥
+
 ;; Variables
 (defvar
  tap-higher 400
@@ -30,6 +32,7 @@
   lctl lmet lalt          spc         ralt rctl ◀    ▼    ▶
  )
 
+;; 🔥 main layer — fingers stay home, drama stays out
 (deflayer main
   esc    f1  f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
   grv    1    2    3    4    5    6    7    8    9    0    -    =    bspc
@@ -39,6 +42,7 @@
   lctl  lmet lalt          spc         lalt  @msymb     ◀  ▼    ▶
 )
 
+;; ✨ symbols layer — sparkles for the little keys
 (deflayer symbols
   esc    f1  f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
   grv    prev    pp    next    4    5    6    7    8    9    0    -    =    bspc

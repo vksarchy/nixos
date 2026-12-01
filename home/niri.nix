@@ -159,7 +159,8 @@ in
     };
   };
 
-  # swayidle: 3 min idle lock + before-sleep lock on lid/suspend (Restart=always)
+  # swayidle: after 10 min idle, lock and suspend. before-sleep also locks on
+  # lid close / any other suspend (Restart=always).
   services.swayidle = {
     enable = true;
     # Attrset keyed by event name; the list form is deprecated. The
@@ -168,8 +169,8 @@ in
     events.before-sleep = lockCmd;
     timeouts = [
       {
-        timeout = 180;
-        command = lockCmd;
+        timeout = 600;
+        command = "${lockCmd}; /run/current-system/sw/bin/systemctl suspend";
       }
     ];
   };

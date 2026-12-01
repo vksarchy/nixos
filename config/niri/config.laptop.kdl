@@ -209,7 +209,7 @@ binds {
     Alt+Space hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
     Alt+L hotkey-overlay-title="Lock the Screen" { spawn "shellctl" "lock"; }
 
-    Alt+K { spawn-sh "echo -e 'cheapino\\ncolemak\\ncorne\\nqwerty' | fuzzel --dmenu --prompt 'layout: ' | xargs -r pkexec kanata-switch"; }
+    Alt+K { spawn-sh "printf '🪙 cheapino\\n🔥 colemak\\n🌽 corne\\n🐢 qwerty\\n' | fuzzel --dmenu --prompt 'layout: ' | awk '{print $2}' | xargs -r pkexec kanata-switch"; }
 
     // Software replug for the Corne (corne-reset, modules/kanata/kanata.nix):
     // de-authorizes and re-authorizes the USB device, which clears the state

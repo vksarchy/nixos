@@ -1,3 +1,5 @@
+;; 🪙 cheapino.kbd — cheap, cheerful, and all-you-can-type 🪙
+
 (defsrc
    q    w    e    r    t       y    u    i    o    p
    a    s    d    f    g       h    j    k    l    ;
@@ -32,6 +34,7 @@
 
 )
 
+;; 🪙 base layer — bargain-bin typing, premium results
 (deflayer colemak
     q    w    f    p    b    j    l    u    y  bspc
     @a   @r   @s  t   g    m   n   e    @i    @o
@@ -39,6 +42,7 @@
     lalt   @spc  @lnav  lsft  ret   @lsym
 )
 
+;; 🧭 nav layer — directions included, map not included
 (deflayer nav
   XX    XX    XX   XX     XX   XX    XX    C-S-tab    C-tab  XX
   A-t    XX    XX  XX   XX   left   down   up    right  XX
@@ -46,6 +50,7 @@
   XX    XX    XX   M-tab  lmet   A-tab
 )
 
+;; ✨ symbols layer — punctuation on a budget
 (deflayer symbols
   S-1  S-2  S-3  S-4  S-5  S-6   S-7   S-8     S-9     S-0
   tab   `      [     ]  S-\  S-'     -     =     +   '
@@ -54,6 +59,7 @@
 ) 
 
 
+;; 🔢 num layer — numbers, but make them affordable
 (deflayer num
   XX   XX    XX    XX    XX     XX     1  2   3     bspc
   XX   XX    XX    XX    XX     .     4  5   6     0
