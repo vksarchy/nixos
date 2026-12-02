@@ -142,16 +142,6 @@
       # native compile) during the very first activation.
       emacs.enable = false;
 
-      # Off here, exactly as it was before this host was repurposed: the
-      # profile turns Hermes on for every machine, but the gateway needs a
-      # provider key and secrets/hermes-env-tomato.age is encrypted only to
-      # tomato. The module asserts on environmentFiles when enabled, so
-      # leaving this true would fail the build rather than start a gateway
-      # that silently serves nothing. Flip it on once this host's key is in
-      # secrets/secrets.nix and the secret has been rekeyed from tomato --
-      # see INSTALL-KARUPPU.md §10.
-      hermes.enable = false;
-
       # surfshark is deliberately absent rather than disabled-with-config:
       # the module asserts on privateKeyFile, and the old surfshark-key.age
       # (now secrets/archive/, encrypted to dropped hosts) cannot be

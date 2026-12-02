@@ -49,7 +49,6 @@ in
     ../torrent.nix
     # Networking & Extras
     ../surfshark.nix
-    ../hermes.nix
     ../retroshare.nix
     # Flatpak
     ../flatpak.nix
@@ -96,7 +95,6 @@ in
       stt.enable = lib.mkDefault true;
       polkit.enable = lib.mkDefault true;
       ssh.enable = lib.mkDefault true;
-      hermes.enable = lib.mkDefault true;
 
       flatpak = {
         enable = lib.mkDefault true;

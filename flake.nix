@@ -57,19 +57,6 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
-    hermes-agent = {
-      # Pinned to the 2026-10-09 revision. Its nix/pm-packages.nix patches
-      # patchelf for a bug that only exists in patchelf 0.19.2, and nixpkgs
-      # reverted to 0.15.2 on 2026-10-30, so on current nixos-unstable the
-      # patch no longer applies and the build dies in patchPhase. Drop the
-      # pin once upstream guards that override by patchelf version.
-      url = "github:NousResearch/hermes-agent/5f045f842a60184748dda30acb9fecbd961cc18b";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-      # Its own home-manager pin was months behind ours and is only dead weight
-      # here -- we never use its HM modules.
-      inputs.home-manager.follows = "home-manager";
-    };
-
     # nixard = {
     #   url = "github:manelinux/nixard";
     #   inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -130,7 +117,6 @@
             flatpaks.nixosModules.default
             agenix.nixosModules.default
             stylix.nixosModules.stylix
-            inputs.hermes-agent.nixosModules.default
             {
               home-manager = {
                 useGlobalPkgs = true;

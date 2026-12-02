@@ -15,9 +15,6 @@ in
     grok = lib.mkEnableOption "Grok Build (xAI)" // {
       default = true;
     };
-    code-cursor = lib.mkEnableOption "Code Cursor" // {
-      default = true;
-    };
     lmstudio = lib.mkEnableOption "LM Studio" // {
       default = false;
     };
@@ -27,9 +24,6 @@ in
     environment.systemPackages =
       lib.optionals cfg.grok [
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.grok
-      ]
-      ++ lib.optionals cfg.code-cursor [
-        pkgs.code-cursor
       ]
       ++ lib.optionals cfg.lmstudio [
         pkgs.lmstudio

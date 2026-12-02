@@ -110,42 +110,6 @@
         guestToolsFromNixpkgs = true;
       };
 
-      # ── Hermes: AI agent gateway ──
-      # Reads its DeepSeek key from tomato's own agenix secret, declared at the
-      # bottom of this file. Not the old hermes-env.age (now in
-      # secrets/archive/): that one is encrypted to dropped hosts, so it can
-      # neither be decrypted nor rekeyed from here.
-      hermes = {
-        enable = true;
-        model = "deepseek/deepseek-v4-flash";
-        environmentFiles = [ config.age.secrets.hermes-env.path ];
-
-        # Grok reached through a local OpenAI-compatible proxy, same shape as
-        # prometheus. Two things differ from that host's copy, both checked
-        # here rather than inherited:
-        #
-        # `models` is just grok-4.7. `grok models` on this machine reports
-        # that one and nothing else, so prometheus's list (grok-4.5,
-        # grok-4.20, grok-4.20-reasoning, grok-4.3, grok-build-0.1) is stale
-        # -- those names are gone from the account and would only surface in
-        # Hermes as models that error on use. Re-run `grok models` and extend
-        # this list when the account serves more.
-        #
-        # The port is NOT served by anything in this repo. pkgs.grok
-        # (modules/ai.nix) is a TUI with no serve/proxy subcommand, so 8645
-        # has to be brought up by hand -- nothing was listening when this was
-        # added (connection refused), which costs nothing while it is down:
-        # Hermes only dials base_url when a grok model is actually selected.
-        customProviders = [
-          {
-            name = "Grok";
-            base_url = "http://127.0.0.1:8645/v1";
-            api_key = "anything";
-            models = [ "grok-4.7" ];
-          }
-        ];
-      };
-
       # Still off: the old surfshark-key.age (secrets/archive/) is encrypted
       # to dropped hosts only and cannot be rekeyed -- it needs a fresh
       # WireGuard key generated for tomato. Howcopy is likewise installed but
@@ -164,15 +128,6 @@
     };
 
     # ── Age secrets ──
-    # Env-file form (DEEPSEEK_API_KEY=...) consumed by workstation.hermes.
-    # Root reads it during activation to merge it into Hermes' .env, so the
-    # 0400/sid ownership is only about keeping it out of other users' reach.
-    age.secrets.hermes-env = {
-      file = ../../../secrets/hermes-env-tomato.age;
-      owner = "sid";
-      mode = "0400";
-    };
-
     # Break reminders; the module also starts it with the graphical session.
     services.safeeyes.enable = true;
 
