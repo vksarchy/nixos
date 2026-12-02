@@ -37,7 +37,17 @@ in
 
     hardware.enableAllFirmware = true;
 
-    networking.networkmanager.enable = true;
+    networking.networkmanager = {
+      enable = true;
+      # Put public resolvers ahead of the DHCP-supplied ones. The ISP's DNS
+      # (BSNL, 218.248.112.x) answers files.pythonhosted.org with a Fastly IP
+      # (167.82.56.223) that times out, so every PyPI fetch in a rebuild
+      # failed; 1.1.1.1/8.8.8.8 hand out 151.101.x.223, which works.
+      insertNameservers = [
+        "1.1.1.1"
+        "8.8.8.8"
+      ];
+    };
 
     nix.gc = {
       automatic = true;
