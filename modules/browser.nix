@@ -44,16 +44,5 @@ in
     environment.systemPackages =
       lib.optionals cfg.firefox [ pkgs.firefox ] ++ lib.optionals cfg.chromium [ chromium-wrapped ];
 
-    # Managed policy: force-installs these Web Store extensions on first launch.
-    # Only policies -- the package itself stays chromium-wrapped above.
-    programs.chromium = lib.mkIf cfg.chromium {
-      enable = true;
-      extensions = [
-        "dbepggeogbaibhgnhhndojpepiihcmeb" # Vimium
-        "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader
-        "bgnkhhnnamicmpeenaelnjfhikgbkllg" # AdGuard AdBlocker
-        "mpfdnefhgmjlbkphfpkiicdaegfanbab" # Copy Youtube Transcript
-      ];
-    };
   };
 }
