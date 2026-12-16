@@ -125,7 +125,7 @@
     swapDevices = [
       {
         device = "/var/lib/swapfile";
-        size = 16 * 1024; # MiB
+        size = 8 * 1024; # MiB
         priority = 10;
       }
     ];
