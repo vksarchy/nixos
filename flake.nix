@@ -94,7 +94,6 @@
         ./home/herdr.nix
  #       ./home/zellij.nix
         ./home/vscodium.nix
-#        ./home/zed.nix
         ./modules/emacs/hm.nix
       ];
 

@@ -9,12 +9,6 @@
     extension = "sainnhe.gruvbox-material"; # pkgs.vscode-extensions.<publisher>.<name>
     theme = "Gruvbox Material Dark"; # workbench.colorTheme; its default contrast is medium
   };
-  # Zed. Zed does bundle a "Gruvbox Dark" family, but that is upstream gruvbox,
-  # not the material palette, so this still needs the extension.
-  zed = {
-    extension = "gruvbox-material"; # tokiory/zed-gruvbox-material
-    theme = "Gruvbox Material"; # the extension's only theme; it has no light variant
-  };
   herdr = "gruvbox"; # herdr built-in base; colors below override it
 
   colors = {

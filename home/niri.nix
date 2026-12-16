@@ -127,6 +127,14 @@ in
   # search, so its launcher entry showed no icon.  Expose it via hicolor.
   xdg.dataFile."icons/hicolor/256x256/apps/yazi.png".source = "${pkgs.yazi}/share/pixmaps/yazi.png";
 
+  # Noctalia keeps its palette choice in runtime state, not in any file we
+  # generate, so tell the running shell to pick this theme's palette on every
+  # switch.  Harmless when noctalia isn't running (e.g. rebuilt over ssh); it
+  # then picks the palette up the next time you rebuild inside the session.
+  home.activation.noctaliaColorScheme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    /run/current-system/sw/bin/noctalia msg color-scheme-set custom "${theme.name}" >/dev/null 2>&1 || true
+  '';
+
   xdg.configFile = {
     "niri/config.kdl".text = niriConfig;
     "niri/noctalia.kdl".text = niriThemeKdl;

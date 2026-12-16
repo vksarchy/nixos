@@ -146,7 +146,7 @@
       fdupes
       pychess
       (callPackage ../../../pkgs/mov-cli.nix { })
-      inputs.howcopy.packages.${stdenv.hostPlatform.system}.default
+      # inputs.howcopy.packages.${stdenv.hostPlatform.system}.default
 
       # `ai` -- chat with a local Qwen3 1.7B in the terminal. llama-cpp itself
       # comes from baseline.packages.toolsExtra (modules/packages.nix); this is

@@ -95,6 +95,46 @@ in
       theme_background = true;
       truecolor = true;
     };
+    # btop ships no Catppuccin theme, so define Mocha from its palette.
+    themes.catppuccin_mocha = ''
+      theme[main_bg]="#1e1e2e"
+      theme[main_fg]="#cdd6f4"
+      theme[title]="#cdd6f4"
+      theme[hi_fg]="#89b4fa"
+      theme[selected_bg]="#45475a"
+      theme[selected_fg]="#cba6f7"
+      theme[inactive_fg]="#6c7086"
+      theme[proc_misc]="#89dceb"
+      theme[cpu_box]="#cba6f7"
+      theme[mem_box]="#a6e3a1"
+      theme[net_box]="#f38ba8"
+      theme[proc_box]="#89b4fa"
+      theme[div_line]="#6c7086"
+      theme[temp_start]="#a6e3a1"
+      theme[temp_mid]="#f9e2af"
+      theme[temp_end]="#f38ba8"
+      theme[cpu_start]="#a6e3a1"
+      theme[cpu_mid]="#f9e2af"
+      theme[cpu_end]="#f38ba8"
+      theme[free_start]="#a6e3a1"
+      theme[free_mid]="#a6e3a1"
+      theme[free_end]="#a6e3a1"
+      theme[cached_start]="#89dceb"
+      theme[cached_mid]="#89b4fa"
+      theme[cached_end]="#cba6f7"
+      theme[available_start]="#fab387"
+      theme[available_mid]="#f9e2af"
+      theme[available_end]="#f38ba8"
+      theme[used_start]="#a6e3a1"
+      theme[used_mid]="#f9e2af"
+      theme[used_end]="#f38ba8"
+      theme[download_start]="#89b4fa"
+      theme[download_mid]="#89dceb"
+      theme[download_end]="#cba6f7"
+      theme[upload_start]="#f9e2af"
+      theme[upload_mid]="#fab387"
+      theme[upload_end]="#f38ba8"
+    '';
   };
 
   xdg.configFile = {
