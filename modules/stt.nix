@@ -49,10 +49,9 @@ let
     };
   };
 
-  # NOTE: do not add `.override { vulkanSupport = true; }` here — whisper-cpp in
-  # nixpkgs does not take that argument and silently resolves to the identical
-  # store path, so it buys nothing. base.en on CPU is already ~0.5s/utterance.
-  whisperCpp = pkgs.whisper-cpp;
+  # Vulkan build runs inference on the GPU (RADV on AMD). Not in the binary
+  # cache, so enabling it compiles whisper.cpp locally once.
+  whisperCpp = pkgs.whisper-cpp.override { vulkanSupport = cfg.vulkan; };
 
   modelFile = pkgs.fetchurl {
     name = "whisper-${cfg.model}.bin";
@@ -149,7 +148,7 @@ let
               -f "$wav" \
               -l en \
               -t "$THREADS" \
-              -bs 1 -bo 1 \
+              -bs ${toString cfg.beamSize} -bo ${toString cfg.beamSize} \
               --no-timestamps \
               --no-prints \
               --no-speech-thold 0.5 \
@@ -271,6 +270,12 @@ in
         large-v3-turbo-q5_0=547MB is ~3x slower to encode for little gain.
       '';
     };
+    vulkan = lib.mkEnableOption "GPU inference for whisper.cpp via Vulkan";
+    beamSize = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 1;
+      description = "Decoding beam size. 1 = greedy (fastest); 5 = whisper default, more accurate but slower.";
+    };
     keepWarm = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -321,7 +326,7 @@ in
         unmuteScript
       ];
 
-    # Resident model. Greedy decoding (-bs 1 -bo 1): beam search costs more than
+    # Resident model. beamSize 1 = greedy: beam search costs more than
     # the encode on short clips and barely changes the text.
     systemd.user.services.whisper-server = lib.mkIf cfg.keepWarm {
       description = "Resident whisper.cpp server for STT (keeps model in RAM)";
@@ -337,7 +342,7 @@ in
             --port ${toString cfg.port} \
             -l en \
             -t "$(${lib.getExe' pkgs.coreutils "nproc"})" \
-            -bs 1 -bo 1 \
+            -bs ${toString cfg.beamSize} -bo ${toString cfg.beamSize} \
             --no-timestamps
         ''}";
         Restart = "always";

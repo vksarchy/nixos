@@ -24,13 +24,18 @@
     # Vendored: howcopy lives in a private repo, so a github:/git+file: input
     # would break CI and fresh installs (no access to this local checkout).
     # Keep this copy in sync with ~/Documents/Dev-Projects/howcopy.
- #   howcopy = {
- #     url = "path:./vendor/howcopy";
- #     inputs.nixpkgs.follows = "nixpkgs-unstable";
-#    };
+    #   howcopy = {
+    #     url = "path:./vendor/howcopy";
+    #     inputs.nixpkgs.follows = "nixpkgs-unstable";
+    #    };
 
     herdr = {
       url = "github:ogulcancelik/herdr";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
+    disko = {
+      url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
@@ -77,6 +82,7 @@
       agenix,
       flatpaks,
       stylix,
+      disko,
       ...
     }@inputs:
     let
@@ -92,7 +98,7 @@
         ./home/oxwm.nix
         ./home/image-viewer.nix
         ./home/herdr.nix
- #       ./home/zellij.nix
+        #       ./home/zellij.nix
         ./home/vscodium.nix
         ./modules/emacs/hm.nix
       ];
@@ -114,6 +120,7 @@
             home-manager.nixosModules.home-manager
             flatpaks.nixosModules.default
             agenix.nixosModules.default
+            disko.nixosModules.disko
             stylix.nixosModules.stylix
             {
               home-manager = {
@@ -155,6 +162,15 @@
 
         karuppu = mkWorkstation {
           deviceModule = ./devices/desktop/karuppu/default.nix;
+        };
+
+        # Throwaway: practice target for the disko install flow in a VM.
+        disko-test = lib.nixosSystem {
+          specialArgs = { inherit inputs; };
+          modules = [
+            disko.nixosModules.disko
+            ./devices/test/disko-vm/default.nix
+          ];
         };
       };
 

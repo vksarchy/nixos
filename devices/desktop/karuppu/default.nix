@@ -6,11 +6,19 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./disko.nix
     ../../../modules/profiles/workstation.nix
   ];
 
   config = {
     networking.hostName = "karuppu";
+
+    # disko.nix is the install recipe for this machine (reinstall, replacement
+    # disk), not what runs it: the disk was partitioned by hand, so the
+    # by-partlabel/disk-main-* devices disko would generate do not exist on it
+    # and the next boot would not find /. Mounts stay in
+    # hardware-configuration.nix; this only keeps the recipe buildable.
+    disko.enableConfig = false;
 
     hardware.cpu.amd.updateMicrocode = true;
 
@@ -147,10 +155,11 @@
       # persists across reboots, so this option only sets the first one.
       kanata.layout = "qwerty";
 
-      # ── Same as tomato ──
       stt = {
         cleanup = false;
-        model = "base";
+        model = "large-v3-turbo";
+        beamSize = 1;
+        vulkan = true;
         keepWarm = true;
       };
       books.enable = true;
@@ -180,15 +189,14 @@
       jellyfinServer.enable = false;
 
       # Windows 11 guest (see windows-vm.md). 12 threads / 23G RAM here, so
-      # it gets a roomy slice for dev work. The install ISO is attached for
-      # the first boot only: once Windows is installed set isoPath = null and
-      # rebuild. The disk is sparse and lives on the 219G root.
+      # it gets a roomy slice for dev work. Windows is installed (2026-12-16, unattended),
+      # so no install ISO is attached. The disk is sparse and lives on the 219G root.
       virtualization.windowsVm = {
         enable = true;
         memoryMb = 8192;
         vcpus = 6;
         diskSize = "100G";
-        isoPath = "/home/sid/Downloads/en-us_windows_11_consumer_editions_version_26h2_updated_nov_2026_x64_dvd_699230be.iso";
+        isoPath = null;
         guestToolsFromNixpkgs = true;
       };
     };
