@@ -63,6 +63,7 @@ let
     trashy
     gh
     audacity_3
+    devenv
   ];
 
   # Split out of toolsPackages so a light host can keep the everyday CLI set
@@ -141,7 +142,6 @@ let
   appsPackages = with pkgs; [
     safeeyes
     feh
-    drawy
     blanket
     vial
     via

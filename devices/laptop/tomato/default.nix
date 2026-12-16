@@ -139,7 +139,6 @@
 
     environment.systemPackages = with pkgs; [
       nix.doc
-      corsix-th
       onedrive
       openttd
       net-tools

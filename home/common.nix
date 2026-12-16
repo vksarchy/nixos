@@ -44,6 +44,8 @@ in
       ps.rich
       ps.pypdf
       ps.ebooklib
+      # Split out of the base interpreter; needed by tamil-astrology-rasi-chart.
+      ps.tkinter
     ]))
   ];
 
