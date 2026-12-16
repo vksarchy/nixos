@@ -179,9 +179,18 @@
       # there. The client is on via the profile's media.jellyfin.
       jellyfinServer.enable = false;
 
-      # The Windows guest is prometheus-only too. libvirt itself is still
-      # here through the profile, for everything else.
-      virtualization.windowsVm.enable = false;
+      # Windows 11 guest (see windows-vm.md). 12 threads / 23G RAM here, so
+      # it gets a roomy slice for dev work. The install ISO is attached for
+      # the first boot only: once Windows is installed set isoPath = null and
+      # rebuild. The disk is sparse and lives on the 219G root.
+      virtualization.windowsVm = {
+        enable = true;
+        memoryMb = 8192;
+        vcpus = 6;
+        diskSize = "100G";
+        isoPath = "/home/sid/Downloads/en-us_windows_11_consumer_editions_version_26h2_updated_nov_2026_x64_dvd_699230be.iso";
+        guestToolsFromNixpkgs = true;
+      };
     };
 
     # ── Age secrets ──
