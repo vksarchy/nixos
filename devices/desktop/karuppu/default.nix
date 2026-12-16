@@ -25,6 +25,36 @@
     # plenty to roll back to and fits either ESP size.
     boot.loader.systemd-boot.configurationLimit = 10;
 
+    # ── Second disk: games, media, backups ──
+    # The 1.8T btrfs drive carried over from the Arch/Omarchy install
+    # (~/Games -> /mnt/karuppu/Games-home). It lives here rather than in
+    # hardware-configuration.nix, which the installer regenerates. nofail +
+    # a short device timeout: if the drive is unplugged, boot carries on
+    # instead of dropping to emergency mode. Root is ext4, so btrfs support
+    # is not implied and is listed explicitly.
+    boot.supportedFilesystems = [ "btrfs" ];
+    fileSystems."/mnt/karuppu" = {
+      device = "/dev/disk/by-label/KARUPPU";
+      fsType = "btrfs";
+      options = [
+        "compress=zstd:3"
+        "noatime"
+        "space_cache=v2"
+        "nofail"
+        "x-systemd.device-timeout=5s"
+      ];
+    };
+
+    # The paths the Lutris library and its Wine prefixes were set up with:
+    # game configs point at ~/Games/<slug> (prefixes) and ~/Karuppu/Games/...
+    # (exes). Plain symlinks, not home-manager's mkOutOfStoreSymlink: that
+    # hops through /nix/store, which umu/Proton's pressure-vessel container
+    # may not see. `L` (no +) never replaces something already there.
+    systemd.tmpfiles.rules = [
+      "L /home/sid/Games - - - - /mnt/karuppu/Games-home"
+      "L /home/sid/Karuppu - - - - /mnt/karuppu"
+    ];
+
     # ── AMD GPU + Vulkan ──
     # enable32Bit is not optional on a gaming box: Steam's own runtime, every
     # Proton prefix and most older native titles are 32-bit, and without it
@@ -52,16 +82,6 @@
     hardware.amdgpu.overdrive.enable = true;
     services.lact.enable = true;
 
-    programs.steam = {
-      # Proton-GE straight from nixpkgs, picked from Steam's compatibility
-      # dropdown. protonup-qt (below) stays for builds newer than nixpkgs.
-      extraCompatPackages = [ pkgs.proton-ge-bin ];
-      protontricks.enable = true;
-      # Adds a "Steam" session to ly: big picture inside gamescope, like a
-      # Steam Deck. home/steam.nix's tty1 hook was meant to do this but is a
-      # bash hook and sid's login shell is zsh, so it never runs.
-      gamescopeSession.enable = true;
-    };
     programs.gamescope.enable = true;
 
     # renice raises a game's CPU priority while gamemoderun is wrapping it;
@@ -135,12 +155,18 @@
       };
       books.enable = true;
       diagnostics.enable = true;
-      inkdrop.enable = true;
+#      inkdrop.enable = true;
 
-      # Off for the same reason as on tomato: the Doom setup is rebuilt by
-      # hand, and leaving this on runs doom-sync (a large git clone and
-      # native compile) during the very first activation.
-      emacs.enable = false;
+      # First activation runs doom-sync (a large git clone and native
+      # compile), so the first switch after enabling this takes a while.
+      emacs.enable = true;
+
+      # Lutris only; no Steam client, Remote Play or dedicated-server ports.
+      gaming = {
+        steam = false;
+        remotePlay = false;
+        dedicatedServer = false;
+      };
 
       # surfshark is deliberately absent rather than disabled-with-config:
       # the module asserts on privateKeyFile, and the old surfshark-key.age
@@ -165,12 +191,12 @@
     # and only then reference it here.
 
     # ── Extra system packages ──
-    # The gaming module already brings Steam, Lutris, Bottles, MangoHud and
+    # The gaming module already brings Lutris, Bottles, MangoHud and
     # gamemode; these are the desktop-only extras on top of it.
     environment.systemPackages = with pkgs; [
       nix.doc
-      gamescope # also what home/steam.nix execs for the tty1 big-picture session
-      protonup-qt # Proton-GE builds, outside nixpkgs' release cycle
+      gamescope
+      protonup-qt # Proton-GE builds for Lutris/Bottles
       goverlay # GUI for MangoHud's config
 
       # Carried over from tomato.
@@ -181,7 +207,7 @@
       fdupes
       pychess
       (callPackage ../../../pkgs/mov-cli.nix { })
-      inputs.howcopy.packages.${stdenv.hostPlatform.system}.default
+#      inputs.howcopy.packages.${stdenv.hostPlatform.system}.default
     ];
 
     # Break reminders, as on tomato. If a break ever lands mid-game, check

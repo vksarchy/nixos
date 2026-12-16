@@ -15,7 +15,7 @@ in
       default = true;
     };
     audacity = lib.mkEnableOption "audacity" // {
-      default = true;
+      default = false;
     };
     obs = lib.mkEnableOption "OBS" // {
       default = true;
@@ -24,7 +24,7 @@ in
   config = lib.mkIf cfg.enable {
     environment.systemPackages =
       lib.optionals cfg.gimp [ pkgs.gimp ]
-      ++ lib.optionals cfg.audacity [ pkgs.audacity ]
+      #     ++ lib.optionals cfg.audacity [ pkgs.audacity ]
       ++ lib.optionals cfg.obs [ pkgs.obs-studio ];
   };
 }

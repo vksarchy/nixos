@@ -186,6 +186,8 @@ in
   dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
 
   stylix = {
+    # See modules/niri.nix: Stylix tracks 26.11, HM/nixpkgs-unstable is 27.05.
+    enableReleaseChecks = false;
     autoEnable = false;
     targets = {
       gtk.enable = true;

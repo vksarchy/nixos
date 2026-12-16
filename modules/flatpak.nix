@@ -94,6 +94,9 @@ in
       flatpakDir = cfg.flatpakDir;
       alwaysRunOnActivation = cfg.alwaysRunOnActivation;
       onCalendar = cfg.onCalendar;
+      # Explicitly set the post-4.2 default so declarative-flatpak's option
+      # default doesn't emit its migration trace at evaluation time.
+      runWithoutGui = false;
 
       # optional hooks
       preRemotesCommand = "";

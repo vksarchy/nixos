@@ -52,7 +52,7 @@
 ;; `load-theme' function. This is the default:
 (add-to-list 'custom-theme-load-path "~/.config/doom/themes/")
 ;; (load-theme 'compline -t)
-(setq doom-theme 'doom-gruvbox)
+(setq doom-theme 'doom-one)
 
 
 ;; Maintain terminal transparency in Doom Emacs

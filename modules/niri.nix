@@ -59,6 +59,10 @@ in
     # Stylix: system-wide base16 theming (GTK, Qt, terminals, etc.)
     stylix = {
       enable = true;
+      # Stylix releases track NixOS stable (26.11) while nixpkgs-unstable is
+      # already 27.05; the theming modules still work, so skip the version
+      # mismatch warning.
+      enableReleaseChecks = false;
       autoEnable = true;
       base16Scheme = "${pkgs.base16-schemes}/share/themes/${theme.base16}.yaml";
       polarity = "dark";

@@ -28,7 +28,7 @@ input {
 }
 
 output "DP-2" {
-    mode "1920x1080@143.981"
+    mode "2560x1440@200.000"
     scale 1
 }
 output "HDMI-A-1" {

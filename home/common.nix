@@ -28,7 +28,12 @@ in
     stateVersion = "25.05";
   };
 
-  home.sessionPath = [ "$HOME/.local/bin" ];
+  # ~/.npm-global is the `npm config prefix`: the nix store's own prefix is
+  # read-only, so `npm install -g` (e.g. webtorrent-cli) goes there instead.
+  home.sessionPath = [
+    "$HOME/.local/bin"
+    "$HOME/.npm-global/bin"
+  ];
 
   # Python for the `py` alias (zsh.nix), with the speed reader's deps
   # (py-playground/reading/read.py). The user profile comes before
@@ -194,14 +199,6 @@ in
   };
 
   # Android USB file transfer helpers (see modules/android-transfer.nix)
-  home.file.".local/bin/phone-mount" = {
-    source = ../scripts/phone-mount;
-    executable = true;
-  };
-  home.file.".local/bin/phone-umount" = {
-    source = ../scripts/phone-umount;
-    executable = true;
-  };
   home.file.".local/bin/phone-pull" = {
     source = ../scripts/phone-pull;
     executable = true;

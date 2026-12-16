@@ -2,8 +2,6 @@
 # Quick diagnostics for Android USB transfer readiness.
 set -euo pipefail
 
-MNT="${PHONE_MNT:-$HOME/mnt/phone}"
-
 echo "=== USB devices ==="
 lsusb 2>/dev/null || echo "(lsusb missing)"
 
@@ -16,16 +14,6 @@ else
 fi
 
 echo
-echo "=== Mount ==="
-if findmnt -n "$MNT" &>/dev/null; then
-  findmnt "$MNT"
-  echo "Contents:"
-  ls -la "$MNT" | head -20
-else
-  echo "Not mounted at $MNT"
-fi
-
-echo
 echo "=== ADB ==="
 if command -v adb &>/dev/null; then
   adb start-server &>/dev/null || true
@@ -35,4 +23,4 @@ else
 fi
 
 echo
-echo "Tools: $(command -v simple-mtpfs go-mtpfs aft-mtp-mount adb android-file-transfer 2>/dev/null | tr '\n' ' ')"
+echo "Tools: $(command -v aft-mtp-mount adb android-file-transfer 2>/dev/null | tr '\n' ' ')"

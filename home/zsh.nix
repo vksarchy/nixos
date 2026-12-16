@@ -39,9 +39,7 @@ in
       mu = "termusic";
       whereami = "echo ${hostName}";
       battery-health = "upower -i /org/freedesktop/UPower/devices/battery_BAT0";
-      # Android USB: mount MTP → yazi; bulk pull via ADB
-      pm = "phone-mount";
-      pu = "phone-umount";
+      # Android USB: bulk pull via ADB
       pp = "phone-pull";
       cdn = "cd ~/nixos";
       cdr = "cd ~/rust";
@@ -88,7 +86,10 @@ in
       # the top resolution. proto:m3u8 is repeated because a later -S is
       # prepended to earlier ones: without it, res would outrank the shared
       # HLS preference and reopen the 403 cutoff on direct https.
-      ytv = "yt-dlp -P $HOME/Videos/Clips -o '%(uploader)s/%(title)s.%(ext)s' -f 'bv*[vcodec!~=av01][height<=1440]+ba/b' -S proto:m3u8,res,fps";
+      # -P temp: keeps the .part/-FragN files on the local disk instead of the
+      # symlinked ~/Videos (-> /mnt/karuppu); the final file is moved over once
+      # merged. Fragment churn on the symlinked path hit "No such file" races.
+      ytv = "yt-dlp -P $HOME/Videos/Clips -P temp:$HOME/.cache/ytv -o '%(uploader)s/%(title)s.%(ext)s' -f 'bv*[vcodec!~=av01][height<=1440]+ba/b' -S proto:m3u8,res,fps";
 
       ha = "hledger add";
       py = "python3";

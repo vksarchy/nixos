@@ -24,10 +24,10 @@
     # Vendored: howcopy lives in a private repo, so a github:/git+file: input
     # would break CI and fresh installs (no access to this local checkout).
     # Keep this copy in sync with ~/Documents/Dev-Projects/howcopy.
-    howcopy = {
-      url = "path:./vendor/howcopy";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
+ #   howcopy = {
+ #     url = "path:./vendor/howcopy";
+ #     inputs.nixpkgs.follows = "nixpkgs-unstable";
+#    };
 
     herdr = {
       url = "github:ogulcancelik/herdr";
@@ -90,12 +90,11 @@
         ./home/zsh.nix
         ./home/niri.nix
         ./home/oxwm.nix
-        ./home/steam.nix
         ./home/image-viewer.nix
         ./home/herdr.nix
-        ./home/zellij.nix
+ #       ./home/zellij.nix
         ./home/vscodium.nix
-        ./home/zed.nix
+#        ./home/zed.nix
         ./modules/emacs/hm.nix
       ];
 
