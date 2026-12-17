@@ -74,11 +74,33 @@ def maximize_by_switching_layout(qtile):
     elif current_layout_name == 'max':
         qtile.current_group.layout = 'monadtall'
 
+# Universal copy/paste, same as niri (modules/clipboard.nix): Alt+C / Alt+V send
+# the chord the focused app listens to.  Keep this list in step with ctrlShiftApps.
+CTRL_SHIFT_APPS = ("com.mitchellh.ghostty", "foot", "footclient", "alacritty",
+                   "kitty", "org.kde.konsole", "xterm", "emacs", "neovide")
+
+@lazy.function
+def universal_clip(qtile, key):
+    win = qtile.current_window
+    classes = (win.get_wm_class() or []) if win else []
+    shift = any(c.lower().startswith(CTRL_SHIFT_APPS) for c in classes)
+    if IS_WAYLAND:
+        mods = ["ctrl", "shift"] if shift else ["ctrl"]
+        args = [a for m in mods for a in ("-M", m)] + ["-k", key]
+        args += [a for m in reversed(mods) for a in ("-m", m)]
+        qtile.spawn(["wtype", *args])
+    else:
+        chord = ("ctrl+shift+" if shift else "ctrl+") + key
+        # Wait for qtile's grab on Alt+key to end, or the app never sees the chord.
+        qtile.spawn(["sh", "-c", f"sleep 0.1; xdotool keyup {key} key --clearmodifiers {chord}"])
+
 keys = [
     # The essentials
+    Key([mod], "c", universal_clip("c"), desc="Copy (any window)"),
+    Key([mod], "v", universal_clip("v"), desc="Paste (any window)"),
     Key([mod], "Return", lazy.spawn(myTerm), desc="Terminal"),
     # Use 'rofi' as your run launcher.
-    Key([mod, "shift"], "Return", lazy.spawn("rofi -show drun -show-icons"), desc='Run Launcher'),
+    Key([mod, "control"], "space", lazy.spawn("rofi -show drun -show-icons"), desc='Run Launcher'),
     # Use 'emacs' as your run launcher
     # Key([mod, "shift"], "Return", lazy.spawn('emacsclient -ce "(dt/emacs-run-launcher)" -F "((name . \\"emacs-run-launcher\\")(minibuffer . only)(width . 80)(height . 11))"'), desc='Run Launcher'),
     # Key([mod], "w", lazy.spawn(myBrowser), desc='Web browser'),
@@ -484,7 +506,9 @@ def current_wallpaper():
     return wall if os.path.isfile(wall) else default
 
 def init_screens():
-    wall = current_wallpaper()
+    # On X11 feh (autostart-x11) and dm-setbg own the wallpaper. Painting it here too
+    # breaks reload_config: their wallpaper change cuts qtile's painter connection.
+    wall = None if IS_X11 else current_wallpaper()
     return [Screen(top=bar.Bar(widgets=init_widgets_screen1(), margin=[8, 12, 0, 12], size=30),
             wallpaper=wall, wallpaper_mode="fill"),
             Screen(top=bar.Bar(widgets=init_widgets_screen2(), margin=[8, 12, 0, 12], size=30),
