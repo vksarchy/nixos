@@ -35,7 +35,6 @@ in
     shellAliases = {
       ls = "eza";
       nv = "nvim";
-      zz = "zellij";
       mu = "termusic";
       whereami = "echo ${hostName}";
       battery-health = "upower -i /org/freedesktop/UPower/devices/battery_BAT0";

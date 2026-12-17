@@ -219,8 +219,16 @@ let
       )
               [ -n "''${CLEAN:-}" ] && TEXT="$CLEAN"
     ''}
-            echo "$TEXT" | ${lib.getExe' pkgs.wl-clipboard "wl-copy"}
-            printf '%s' "$TEXT" | ${lib.getExe pkgs.wtype} -
+            # Wayland (niri): wl-copy + wtype. X11 (qtile, Alt+Shift+D): xclip +
+            # xdotool, which wtype cannot reach. XDG_SESSION_TYPE wins over
+            # WAYLAND_DISPLAY, which a stale systemd user env can still carry.
+            if [ "''${XDG_SESSION_TYPE:-}" = x11 ] || [ -z "''${WAYLAND_DISPLAY:-}" ]; then
+              printf '%s' "$TEXT" | ${lib.getExe pkgs.xclip} -selection clipboard
+              printf '%s' "$TEXT" | ${lib.getExe pkgs.xdotool} type --clearmodifiers --delay 2 --file -
+            else
+              echo "$TEXT" | ${lib.getExe' pkgs.wl-clipboard "wl-copy"}
+              printf '%s' "$TEXT" | ${lib.getExe pkgs.wtype} -
+            fi
             notify_stt "Transcribed"
           else
             notify_stt "No speech detected"

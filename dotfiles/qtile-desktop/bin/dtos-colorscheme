@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+#
+# Script name: dtos-colorscheme
+# Description: Change colorscheme: qtile, kitty, dunst, conky, qutebrowser and Emacs.
+# Based on DT's dtos-colorscheme (https://gitlab.com/dwt1/dotfiles), rewritten
+# for this machine (kitty instead of alacritty, autostart-x11, no autostart.sh).
+# Dependencies: rofi/dmenu/fzf, dmscripts, qtile, kitty, dunst, conky, emacsclient (optional)
+#
+# Usage: dtos-colorscheme [-r|-d|-f]      pick from a menu
+#        dtos-colorscheme --set <scheme>  apply directly (e.g. nord)
+
+set -uo pipefail
+
+# shellcheck disable=SC1091
+source ./_dm-helper.sh 2>/dev/null || source _dm-helper.sh 2>/dev/null
+source_dmscripts_configs
+
+QTILE_DIR="$HOME/.config/qtile"
+
+# scheme            qtile class    kitty theme      emacs theme
+declare -A QTILE=( [doom-one]=DoomOne [dracula]=Dracula [gruvbox-dark]=GruvboxDark [monokai-pro]=MonokaiPro
+                   [nord]=Nord [oceanic-next]=OceanicNext [palenight]=Palenight
+                   [solarized-dark]=SolarizedDark [solarized-light]=SolarizedLight [tomorrow-night]=TomorrowNight )
+declare -A KITTY=( [doom-one]=doom_one [dracula]=dracula [gruvbox-dark]=gruvbox_dark [monokai-pro]=monokai_pro
+                   [nord]=nord [oceanic-next]=oceanic_next [palenight]=palenight
+                   [solarized-dark]=solarized_dark [solarized-light]=solarized_light [tomorrow-night]=tomorrow_night )
+declare -A EMACS=( [doom-one]=doom-one [dracula]=doom-dracula [gruvbox-dark]=doom-gruvbox [monokai-pro]=doom-monokai-pro
+                   [nord]=doom-nord [oceanic-next]=doom-oceanic-next [palenight]=doom-palenight
+                   [solarized-dark]=doom-solarized-dark [solarized-light]=doom-solarized-light [tomorrow-night]=doom-tomorrow-night )
+options=(doom-one dracula gruvbox-dark monokai-pro nord oceanic-next palenight solarized-dark solarized-light tomorrow-night)
+
+apply_scheme() {
+    local s="$1"
+    [[ -n "${QTILE[$s]:-}" ]] || { echo "Unknown scheme: $s" >&2; return 1; }
+
+    ## KITTY: swap the included theme file and live-reload every kitty window ##
+    if [[ -f "$HOME/.config/kitty/themes/${KITTY[$s]}.conf" ]]; then
+        cp "$HOME/.config/kitty/themes/${KITTY[$s]}.conf" "$HOME/.config/kitty/current-theme.conf"
+        pkill -USR1 -x .kitty-wrapped 2>/dev/null || pkill -USR1 -x kitty 2>/dev/null || true  # NixOS wraps kitty
+    else echo "No kitty theme for $s" >&2; fi
+
+    ## QTILE: bar/border colours (config.py) + remember the scheme for autostart ##
+    sed -i "s/^colors = colors\..*/colors = colors.${QTILE[$s]}/" "$QTILE_DIR/config.py" || echo "Cannot find 'colors = colors.' in config.py" >&2
+    sed -i "s/^COLORSCHEME=.*/COLORSCHEME=$s/" "$QTILE_DIR/autostart-x11" "$QTILE_DIR/autostart-wayland" 2>/dev/null || true
+
+    ## DUNST ##
+    if [[ -f "$HOME/.config/dunst/$s" ]]; then
+        pkill -x dunst 2>/dev/null || true
+        setsid -f dunst -conf "$HOME/.config/dunst/$s" >/dev/null 2>&1
+    fi
+
+    ## CONKY: restart with the new scheme, and tell conky-toggle which one to use ##
+    local conf="$HOME/.config/conky/qtile/01/$s.conf"
+    if [[ -f "$conf" ]]; then
+        sed -i "s#^myConky=.*#myConky=\"$conf\"#" "$HOME/.local/bin/conky-toggle" 2>/dev/null || true
+        if pgrep -x conky >/dev/null; then          # only restart it if it was running
+            pkill -x conky
+            sleep 0.5
+            setsid -f conky -c "$conf" >/dev/null 2>&1
+        fi
+    fi
+
+    ## EMACS (live theme; optional) ##
+    if command -v emacsclient >/dev/null && emacsclient -e t >/dev/null 2>&1; then
+        emacsclient -e "(progn (mapc #'disable-theme custom-enabled-themes) (load-theme '${EMACS[$s]} t))" >/dev/null 2>&1 \
+            || echo "Emacs theme ${EMACS[$s]} not available" >&2
+    fi
+
+    ## QUTEBROWSER: its config.py reads the qtile palette; re-source it in a running instance ##
+    if ps -eo cmd | grep -qE '^[^ ]*python[0-9.]* [^ ]*/bin/qutebrowse[r]( |$)'; then
+        qutebrowser ':config-source' >/dev/null 2>&1 &
+    fi
+
+    ## QTILE last: reload picks up the new colors line ##
+    qtile cmd-obj -o cmd -f reload_config >/dev/null 2>&1 || echo "Qtile not running"
+    command -v notify-send >/dev/null && notify-send "Colorscheme" "$s" 2>/dev/null
+}
+
+main() {
+    local choice
+    choice=$(printf '%s\n' "${options[@]}" "Quit this program" | ${MENU} 'Choose color scheme:') || exit 0
+    case "$choice" in
+        "Quit this program"|"") exit 0 ;;
+        *) apply_scheme "$choice" ;;
+    esac
+}
+
+if [[ "${1:-}" == "--set" ]]; then
+    apply_scheme "${2:-}"; exit $?
+fi
+
+MENU="$(get_menu_program "$@")"
+main

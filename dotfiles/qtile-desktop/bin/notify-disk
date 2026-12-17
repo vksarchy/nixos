@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Disk usage notification (replacement for DT's notify-disk).
+body=$(df -h --output=target,used,size,pcent / /mnt/karuppu 2>/dev/null \
+       | awk 'NR==1{next} {printf "%s  %s / %s (%s)\n",$1,$2,$3,$4}')
+notify-send -u normal "Disk usage" "$body"

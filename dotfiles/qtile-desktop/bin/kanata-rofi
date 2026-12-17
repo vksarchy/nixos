@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Pick a kanata keyboard layout with rofi (X11/qtile counterpart of kanata-pick).
+# Switching is passwordless: modules/polkit.nix lets sid pkexec kanata-switch (same as niri Alt+K).
+set -uo pipefail
+current="$(basename "$(readlink /var/lib/kanata/current.kbd 2>/dev/null)" .kbd 2>/dev/null || true)"
+mapfile -t names < <(for f in /etc/kanata/*.kbd; do [ -f "$f" ] && basename "$f" .kbd; done)
+[ "${#names[@]}" -gt 0 ] || { notify-send -i dialog-error "Kanata" "No layouts in /etc/kanata"; exit 1; }
+menu=""; for n in "${names[@]}"; do
+    if [ "$n" = "$current" ]; then menu+="● $n"$'\n'; else menu+="   $n"$'\n'; fi
+done
+sel="$(printf '%s' "$menu" | rofi -dmenu -i -p "Kanata layout (now: ${current:-none})" -no-custom)" || exit 0
+choice="$(printf '%s' "$sel" | sed 's/^[● ]*//')"
+[ -n "$choice" ] || exit 0
+[ "$choice" = "$current" ] && { notify-send -i input-keyboard "Kanata" "Already on: $choice"; exit 0; }
+if out="$(pkexec kanata-switch "$choice" 2>&1)"; then
+    notify-send -i input-keyboard "Kanata" "Layout: $choice"
+else
+    notify-send -i dialog-error "Kanata: switch failed" "$out"; exit 1
+fi

@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Show qtile's keybindings in a searchable rofi list (replacement for DT's qtilekeys-yad).
+   qtilekeys --print   prints the list instead of opening rofi."""
+import json, subprocess, sys
+
+MODS = {"mod1": "Alt", "mod4": "Super", "shift": "Shift", "control": "Ctrl", "lock": "Lock"}
+raw = subprocess.run(["qtile", "cmd-obj", "-o", "cmd", "-f", "display_kb"],
+                     capture_output=True, text=True).stdout
+table = json.loads(raw).splitlines()
+hdr = table[0]
+_k = hdr.index("KeySym")
+cols = [hdr.index("Mode"), _k, hdr.index("Mod ", _k), hdr.index("Command"), hdr.index("Desc")]
+cols.append(None)
+def cut(line, i): return line[cols[i]:cols[i + 1]].strip()
+
+root, chords = [], []
+for line in table[2:]:
+    mode, key, mod, cmd, desc = (cut(line, i) for i in range(5))
+    if not desc or desc.startswith("Enter "):
+        continue
+    mods = [MODS.get(m.strip(), m.strip()) for m in mod.split(",") if m.strip()]
+    if mode == "<root>":
+        root.append(("+".join(mods + [key]), desc))
+    elif not mods:  # chord entries; skip the Alt-held duplicates
+        prefix = "Alt+e" if ("emacs" in cmd or "killall" in cmd) else "Alt+p"
+        chords.append((f"{prefix}, {key}", desc))
+
+rows = sorted(root, key=lambda r: r[1].lower()) + sorted(chords)
+text = "\n".join(f"{k:<28} {d}" for k, d in rows)
+if "--print" in sys.argv:
+    print(text); sys.exit(0)
+subprocess.run(["rofi", "-dmenu", "-i", "-p", "Keybindings", "-no-custom",
+                "-theme-str", "window {width: 55%;} listview {lines: 22;}"],
+               input=text, text=True)

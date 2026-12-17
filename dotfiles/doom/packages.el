@@ -10,6 +10,7 @@
                                         ;(package! some-package)
 
 (package! doom-themes)
+(package! gruber-darker-theme)
 (package! doom-modeline)
 
 ;; (package! emmet-mode)

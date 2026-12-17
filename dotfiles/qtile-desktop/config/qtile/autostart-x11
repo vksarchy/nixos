@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Autostart for qtile (X11). Add or remove programs as you like.
+# dtos-colorscheme rewrites the COLORSCHEME= line below.
+
+COLORSCHEME=doom-one
+
+# Monitor: the first connected output at its preferred resolution and the highest
+# refresh rate offered for it (2560x1440@200 on the DP-2 monitor), so the same
+# file works on tomato and karuppu.
+read -r OUT RES RATE < <(xrandr | awk '
+    / connected/ && !out { out = $1; next }
+    out && !res && /\+/ {
+        res = $1; max = 0
+        for (i = 2; i <= NF; i++) { r = $i; gsub(/[*+]/, "", r); if (r + 0 > max) max = r + 0 }
+        print out, res, max; exit
+    }')
+[ -n "$OUT" ] && xrandr --output "$OUT" --mode "$RES" --rate "$RATE"
+
+dunst -conf "$HOME/.config/dunst/$COLORSCHEME" &
+# conky (toggle with Alt+Shift+T); waits for picom/bar to come up first
+(sleep 2 && conky -c "$HOME/.config/conky/qtile/01/$COLORSCHEME.conf") &
+nm-applet &
+blueman-applet &   # Bluetooth tray (connect/disconnect from the tray icon)
+gammastep-indicator &   # night light (tray icon: pause/resume)
+flameshot &
+# Emacs daemon (systemd user service) starts before this session has a display -> no GUI frames.
+# Hand it DISPLAY/XAUTHORITY/XDG_SESSION_TYPE and restart it so emacsclient -c (Alt+e chords) can open windows.
+(systemctl --user import-environment DISPLAY XAUTHORITY XDG_SESSION_TYPE && systemctl --user restart emacs) &
+picom --daemon &
+# wallpaper: last pick from dm-setbg (~/.cache/wall), else the default
+WALL="$(cat "$HOME/.cache/wall" 2>/dev/null)"; [ -f "$WALL" ] || WALL="$HOME/Pictures/Annapurna_Night.jpeg"
+feh --bg-fill "$WALL" &
+# Safe Eyes is a NixOS user unit (services.safeeyes, graphical-session.target).
+# Start it here in case the session did not pull that target in. It needs the
+# StatusNotifier widget in the bar, so give qtile a moment first.
+(sleep 3 && { systemctl --user is-active -q safeeyes || systemctl --user start safeeyes || setsid -f safeeyes; }) &

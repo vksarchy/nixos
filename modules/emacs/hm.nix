@@ -15,8 +15,13 @@ let
     fetchSubmodules = true;
   };
 
+  # X11/GTK3 build, not emacs-pgtk: karuppu also runs qtile (X11), where PGTK
+  # is unsupported (broken keyboard input, crashes on large selections).  This
+  # build still runs fine on niri through xwayland-satellite.
+  emacsBase = pkgs.emacs;
+
   # Base emacs with tree-sitter grammars
-  emacsPkg = pkgs.emacs-pgtk.pkgs.withPackages (epkgs: [
+  emacsPkg = emacsBase.pkgs.withPackages (epkgs: [
     epkgs.treesit-grammars.with-all-grammars
   ]);
 
@@ -45,7 +50,7 @@ let
   # every startup dies with "Doom hasn't been initialized yet; did you remember
   # to run 'doom sync'?".  Stamp the Emacs version and the pinned Doom rev, and
   # re-sync whenever either one moves.
-  doomStamp = "emacs=${pkgs.emacs-pgtk.version} doom=${doomSrc.rev}";
+  doomStamp = "emacs=${emacsBase.version} doom=${doomSrc.rev}";
 
   # `doom sync` shells out while it works: git to clone/update straight repos,
   # and the cc/cmake stack to build native modules like vterm.  Activation runs
@@ -156,7 +161,7 @@ lib.mkIf cfg.enable {
         # flag mirrors vterm-module-cmake-args in dotfiles/doom/config.el
         # (vendored libvterm -- the system one has transitive deps that break
         # the build); keep the two in step.
-        VTERM_DIR="$DOOM_DIR/.local/straight/build-${pkgs.emacs-pgtk.version}/vterm"
+        VTERM_DIR="$DOOM_DIR/.local/straight/build-${emacsBase.version}/vterm"
         if [ -d "$VTERM_DIR" ] && [ ! -f "$VTERM_DIR/vterm-module.so" ]; then
           echo "Doom: building vterm native module ..."
           if ! PATH="${doomSyncPath}:$PATH" ${emacsWrapped}/bin/emacs --batch --eval \

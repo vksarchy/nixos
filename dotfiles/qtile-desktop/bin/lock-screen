@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Lock the screen: i3lock with the current wallpaper on X11 (qtile); on Wayland defer
+# to the desktop's own locker (KDE Plasma) via logind.
+if [ "$XDG_SESSION_TYPE" = wayland ]; then
+    exec loginctl lock-session
+elif command -v i3lock >/dev/null; then
+    # current wallpaper = last dm-setbg pick, else the default
+    img="$(cat "$HOME/.cache/wall" 2>/dev/null)"; [ -f "$img" ] || img="$HOME/Pictures/Annapurna_Night.jpeg"
+    # i3lock wants PNG: convert once per image (cache keyed by path+mtime)
+    key="$(printf '%s %s' "$img" "$(stat -c %Y "$img")" | md5sum | cut -c1-12)"
+    png="${XDG_CACHE_HOME:-$HOME/.cache}/lock-bg-$key.png"
+    [ -f "$png" ] || { command -v magick >/dev/null && magick "$img" "$png" || convert "$img" "$png"; }
+    exec i3lock -i "$png" -f
+else
+    notify-send "lock-screen" "i3lock missing (programs.i3lock in modules/qtile.nix)"; exit 1
+fi

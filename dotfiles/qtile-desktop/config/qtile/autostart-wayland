@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Autostart for qtile (Wayland). Needs: sudo dnf install xwayland-satellite swaybg
+dunst &
+nm-applet &
+flameshot &
+# swaybg -i "$HOME/Pictures/Annapurna_Night.jpeg" -m fill &
+(sleep 2 && pgrep -x conky >/dev/null || conky-toggle) &   # conky on the desktop (Mod+Shift+T toggles)

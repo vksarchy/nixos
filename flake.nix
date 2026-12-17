@@ -95,7 +95,7 @@
         ./home/ssh.nix
         ./home/zsh.nix
         ./home/niri.nix
-        ./home/oxwm.nix
+        ./home/qtile.nix
         ./home/image-viewer.nix
         ./home/herdr.nix
         #       ./home/zellij.nix

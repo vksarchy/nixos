@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Toggle conky on/off. dtos-colorscheme rewrites the myConky= line below.
+myConky="$HOME/.config/conky/qtile/01/tomorrow-night.conf"
+if pgrep -x conky >/dev/null; then
+    pkill -x conky
+else
+    conky -c "$myConky" &
+fi

@@ -164,11 +164,14 @@
       };
       books.enable = true;
       diagnostics.enable = true;
-#      inkdrop.enable = true;
+      #      inkdrop.enable = true;
 
       # First activation runs doom-sync (a large git clone and native
       # compile), so the first switch after enabling this takes a while.
       emacs.enable = true;
+
+      # qtile (X11) as a second session in ly, next to niri; see modules/qtile.nix.
+      qtile.enable = true;
 
       # Lutris only; no Steam client, Remote Play or dedicated-server ports.
       gaming = {
@@ -224,7 +227,7 @@
       fdupes
       pychess
       (callPackage ../../../pkgs/mov-cli.nix { })
-#      inputs.howcopy.packages.${stdenv.hostPlatform.system}.default
+      #      inputs.howcopy.packages.${stdenv.hostPlatform.system}.default
     ];
 
     # Break reminders, as on tomato. If a break ever lands mid-game, check

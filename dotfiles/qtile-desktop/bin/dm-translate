@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+#
+# Script name: dm-translate
+# Description: Translate text with Google Translate (public gtx endpoint), result -> clipboard + notification
+# Dependencies: rofi, curl, jq, xclip, notify-send
+# Based on DT's dmscripts dm-translate (Lingva/LibreTranslate backends are dead; rewritten)
+set -euo pipefail
+
+# shellcheck disable=SC1091
+source ./_dm-helper.sh 2>/dev/null || source _dm-helper.sh 2>/dev/null
+source_dmscripts_configs
+
+declare -A lang_map=(
+  [Auto-detect]=auto [English]=en [Hindi]=hi [Tamil]=ta [Telugu]=te [Malayalam]=ml [Kannada]=kn
+  [Bengali]=bn [Marathi]=mr [Gujarati]=gu [Punjabi]=pa [Urdu]=ur [Sanskrit]=sa [Nepali]=ne
+  [Spanish]=es [French]=fr [German]=de [Italian]=it [Portuguese]=pt [Dutch]=nl [Russian]=ru
+  [Ukrainian]=uk [Polish]=pl [Swedish]=sv [Norwegian]=no [Finnish]=fi [Greek]=el [Turkish]=tr
+  [Arabic]=ar [Hebrew]=he [Persian]=fa [Japanese]=ja [Korean]=ko [Chinese-Simplified]=zh-CN
+  [Chinese-Traditional]=zh-TW [Thai]=th [Vietnamese]=vi [Indonesian]=id [Latin]=la
+)
+
+main() {
+  local from_name to_name from_code to_code query enc result
+  from_name=$(printf '%s\n' "${!lang_map[@]}" | sort | ${MENU} 'Translate from:') || exit 1
+  to_name=$(printf '%s\n' "${!lang_map[@]}" | grep -v Auto | sort | ${MENU} 'Translate to:') || exit 1
+  from_code=${lang_map[$from_name]}; to_code=${lang_map[$to_name]}
+
+  query=$(echo "" | ${MENU} "Translate (${from_code} -> ${to_code}):") || exit 1
+  [ -n "$query" ] || exit 0
+
+  result=$(curl -sS -m 15 -G "https://translate.googleapis.com/translate_a/single" \
+      --data-urlencode "client=gtx" --data-urlencode "sl=${from_code}" --data-urlencode "tl=${to_code}" \
+      --data-urlencode "dt=t" --data-urlencode "q=${query}" | jq -r '[.[0][]?[0]] | join("")') || result=""
+  if [ -z "$result" ] || [ "$result" = "null" ]; then
+    notify-send "Translation failed" "No result from the translation service (offline?)"; exit 1
+  fi
+  printf '%s' "$result" | xclip -selection clipboard
+  notify-send "Translation (in clipboard)" "$result"
+}
+
+MENU="$(get_menu_program "$@")"
+[[ "${BASH_SOURCE[0]}" == "${0}" ]] && main

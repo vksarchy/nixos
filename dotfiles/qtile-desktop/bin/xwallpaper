@@ -1,0 +1,4 @@
+#!/bin/sh
+# Shim: dm-setbg calls "xwallpaper --stretch FILE"; use feh so ~/.fehbg and autostart stay in step.
+file=""; for a in "$@"; do case "$a" in --*) ;; *) file="$a";; esac; done
+exec feh --bg-scale "$file"

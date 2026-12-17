@@ -1,0 +1,4 @@
+#!/bin/sh
+# Open (or focus) a Doom Emacs frame via the daemon; start the daemon if needed.
+# Not fullscreen: lets the window manager tile it and draw its border.
+exec emacsclient -c -n -a "" "$@"

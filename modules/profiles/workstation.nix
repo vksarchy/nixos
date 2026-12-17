@@ -18,7 +18,7 @@ in
     ../ssh.nix
     # Desktop
     ../niri.nix
-    ../oxwm.nix
+    ../qtile.nix
     ../kanata/kanata.nix
     ../clipboard.nix
     # Diagnostics
