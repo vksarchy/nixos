@@ -49,11 +49,6 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-
     nixvim = {
       url = "github:nix-community/nixvim";
       # Without this nixvim locks a second, independent nixpkgs: a whole extra

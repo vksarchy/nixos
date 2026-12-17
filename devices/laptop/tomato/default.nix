@@ -68,7 +68,7 @@
       books.enable = true;
       comms.discord = false;
       diagnostics.enable = true;
-      inkdrop.enable = true;
+      inkdrop.enable = false;
       qtile.enable = true; # X11 session next to niri (modules/qtile.nix)
 
       # ── Jellyfin: stream ~/Videos to the phone and the TV over the LAN ──
@@ -137,8 +137,15 @@
       HandleLidSwitchDocked = "ignore";
     };
 
+    # CorsixTH plays Theme Hospital's MIDI music through this; with no soundfont
+    # every track fails with "Unrecognized audio format". The path set in
+    # ~/.config/CorsixTH/config.txt is under /run/current-system/sw.
+    environment.pathsToLink = [ "/share/soundfonts" ];
+
     environment.systemPackages = with pkgs; [
       nix.doc
+      corsix-th
+      soundfont-fluid
       onedrive
       openttd
       net-tools

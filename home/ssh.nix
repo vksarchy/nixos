@@ -45,6 +45,13 @@
         IdentityFile = "~/.ssh/id_ed25519";
       };
 
+      # NixOS desktop (gaming box), this repo's devices/desktop/karuppu.
+      "karuppu" = {
+        HostName = "192.168.1.18";
+        User = "sid";
+        IdentityFile = "~/.ssh/id_ed25519";
+      };
+
       "gp" = {
         HostName = "192.168.1.20";
         Port = 8022;

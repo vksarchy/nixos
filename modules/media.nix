@@ -35,7 +35,7 @@ in
       default = true;
     };
     termusic = lib.mkEnableOption "Termusic (terminal music player)" // {
-      default = true;
+      default = false;
     };
     vlc = lib.mkEnableOption "VLC media player" // {
       default = true;
@@ -50,7 +50,7 @@ in
       lib.optionals cfg.jellyfin [ pkgs.jellyfin-desktop ]
       ++ lib.optionals cfg.feishin [ pkgs.feishin ]
       ++ lib.optionals cfg.picard [ pkgs.picard ]
-      ++ lib.optionals cfg.termusic [ termusic ]
+ #     ++ lib.optionals cfg.termusic [ termusic ]
       ++ lib.optionals cfg.vlc [ pkgs.vlc ]
       ++ lib.optionals cfg.mpv [ pkgs.mpv ];
   };
