@@ -52,6 +52,9 @@ in
       lh = "lazyssh";
       ya = "yazi";
       nf = "nvim $(fzf --preview 'cat {}')";
+
+      ns = "nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history";
+
       # Offline Rust docs.  Worth preferring over the website while learning:
       # these match the installed rustc exactly, they work on a train, and
       # `ruststd` is the page you should end up on several times an hour.
@@ -110,7 +113,7 @@ in
         # fzf keybindings: Ctrl-T (files), Ctrl-R (history), Alt-C (cd)
         source "${pkgs.fzf}/share/fzf/key-bindings.zsh"
 
-        # niri grabs Alt+C compositor-side for the universal copy binding
+        # niri/qtile grab Alt+C WM-side for the universal copy binding
         # (modules/clipboard.nix), so the key never reaches zsh.  Move fzf's cd
         # widget to Alt-Shift-C, which still arrives here as ESC C.
         bindkey -r '^[c'

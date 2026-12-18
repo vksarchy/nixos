@@ -12,6 +12,9 @@ let
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.pi.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.torlink.packages.${pkgs.stdenv.hostPlatform.system}.default
+    nix-search-tv
     rsync
     lazygit
     claude-code
@@ -170,7 +173,6 @@ let
     inxi
     wiki-tui
     gnome-maps
-    pantheon.elementary-mail
     cliamp
     wordbook
     exercise-timer

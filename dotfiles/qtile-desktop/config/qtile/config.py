@@ -106,6 +106,10 @@ keys = [
     Key([mod, "shift"], "q", lazy.spawn("dm-logout -r"), desc="Logout menu"),
     Key([mod], "r", lazy.spawncmd(), desc="Spawn a command using a prompt widget"),
     Key([mod, "shift"], "T", lazy.spawn("conky-toggle"), desc="Conky toggle on/off"),
+    # Universal copy/paste, same as niri: universal-clip (modules/clipboard.nix)
+    # sends Ctrl+Shift+C/V to terminals and Emacs, Ctrl+C/V everywhere else.
+    Key([mod], "c", lazy.spawn("universal-clip copy"), desc="Copy (any window)"),
+    Key([mod], "v", lazy.spawn("universal-clip paste"), desc="Paste (any window)"),
     
     # Switch between windows
     # Some layouts like 'monadtall' only need to use j/k to move
@@ -441,9 +445,9 @@ def init_widgets_list(include_tray=True):
                  padding = 8, 
                  mouse_callbacks = {'Button1': lambda: qtile.spawn('cal-popup')},
                  ## Uncomment for date and time 
-                 # format = "%a, %b %d - %H:%M",
+                  format = "%a, %b %d - %H:%M",
                  ## Uncomment for time only
-                 format = "%I:%M %p",
+                 # format = "%I:%M %p",
                  ),
     ]
 

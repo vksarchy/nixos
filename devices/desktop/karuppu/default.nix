@@ -92,6 +92,8 @@
 
     programs.gamescope.enable = true;
 
+    programs.thunderbird.enable = true;
+
     # renice raises a game's CPU priority while gamemoderun is wrapping it;
     # gamemode refuses to renice for users outside its group.
     programs.gamemode.settings.general = {
