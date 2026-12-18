@@ -223,11 +223,44 @@ let
             # xdotool, which wtype cannot reach. XDG_SESSION_TYPE wins over
             # WAYLAND_DISPLAY, which a stale systemd user env can still carry.
             if [ "''${XDG_SESSION_TYPE:-}" = x11 ] || [ -z "''${WAYLAND_DISPLAY:-}" ]; then
+              # Paste via the clipboard, not `xdotool type`: type remaps spare
+              # keycodes on the fly and Emacs (X11) reads stale keymaps, so it
+              # inserted digits instead of letters. A paste chord has no such race.
               printf '%s' "$TEXT" | ${lib.getExe pkgs.xclip} -selection clipboard
-              printf '%s' "$TEXT" | ${lib.getExe pkgs.xdotool} type --clearmodifiers --delay 2 --file -
+              WIN=$(${lib.getExe pkgs.xdotool} getactivewindow 2>/dev/null || true)
+              IDS=""
+              if [ -n "$WIN" ]; then
+                IDS=$(${lib.getExe pkgs.xprop} -id "$WIN" WM_CLASS 2>/dev/null \
+                  | ${lib.getExe pkgs.gnused} -n 's/^WM_CLASS([^)]*) = //p' | tr -d '"' | tr ',' ' ' || true)
+              fi
+              CHORD=ctrl+v
+              for id in $IDS; do
+                case "$id" in
+                  ${lib.concatStringsSep "|" config.workstation.universalClipboard.ctrlShiftApps}) CHORD=ctrl+shift+v ;;
+                esac
+              done
+              ${lib.getExe pkgs.xdotool} key --clearmodifiers "$CHORD"
             else
-              echo "$TEXT" | ${lib.getExe' pkgs.wl-clipboard "wl-copy"}
-              printf '%s' "$TEXT" | ${lib.getExe pkgs.wtype} -
+              # Paste via the clipboard, not `wtype TEXT`: wtype uploads a fresh
+              # keymap per string and XWayland clients (X11 Emacs) keep the stale
+              # one, typing digits instead of letters. universal-clip (the same
+              # thing Alt+V runs) sends Ctrl+V, or Ctrl+Shift+V for Emacs/terminals.
+              printf '%s' "$TEXT" | ${lib.getExe' pkgs.wl-clipboard "wl-copy"}
+              # Emacs is an XWayland client here and ignores wtype's keymap
+              # entirely (wtype -k v arrives as C-S-<escape>, a string as digits),
+              # so no wtype chord can reach it. Insert through the daemon instead.
+              FOCUSED=$(${config.programs.niri.package}/bin/niri msg -j focused-window 2>/dev/null \
+                | ${lib.getExe pkgs.jq} -r '.app_id // ""' 2>/dev/null || true)
+              if [ "$FOCUSED" = Emacs ] || [ "$FOCUSED" = emacs ]; then
+                TXT="''${XDG_RUNTIME_DIR:-/tmp}/stt-insert.txt"
+                printf '%s' "$TEXT" > "$TXT"
+                emacsclient -e "(with-selected-window (frame-selected-window (selected-frame)) (insert (with-temp-buffer (insert-file-contents \"$TXT\") (buffer-string))) nil)" >/dev/null 2>&1 || true
+                rm -f "$TXT"
+              elif command -v universal-clip >/dev/null 2>&1; then
+                universal-clip paste
+              else
+                printf '%s' "$TEXT" | ${lib.getExe pkgs.wtype} -
+              fi
             fi
             notify_stt "Transcribed"
           else
