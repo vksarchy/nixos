@@ -175,9 +175,10 @@
       # qtile (X11) as a second session in ly, next to niri; see modules/qtile.nix.
       qtile.enable = true;
 
-      # Lutris only; no Steam client, Remote Play or dedicated-server ports.
+      # Lutris plus the Steam client (enabled 2026-12-19 for Steam Input /
+      # PS4 controller in RDR2); no Remote Play or dedicated-server ports.
       gaming = {
-        steam = false;
+        steam = true;
         remotePlay = false;
         dedicatedServer = false;
       };
