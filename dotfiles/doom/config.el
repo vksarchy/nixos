@@ -652,6 +652,13 @@
 (custom-set-faces!
   '(vterm :family "Geistmono Nerd Font"))
 
+;; The daemon's initial terminal has 0 colours, so doom-one's min-colors specs
+;; for gnus faces don't match and the defface default
+;; (news-low -> news-low-empty -> news-low) loops, which makes every
+;; `emacsclient -c' fail with "Face inheritance results in inheritance cycle".
+(custom-set-faces!
+  '(gnus-group-news-low :inherit gnus-group-mail-1))
+
 ;; open vterm in dired location
 (after! vterm
   (setq vterm-buffer-name-string "vterm %s")
