@@ -15,6 +15,9 @@ in
     obsidian = lib.mkEnableOption "Obsidian" // {
       default = true;
     };
+    anki = lib.mkEnableOption "Anki with AnkiConnect (flashcard sync from Obsidian)" // {
+      default = true;
+    };
     calculator = lib.mkEnableOption "Gnome Calculator" // {
       default = true;
     };
@@ -27,6 +30,7 @@ in
     environment.systemPackages =
       lib.optionals cfg.calculator [ pkgs.gnome-calculator ]
       ++ lib.optionals cfg.obsidian [ pkgs.obsidian ]
+      ++ lib.optionals cfg.anki [ (pkgs.anki.withAddons [ pkgs.ankiAddons.anki-connect ]) ]
       ++ lib.optionals cfg.libreoffice [ pkgs.libreoffice-fresh ];
   };
 

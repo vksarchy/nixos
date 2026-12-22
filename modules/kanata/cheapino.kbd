@@ -28,7 +28,7 @@
    x (tap-hold $tap-time $hold-time x lsft)
    s (tap-hold $tap-time $hold-time s lsft)
    o (tap-hold $tap-time $hold-time o lctl)
-   spc (tap-hold $tap-time $hold-time spc @lnum)
+   spc (tap-hold $tap-time $hold-time spc @lnav)
 
 )
 
@@ -37,7 +37,7 @@
     q    w    f    p    b    j    l    u    y  bspc
     @a   r   @s  t   g    m   n   e    i    @o
     @x    c    d    v    z    k    h	  ,    .  esc
-    lalt  spc  @lnav  @lnum   ret  @lsym 
+    lalt  @spc  @lnav  @lnum   ret  @lsym 
 )
 
 ;; 🧭 nav layer — directions included, map not included
@@ -59,8 +59,8 @@
 
 ;; 🔢 num layer — numbers, but make them affordable
 (deflayer num
-  XX   XX    XX    XX    XX     XX    7  8   9     bspc
-  XX   XX    XX    XX    XX     .     4  5   6     0
-  XX   XX    XX    XX    XX     XX    1  2   3     XX
+  XX   XX    XX    XX   XX    1  2  3    bspc  XX
+  XX   XX    XX    XX   .     4  5   6     0   XX
+  XX   XX    XX    XX   XX    7  8   9     XX   XX
   XX XX XX XX XX XX
 )
