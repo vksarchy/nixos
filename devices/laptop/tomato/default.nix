@@ -15,6 +15,10 @@
 
     hardware.keyboard.qmk.enable = true;
 
+    # The RTC resets to 2017 after power-off. Load its driver in the initrd so
+    # systemd restores the last saved time afterwards, not before.
+    boot.initrd.kernelModules = [ "rtc_cmos" ];
+
     # Same zram tuning as prometheus and potato: swap anon pages out early
     # since zram has no seek cost, and no readahead since compressed pages
     # are stored one by one. The disk swap partition is the overflow.

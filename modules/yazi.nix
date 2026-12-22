@@ -5,6 +5,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 let
@@ -15,6 +16,11 @@ in
 {
   options.workstation.yazi.enable = lib.mkEnableOption "Yazi configuration";
   config = lib.mkIf cfg.enable {
+    # The opener below runs the nixpkgs build when flatpak is off.
+    environment.systemPackages = lib.optional (
+      !config.workstation.flatpak.enable
+    ) pkgs.onlyoffice-desktopeditors;
+
     programs.yazi = {
       enable = true;
       settings = {
@@ -106,7 +112,7 @@ in
               ];
             }
             {
-              url = "*.{xlsx,xls,xlsm,xlsb,ods}";
+              url = "*.{docx,doc,docm,dotx,odt,rtf,xlsx,xls,xlsm,xlsb,ods,pptx,ppt,odp}";
               use = [
                 "onlyoffice"
                 "reveal"

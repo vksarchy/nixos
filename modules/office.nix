@@ -18,14 +18,16 @@ in
     calculator = lib.mkEnableOption "Gnome Calculator" // {
       default = true;
     };
-    # libreoffice = lib.mkEnableOption "libreoffice" // {default = false;};
+    libreoffice = lib.mkEnableOption "LibreOffice" // {
+      default = true;
+    };
   };
 
   config = lib.mkIf cfg.enable {
     environment.systemPackages =
       lib.optionals cfg.calculator [ pkgs.gnome-calculator ]
-      ++ lib.optionals cfg.obsidian [ pkgs.obsidian ];
-    # ++ lib.optionals cfg.libreoffice [ pkgs.libreoffice ];
+      ++ lib.optionals cfg.obsidian [ pkgs.obsidian ]
+      ++ lib.optionals cfg.libreoffice [ pkgs.libreoffice-fresh ];
   };
 
 }
