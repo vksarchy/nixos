@@ -8,11 +8,12 @@
 #   "tokyo-night-storm" dark blue-grey, blue/cyan/purple accents
 #   "tokyo-night"       the same, a shade darker (the "night" variant)
 #   "catppuccin-mocha"  pastel accents on a purple-tinged charcoal base
+#   "everforest"        soft green-grey, cream text, muted green accents
 #
 # Noctalia keeps its palette choice in its own runtime state, so after a
 # rebuild that changes the theme, also run (with the theme's display name):
 #   noctalia msg color-scheme-set custom "Tokyo Night Storm"
 let
-  active = "catppuccin-mocha";
+  active = "everforest";
 in
 import (./. + "/${active}.nix")

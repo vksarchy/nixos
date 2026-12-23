@@ -31,7 +31,12 @@ let
   # extension gives it -- stylix.autoEnable is false in home/niri.nix, so
   # nothing else is colouring this editor.
   theme = import ../theme;
-  themeExtension = lib.getAttrFromPath (lib.splitString "." theme.vscode.extension) pkgs.vscode-extensions;
+  # A theme nixpkgs does not package sets vscode.marketplace instead.
+  themeExtension =
+    if theme.vscode ? marketplace then
+      pkgs.vscode-utils.extensionFromVscodeMarketplace theme.vscode.marketplace
+    else
+      lib.getAttrFromPath (lib.splitString "." theme.vscode.extension) pkgs.vscode-extensions;
 
   # Follows the font switch in font/default.nix.  VS Code takes a CSS font
   # stack, so the family is quoted and monospace stays as the fallback.

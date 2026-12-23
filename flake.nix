@@ -34,6 +34,20 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
+    # Tracks upstream Claude Code releases directly, so it can be bumped alone:
+    #   nix flake update claude-code
+    claude-code = {
+      url = "github:sadjow/claude-code-nix";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
+    # Tanpura drone for the terminal, run as `tanpura-droid`.  Bump with:
+    #   nix flake update tanpura
+    tanpura = {
+      url = "github:vksarchy/tanpura-nix";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs-unstable";

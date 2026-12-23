@@ -8,6 +8,11 @@
 let
   cfg = config.workstation.baseline.packages;
   future-cursors = pkgs.callPackage ../pkgs/future-cursor.nix { };
+  tanpura = inputs.tanpura.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  # The package's binary is `tanpura`; this adds the name it is typed as.
+  tanpura-droid = pkgs.writeShellScriptBin "tanpura-droid" ''
+    exec ${lib.getExe tanpura} "$@"
+  '';
   toolsPackages = with pkgs; [
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
@@ -17,7 +22,7 @@ let
     nix-search-tv
     rsync
     lazygit
-    claude-code
+    inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.default
     zip
     fzf
     fd
@@ -176,6 +181,8 @@ let
     cliamp
     wordbook
     exercise-timer
+    tanpura
+    tanpura-droid
   ];
 
 in
