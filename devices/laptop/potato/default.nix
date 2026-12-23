@@ -17,11 +17,6 @@
 
   networking.hostName = "potato";
 
-  # Lets karuppu ssh in, on top of the keys in modules/ssh.nix.
-  users.users.sid.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOS5gIdzRRPn6oLCxKZ/R1hQqxzSbHfPENSG5Tz7r0zr sid@karuppu"
-  ];
-
   workstation = {
     baseline = {
       enable = true;
@@ -70,6 +65,8 @@
   environment.systemPackages = with pkgs; [
     # Desktop: the programs config/oxwm/config.lua calls
     alacritty
+    # So ssh sessions from Ghostty (TERM=xterm-ghostty) edit lines properly.
+    ghostty.terminfo
     dmenu
     maim
     xclip
@@ -96,6 +93,7 @@
     tree
     unzip
     file
+    fastfetch
     pciutils
     usbutils
     nh

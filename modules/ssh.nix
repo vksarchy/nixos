@@ -23,8 +23,8 @@ in
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFCDegudlss7m+Xuw8ejEjpvjkZ+Xo8lO6qWGS3sBTrY vks@tutamail.com"
       # omarchy -> tomato, added 2026-11-10
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINbKZqqHlIkwaLAzr0TjI1zN96N4QzPJKZpUy0Vz5e2d omarchy->tomato"
-      # the Gentoo Mac (gentoo/ssh), added 2026-11-15
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKrsFOlSUULEneB/6npa4kaj5zdKbqoo8D/xVyqT8MxA sid@gentoo-mac"
+      # karuppu (this repo's desktop)
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOS5gIdzRRPn6oLCxKZ/R1hQqxzSbHfPENSG5Tz7r0zr sid@karuppu"
       # fedoran (Fedora desktop, replaced karuppu), added 2026-11-26
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIz4/LuFXTBA+LHKU2iMM391cgqVU2V0EXKEnUlmuqOD sid@fedoran"
     ];

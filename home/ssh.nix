@@ -23,15 +23,23 @@
         ControlPath = "~/.ssh/master-%r@%n:%p";
       };
       "op" = {
-        HostName = "192.168.1.5";
+        HostName = "192.168.1.7";
         Port = 8022;
         User = "u0_a511";
         IdentityFile = "~/.ssh/id_ed25519";
       };
 
-      "gentoo" = {
+      # Daily-driver laptop, this repo's devices/laptop/tomato.
+      "tomato" = {
+        HostName = "192.168.1.13";
+        User = "sid";
+        IdentityFile = "~/.ssh/id_ed25519";
+      };
+
+      # The 2015 MacBook Pro, this repo's devices/laptop/potato. The IP holds
+      # only while the DHCP lease does.
+      "potato" = {
         HostName = "192.168.1.23";
-        Port = 8022;
         User = "sid";
         IdentityFile = "~/.ssh/id_ed25519";
       };
@@ -53,7 +61,7 @@
       };
 
       "gp" = {
-        HostName = "192.168.1.20";
+        HostName = "192.168.1.10";
         Port = 8022;
         User = "u0_a231";
         IdentityFile = "~/.ssh/id_ed25519";

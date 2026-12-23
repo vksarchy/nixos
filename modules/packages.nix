@@ -179,6 +179,7 @@ let
     wiki-tui
     gnome-maps
     cliamp
+    termusic
     wordbook
     exercise-timer
     tanpura
