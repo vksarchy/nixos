@@ -136,6 +136,8 @@
           specialArgs = { inherit inputs; };
           modules = [
             deviceModule
+            # Package overlays (pinned pkg overrides). See overlays/README.md.
+            { nixpkgs.overlays = import ./overlays; }
             home-manager.nixosModules.home-manager
             flatpaks.nixosModules.default
             agenix.nixosModules.default
