@@ -167,9 +167,9 @@
         };
     in
     {
-      # tomato (laptop, daily driver) and karuppu (desktop, gaming box --
-      # reclaimed from the Windows install it had been repurposed to).
-      # prometheus and potato were dropped 2026-11-27; see git history.
+      # tomato (laptop, daily driver), karuppu (desktop, gaming box --
+      # reclaimed from the Windows install it had been repurposed to) and
+      # potato (old MacBook Pro, minimal oxwm setup).
       # Adding a machine stays a three-line entry here plus a directory
       # under ./devices.
       nixosConfigurations = {
@@ -181,6 +181,15 @@
 
         karuppu = mkWorkstation {
           deviceModule = ./devices/desktop/karuppu/default.nix;
+        };
+
+        # Does not use the shared HM set: see home/potato.nix.
+        potato = mkWorkstation {
+          deviceModule = ./devices/laptop/potato/default.nix;
+          hmImports = [
+            ./home/potato.nix
+            ./home/ssh.nix
+          ];
         };
 
         # Throwaway: practice target for the disko install flow in a VM.
