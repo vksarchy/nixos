@@ -100,7 +100,15 @@
       renice = 10;
       softrealtime = "auto";
     };
-    users.users.sid.extraGroups = [ "gamemode" ];
+    users.users.sid.extraGroups = [
+      "gamemode"
+      "docker"
+    ];
+
+    # ── Docker ──
+    # Runs ~/Projects/price-tracker. Members of the docker group can become
+    # root through the daemon, so keep that group to this user.
+    virtualisation.docker.enable = true;
 
     # ntsync: the in-kernel NT sync primitives Proton 10+/GE use instead of
     # esync/fsync when /dev/ntsync exists. It is a module, not built in.
