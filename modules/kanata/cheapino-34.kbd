@@ -1,0 +1,103 @@
+;; 🪙 cheapino-34.kbd — same bargain, two fewer keys 🪙
+;;
+;; Colemak-DH on 34 keys with Alt on the left pinky, after github.com/duckyb/zmk-sweep.
+;; US symbols. Letters never wait: no home-row tap-holds.
+;;
+;; There is deliberately no (defcfg) here. The NixOS module writes its own,
+;; and a second one is an error. If you run kanata by hand, you can add:
+;;   (defcfg linux-dev-names-include ("your cheapino's device name"))
+;; so that your laptop's built-in keyboard is left alone.
+
+;; What the Cheapino firmware sends (all 36 keys, unchanged).
+;; Thumbs run left to right: outer middle inner | inner middle outer
+(defsrc
+  q    w    e    r    t       y    u    i    o    p
+  a    s    d    f    g       h    j    k    l    ;
+  z    x    c    v    b       n    m    ,    .    /
+            lsft spc  lctl    tab  bspc ret
+)
+
+(defvar
+  tap-time   200    ;; tap space, then hold it within this time: space repeats
+  hold-time  200    ;; space held alone this long becomes the ext layer
+  sticky    1000    ;; how long a tapped modifier or layer waits for a key
+)
+
+(defalias
+  ;; --- the thumbs: Shift, Space | Enter, Sym (both inner thumbs are off) ---
+  ;; Space, or ext when another key is pressed AND released while it is held.
+  spc (tap-hold-release $tap-time $hold-time spc (layer-while-held ext))
+  ;; Sticky: tap it for the next key only, or hold it like a normal key.
+  sft (one-shot $sticky lsft)
+  sym (one-shot $sticky (layer-while-held symbols))
+  ;; Enter when tapped, Alt (the niri key) when held.
+  ;; It becomes Alt once another key is pressed AND released while it is held,
+  ;; so fast typing after Enter does not fire niri shortcuts by accident.
+  ent (tap-hold-release $tap-time $hold-time ret lalt)
+  ;; Same key while Space is held: tap for Ctrl+Alt+Enter, hold for Alt.
+  cae (tap-hold-release $tap-time $hold-time A-C-ret lalt)
+
+  ;; --- layers reached by a second thumb ---
+  sy2 (one-shot $sticky (layer-while-held symbols2))
+  fnc (layer-while-held fnc)
+
+  ;; --- sticky modifiers (ext and fnc home row) ---
+  alt (one-shot $sticky lalt)
+  met (one-shot $sticky lmet)
+  ctl (one-shot $sticky lctl)
+
+  ;; --- Alt, the niri key ---
+  ;; Left pinky: Esc when tapped, Alt when held.
+  esa (tap-hold-release $tap-time $hold-time esc lalt)
+  ;; Ctrl+Alt on one key (Space + g), sticky. Hold it and tap arrows to move columns.
+  cal (one-shot $sticky C-lalt)
+
+  cw  (caps-word 2000)   ;; CAPS for one word, switches itself off
+)
+
+;; 🪙 base — your own letters. Left pinky: tap Esc, hold Alt. x is bottom right.
+(deflayer colemak
+  q    w    f    p    b       j    l    u    y    bspc
+  a    r    s    t    g       m    n    e    i    o
+  @esa    c    d    v    z       k    h    ,    .   x
+            @sft @spc XX    XX    @ent  @sym
+)
+
+;; 🧭 ext — hold Space. Left hand: modifiers. Right hand: movement.
+(deflayer ext
+  esc  C-S-tab C-tab A-tab A-spc   pgup home up   end  @cw
+  @ctl @met @sft @alt @cal    pgdn left down rght del
+  C-x  C-c  tab  C-v  C-z     C-bspc bspc voldwn volu pp
+            _    _    lctl    XX   @fnc @cae
+)
+
+;; ✨ symbols — tap or hold SYM. Numbers on top, brackets open above close.
+;;  1 2 3 4 5   6 7 8 9 0
+;;  ; $ ( { [   / = - ' *
+;;  : % ) } ]   ! @ + " ?
+(deflayer symbols
+  1    2    3    4    5       6    7    8    9    0
+  ;    S-4  S-9  S-[  [       /    =    -     '   S-8 
+  S-;  S-5  S-0  S-]  ]       S-1  S-2  S-=   S-'   S-/
+               @fnc @sy2  _   XX   _    _
+)
+
+;; 🔢 symbols2 — SYM, then Space. Rare symbols left, your old numpad right.
+;;  ^ ~ #         1 2 3 ⌫
+;;  ` _ \ | &     4 5 6 0
+;;                7 8 9 .
+(deflayer symbols2
+  S-6  S-grv S-3 XX   XX      XX   1    2    3    bspc 
+  grv  S--  \    S-\  S-7     XX   4    5    6    0 
+  XX   XX   XX   XX   XX      XX   7    8    9    .
+            _    XX   _       XX   _    _
+)
+
+;; 🎛️ fnc — hold Space then Enter, or SYM then Shift
+(deflayer fnc
+  f1   f2   f3   f4   f5      f6   f7   f8   f9   f10
+  @alt @met @sft @ctl ralt    f11  f12  prnt XX   XX
+  XX   XX   XX   XX   XX      brdown brup prev next pp
+            _    _    XX      XX   _    XX
+)
+

@@ -20,6 +20,7 @@ let
   # Available layouts — add new .kbd files here and to the enum below
   layoutNames = [
     "cheapino"
+    "cheapino-34"
     "colemak"
     "corne"
     "qwerty"
@@ -129,6 +130,7 @@ in
 
     # Place layout files in /etc/kanata/ (read-only, from nix store)
     environment.etc."kanata/cheapino.kbd".source = ./cheapino.kbd;
+    environment.etc."kanata/cheapino-34.kbd".source = ./cheapino-34.kbd;
     environment.etc."kanata/colemak.kbd".source = ./colemak.kbd;
     environment.etc."kanata/corne.kbd".source = ./corne.kbd;
     environment.etc."kanata/qwerty.kbd".source = ./qwerty.kbd;
