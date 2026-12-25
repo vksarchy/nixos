@@ -198,9 +198,34 @@
       # secret; the old karuppu's block is in git history
       # (`git show e7a88bb~1:devices/desktop/karuppu/default.nix`).
 
-      # Jellyfin *server* stays on prometheus -- the video library lives
-      # there. The client is on via the profile's media.jellyfin.
-      jellyfinServer.enable = false;
+      # ── Jellyfin: stream ~/Videos over the LAN, as on tomato ──
+      # Libraries go in the web UI under /srv/media/videos/..., not
+      # /home/sid/Videos, which the service cannot see (modules/jellyfin.nix).
+      # ~/Videos is a symlink to the second disk; name the real path, since
+      # that is what the mount dependency below has to match.
+      jellyfinServer = {
+        enable = true;
+        libraries.videos = "/mnt/karuppu/Videos";
+        trustedSubnets = [
+          "192.168.1.0/24" # home LAN
+          "100.64.0.0/10" # tailnet
+          "fd7a:115c:a1e0::/48"
+        ];
+        # From `vainfo` here (radeonsi, navi22): the module default plus AV1.
+        # Setting this replaces the default, so every codec is listed.
+        hardwareDecodingCodecs = {
+          h264 = true;
+          hevc = true;
+          hevc10bit = true;
+          mpeg2 = true;
+          vc1 = true;
+          vp9 = true;
+          av1 = true;
+          vp8 = false;
+          hevcRExt10bit = false;
+          hevcRExt12bit = false;
+        };
+      };
 
       # Windows 11 guest (see windows-vm.md). 12 threads / 23G RAM here, so
       # it gets a roomy slice for dev work. Windows is installed (2026-12-16, unattended),
@@ -214,6 +239,10 @@
         guestToolsFromNixpkgs = true;
       };
     };
+
+    # The library disk is nofail, so boot does not wait for it: without this
+    # Jellyfin can start first and bind the empty mount point, or fail.
+    systemd.services.jellyfin.unitConfig.RequiresMountsFor = [ "/mnt/karuppu/Videos" ];
 
     # ── Age secrets ──
     # None. Nothing in this file reads one yet, which is what lets the first
